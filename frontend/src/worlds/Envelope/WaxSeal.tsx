@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import styles from './Envelope.module.scss'
 
 // A slightly wobbly disc, like pressed wax. Deterministic, built once.
 const BLOB = (() => {
@@ -22,24 +23,24 @@ export function WaxSeal() {
     <svg viewBox="-9 -9 118 118" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id={wax} cx="36%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#e2425c" />
-          <stop offset="0.45" stopColor="#b3122f" />
-          <stop offset="1" stopColor="#6e0818" />
+          <stop offset="0" className={styles.waxA} />
+          <stop offset="0.45" className={styles.waxB} />
+          <stop offset="1" className={styles.waxC} />
         </radialGradient>
         <radialGradient id={rim} cx="60%" cy="66%" r="60%">
-          <stop offset="0" stopColor="#7d0c20" />
-          <stop offset="1" stopColor="#a01029" />
+          <stop offset="0" className={styles.rimA} />
+          <stop offset="1" className={styles.rimB} />
         </radialGradient>
       </defs>
       <path d={BLOB} fill={`url(#${wax})`} />
       <circle cx="50" cy="50" r="31" fill={`url(#${rim})`} opacity="0.55" />
-      <circle cx="50" cy="50" r="31" fill="none" stroke="#f08a9a" strokeOpacity="0.45" strokeWidth="1.2" />
-      <circle cx="50" cy="50" r="34.5" fill="none" stroke="#5c0614" strokeOpacity="0.45" strokeWidth="1" />
+      <circle cx="50" cy="50" r="31" className={styles.waxLight} fill="none" strokeOpacity="0.45" strokeWidth="1.2" />
+      <circle cx="50" cy="50" r="34.5" className={styles.waxDark} fill="none" strokeOpacity="0.45" strokeWidth="1" />
       {/* emboss: light edge up-left, dark edge down-right, pressed face in the middle */}
-      <path d={HEART} fill="none" stroke="#ff9fb0" strokeOpacity="0.7" strokeWidth="2" transform="translate(-0.8 -0.8)" />
-      <path d={HEART} fill="none" stroke="#4a0410" strokeOpacity="0.6" strokeWidth="2" transform="translate(0.9 0.9)" />
-      <path d={HEART} fill="#9c0f27" />
-      <ellipse cx="38" cy="30" rx="10" ry="5" fill="#fff" opacity="0.18" transform="rotate(-28 38 30)" />
+      <path d={HEART} className={styles.waxLight} fill="none" strokeOpacity="0.7" strokeWidth="2" transform="translate(-0.8 -0.8)" />
+      <path d={HEART} className={styles.waxDark} fill="none" strokeOpacity="0.6" strokeWidth="2" transform="translate(0.9 0.9)" />
+      <path d={HEART} className={styles.waxHeart} />
+      <ellipse cx="38" cy="30" rx="10" ry="5" className={styles.waxShine} opacity="0.18" transform="rotate(-28 38 30)" />
     </svg>
   )
 }

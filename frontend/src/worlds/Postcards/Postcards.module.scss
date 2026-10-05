@@ -3,9 +3,22 @@
 
 // Handwriting without a webfont: the platform's script face.
 $script: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Dancing Script', cursive;
-// Cards are light paper in both themes, so their ink stays the rose theme's dark gold (the cinema golds are too pale).
-$paper-ink: #6b4e0e;
-$paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a14 80%, #6b4e0e 100%);
+// Ink with a glint of gold; --paper-ink is AA on --paper in every palette and mode.
+$paper-gold: linear-gradient(
+  100deg,
+  var(--paper-ink) 0%,
+  color-mix(in srgb, var(--paper-ink) 70%, var(--gold)) 50%,
+  var(--paper-ink) 100%
+);
+// airmail border stripes: accent and gold around the paper
+$airmail: repeating-linear-gradient(
+  -45deg,
+  var(--world-accent) 0 12px,
+  var(--paper) 12px 20px,
+  var(--gold) 20px 32px,
+  var(--paper) 32px 40px
+);
+$paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--paper-ink) 5%, var(--paper)));
 
 .layout {
   display: grid;
@@ -91,7 +104,7 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
   padding: 0;
   border: 0;
   background: none;
-  color: $paper-ink;
+  color: var(--paper-ink);
   font: inherit;
   text-align: inherit;
   cursor: inherit;
@@ -128,19 +141,12 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   background:
-    linear-gradient(170deg, #fffdf8, #f8f0df) padding-box,
-    repeating-linear-gradient(
-        -45deg,
-        var(--world-accent) 0 12px,
-        #fffdf8 12px 20px,
-        #c9a227 20px 32px,
-        #fffdf8 32px 40px
-      )
-      border-box;
+    $paper-sheet padding-box,
+    $airmail border-box;
   border: 6px solid transparent;
   box-shadow:
-    0 1px 2px rgba(60, 40, 10, 0.1),
-    0 18px 36px -18px rgba(60, 40, 10, 0.4),
+    0 1px 2px color-mix(in srgb, var(--scrim) 12%, transparent),
+    0 18px 36px -18px color-mix(in srgb, var(--scrim) 45%, transparent),
     0 30px 60px -36px var(--world-accent-glow);
 }
 
@@ -160,10 +166,10 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
   min-height: 0;
   overflow: hidden;
   border-radius: 2px;
-  background: #efe5d2;
+  background: color-mix(in srgb, var(--paper-ink) 9%, var(--paper));
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 0 0 4px #fff;
+    inset 0 0 0 1px var(--paper-line),
+    0 0 0 4px var(--paper);
 }
 
 .img {
@@ -183,7 +189,7 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
     grid-template-rows: auto 1fr;
     align-items: stretch;
     padding: 6px 8px 10px 16px;
-    border-left: 1px solid rgba(138, 106, 20, 0.28);
+    border-left: 1px solid var(--paper-line);
   }
 }
 
@@ -202,7 +208,7 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
 .stamp {
   width: 54px;
   height: auto;
-  filter: drop-shadow(0 2px 2px rgba(60, 40, 10, 0.2));
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--scrim) 25%, transparent));
   transform: rotate(3deg);
 
   @include up($bp-sm) {
@@ -211,15 +217,27 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
 }
 
 .stampPaper {
-  fill: #fffdf8;
+  fill: var(--paper);
 }
 
 .stampInk {
   fill: var(--world-accent);
 }
 
+.stampFrame {
+  fill: none;
+  stroke: var(--text-on-accent);
+  stroke-opacity: 0.7;
+  stroke-width: 0.8px;
+}
+
+.stampHeart {
+  fill: var(--text-on-accent);
+  fill-opacity: 0.92;
+}
+
 .stampText {
-  fill: #fff;
+  fill: var(--text-on-accent);
   font-family: var(--font-body);
   font-size: 7px;
   font-weight: 600;
@@ -243,13 +261,13 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
 }
 
 .postmarkInk {
-  stroke: rgba(107, 78, 14, 0.62);
+  stroke: color-mix(in srgb, var(--paper-ink) 62%, transparent);
   fill: none;
 }
 
 .postmarkRim,
 .postmarkDate {
-  fill: rgba(107, 78, 14, 0.72);
+  fill: color-mix(in srgb, var(--paper-ink) 72%, transparent);
   stroke: none;
   font-family: var(--font-body);
   font-weight: 600;
@@ -272,7 +290,7 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
   font-weight: 600;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: rgba(107, 78, 14, 0.7);
+  color: color-mix(in srgb, var(--paper-ink) 70%, transparent);
 
   @media (max-width: #{$bp-sm - 1px}) {
     display: none;
@@ -290,7 +308,7 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
 .line {
   overflow: hidden;
   padding: 0 2px 1px;
-  border-bottom: 1px dashed rgba(138, 106, 20, 0.4);
+  border-bottom: 1px dashed color-mix(in srgb, var(--paper-ink) 35%, transparent);
   font-family: $script;
   font-size: 1rem;
   line-height: 1.9;
@@ -315,17 +333,10 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
   padding: 18px 20px 14px;
   // a few ruled lines for the message
   background:
-    repeating-linear-gradient(180deg, transparent 0 29px, rgba(122, 90, 18, 0.12) 29px 30px) padding-box,
-    radial-gradient(70% 60% at 100% 100%, rgba(201, 162, 39, 0.14), transparent 70%) padding-box,
-    linear-gradient(170deg, #fffdf8, #f8f0df) padding-box,
-    repeating-linear-gradient(
-        -45deg,
-        var(--world-accent) 0 12px,
-        #fffdf8 12px 20px,
-        #c9a227 20px 32px,
-        #fffdf8 32px 40px
-      )
-      border-box;
+    repeating-linear-gradient(180deg, transparent 0 29px, var(--paper-line) 29px 30px) padding-box,
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%) padding-box,
+    $paper-sheet padding-box,
+    $airmail border-box;
 
   @include up($bp-sm) {
     grid-template-rows: none;
@@ -372,11 +383,11 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
   font-size: 0.72rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #8a6a14;
+  color: var(--paper-ink-muted);
 
   @include up($bp-sm) {
     padding-left: 18px;
-    border-left: 1px solid rgba(138, 106, 20, 0.28);
+    border-left: 1px solid var(--paper-line);
   }
 
   // the back's own stamp, top right (desktop only: phones have no room beside the message)
@@ -440,9 +451,13 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
   min-width: 2.75rem;
   min-height: 2.75rem;
   padding: 0.5rem 1.1rem;
-  border: 1px solid color-mix(in srgb, #c9a227 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(244, 227, 161, 0.32));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--surface) 60%, transparent),
+    color-mix(in srgb, var(--gold-3) 24%, transparent)
+  );
   color: var(--world-ink);
   font: inherit;
   font-weight: 500;
@@ -459,7 +474,7 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
 
   &:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 10px 26px -12px rgba(138, 106, 20, 0.55);
+    box-shadow: 0 10px 26px -12px var(--gold-glow);
   }
 
   &:active:not(:disabled) {
@@ -483,8 +498,4 @@ $paper-gold: linear-gradient(100deg, #6b4e0e 0%, #a37c18 35%, #c9a227 52%, #8a6a
       transform: none;
     }
   }
-}
-
-:global([data-theme='cinema']) .button {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(201, 162, 39, 0.16));
 }

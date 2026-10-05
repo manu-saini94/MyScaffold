@@ -25,6 +25,8 @@ interface WorldSummaryBase {
   subtitle: string | null
   layout: ApiLayout
   themeAccent: string | null
+  /** World theme id (themes/registry WORLD_THEMES). Arrives with Phase F; absent means no world theme. */
+  worldTheme?: string | null
   sortOrder: number
 }
 
@@ -48,7 +50,8 @@ export interface Experience {
   serverTime: string
   appTitle: string
   tagline: string | null
-  defaultTheme: 'rose' | 'cinema' | string
+  /** 'royal' | 'love' | 'rose'; anything else is ignored. Mode is never server-driven. */
+  defaultPalette: string
   specialDate: string | null
   easterEggNicknames: string[]
   profiles: Profile[]
@@ -108,6 +111,8 @@ export interface OpenWorldDetail {
   tagline: string | null
   layout: ApiLayout
   themeAccent: string | null
+  /** See WorldSummaryBase.worldTheme. */
+  worldTheme?: string | null
   locked: false
   introText: string | null
   outroText: string | null
@@ -126,6 +131,7 @@ export interface LockedWorldDetail {
   subtitle: string | null
   layout: ApiLayout
   themeAccent: string | null
+  worldTheme?: string | null
   locked: true
   unlockAt: string
   serverTime: string

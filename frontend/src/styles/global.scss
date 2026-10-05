@@ -1,19 +1,16 @@
 @use 'tokens';
-@use 'themes';
 @use 'mixins' as *;
 @use 'typography' as *;
 
+// Theme tokens are written onto <html> at runtime (themes/layers.ts). Until the bundle runs, the pre-paint script's
+// data-mode picks the browser's own light or dark canvas, so a dark visitor never sees a white flash.
 :root {
   @include tokens.static-tokens;
+  color-scheme: light;
 }
 
-:root,
-:root[data-theme='rose'] {
-  @include themes.theme-rose;
-}
-
-:root[data-theme='cinema'] {
-  @include themes.theme-cinema;
+:root[data-mode='dark'] {
+  color-scheme: dark;
 }
 
 *,
@@ -31,7 +28,7 @@ body {
   margin: 0;
   min-height: 100dvh;
   overflow: hidden;
-  background: var(--bg);
+  background: var(--bg-wash, none), var(--bg, Canvas);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -63,7 +60,7 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -115,18 +112,9 @@ html[data-covered] [data-home-layer] * {
 }
 
 // ---- Theme atmospheres ------------------------------------------------------------------
-// Rose is pure white: the rose clusters and gold type carry the atmosphere.
-:root[data-theme='rose'] body {
-  background: var(--bg);
-}
-
-:root[data-theme='cinema'] body {
-  background:
-    radial-gradient(70% 50% at 50% -10%, rgba(229, 9, 20, 0.22), transparent 70%),
-    radial-gradient(60% 45% at 50% 115%, rgba(229, 9, 20, 0.12), transparent 70%),
-    var(--bg);
-
-  // vignette
+// The page wash (--bg-wash) carries each palette's atmosphere. Rose dark keeps the original Cinema film look on top:
+// a vignette and a static grain (tiny inline SVG noise; no animation, so it costs nothing per frame).
+:root[data-palette='rose'][data-mode='dark'] body {
   &::before {
     content: '';
     position: fixed;
@@ -136,7 +124,6 @@ html[data-covered] [data-home-layer] * {
     background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.72) 100%);
   }
 
-  // static film grain (tiny inline SVG noise; no animation, so it costs nothing per frame)
   &::after {
     content: '';
     position: fixed;

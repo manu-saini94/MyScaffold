@@ -20,18 +20,18 @@ export function WaxSeal({ className, style }: { className?: string; style?: CSSP
     <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id={wax} cx="36%" cy="30%" r="75%">
-          <stop offset="0%" style={{ stopColor: 'color-mix(in srgb, var(--seal-c) 55%, #fff)' }} />
+          <stop offset="0%" style={{ stopColor: 'color-mix(in srgb, var(--seal-c) 55%, var(--night-ink))' }} />
           <stop offset="45%" style={{ stopColor: 'var(--seal-c)' }} />
-          <stop offset="100%" style={{ stopColor: 'color-mix(in srgb, var(--seal-c) 62%, #000)' }} />
+          <stop offset="100%" style={{ stopColor: 'color-mix(in srgb, var(--seal-c) 62%, var(--night))' }} />
         </radialGradient>
         <filter id={emboss} x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="1.4" stdDeviation="0.6" floodColor="#fff" floodOpacity="0.45" />
-          <feDropShadow dx="0" dy="-1.2" stdDeviation="0.7" floodColor="#000" floodOpacity="0.45" />
+          <feDropShadow dx="0" dy="1.4" stdDeviation="0.6" style={{ floodColor: 'var(--night-ink)' }} floodOpacity="0.45" />
+          <feDropShadow dx="0" dy="-1.2" stdDeviation="0.7" style={{ floodColor: 'var(--night)' }} floodOpacity="0.45" />
         </filter>
       </defs>
       <path d={BLOB} fill={`url(#${wax})`} />
-      <circle cx="50" cy="51" r="31" fill="none" stroke="rgba(0,0,0,0.22)" strokeWidth="2.4" />
-      <circle cx="50" cy="51" r="31" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1" transform="translate(0 1.2)" />
+      <circle cx="50" cy="51" r="31" fill="none" strokeWidth="2.4" style={{ stroke: 'color-mix(in srgb, var(--night) 22%, transparent)' }} />
+      <circle cx="50" cy="51" r="31" fill="none" strokeWidth="1" transform="translate(0 1.2)" style={{ stroke: 'color-mix(in srgb, var(--night-ink) 22%, transparent)' }} />
       <path d={HEART} fill={`url(#${wax})`} filter={`url(#${emboss})`} />
     </svg>
   )

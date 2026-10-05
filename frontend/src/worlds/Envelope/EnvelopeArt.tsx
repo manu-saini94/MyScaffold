@@ -52,18 +52,18 @@ export function EnvelopeArt({ world, open, onBreak, reduced }: Props) {
         <svg className={styles.pocket} viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id={paper} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#fffaf1" />
-              <stop offset="1" stopColor="#f3e3c6" />
+              <stop offset="0" className={styles.pocketA} />
+              <stop offset="1" className={styles.pocketB} />
             </linearGradient>
             <linearGradient id={paperDeep} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="#efdcb9" />
-              <stop offset="1" stopColor="#fbf2e2" />
+              <stop offset="0" className={styles.deepA} />
+              <stop offset="1" className={styles.deepB} />
             </linearGradient>
           </defs>
           <path d="M0 0L47 38L0 70Z" fill={`url(#${paper})`} />
           <path d="M100 0L53 38L100 70Z" fill={`url(#${paper})`} />
           <path d="M0 70L50 33L100 70Z" fill={`url(#${paperDeep})`} />
-          <path d="M0 70L50 33L100 70M0 0L47 38M100 0L53 38" fill="none" stroke="#c9a227" strokeOpacity="0.35" strokeWidth="0.35" />
+          <path d="M0 70L50 33L100 70M0 0L47 38M100 0L53 38" className={styles.foldLine} fill="none" strokeOpacity="0.35" strokeWidth="0.35" />
         </svg>
 
         <m.span
@@ -76,12 +76,12 @@ export function EnvelopeArt({ world, open, onBreak, reduced }: Props) {
           <svg viewBox="0 0 100 42" preserveAspectRatio="none">
             <defs>
               <linearGradient id={flapFill} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#f6e7cb" />
-                <stop offset="1" stopColor="#fff8ec" />
+                <stop offset="0" className={styles.flapA} />
+                <stop offset="1" className={styles.flapB} />
               </linearGradient>
             </defs>
             <path d="M0 0L50 42L100 0Z" fill={`url(#${flapFill})`} />
-            <path d="M0 0L50 42L100 0" fill="none" stroke="#c9a227" strokeOpacity="0.45" strokeWidth="0.45" />
+            <path d="M0 0L50 42L100 0" className={styles.foldLine} fill="none" strokeOpacity="0.45" strokeWidth="0.45" />
           </svg>
         </m.span>
 

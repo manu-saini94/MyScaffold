@@ -1,16 +1,10 @@
 @use '../../styles/mixins' as *;
 @use '../../styles/typography' as *;
 
-// This world is night in both themes: the panel carries its own sky and the bright gold of the dark theme.
+// This world is night in both modes: the panel paints its own sky from the night tokens, which follow the palette.
+// --star is the gold of the stars and lines: the pale gold stop, light enough for night in every palette and mode.
 .sky {
-  --gold-1: #c9962c;
-  --gold-2: #f1d58a;
-  --gold-3: #fff6d6;
-  --gold-4: #d9ae4a;
-  --gold-glow: rgba(255, 214, 120, 0.5);
-  --gold-gradient: linear-gradient(100deg, var(--gold-1) 0%, var(--gold-2) 34%, var(--gold-3) 50%, var(--gold-2) 66%, var(--gold-4) 100%);
-  --text: #f1d58a;
-  --star-gold: #ffe6a3;
+  --star: var(--night-gold);
 
   position: relative;
   isolation: isolate;
@@ -22,15 +16,21 @@
   padding: var(--space-5) var(--space-3) var(--space-6);
   overflow: hidden;
   border-radius: 22px;
-  color: var(--text);
+  color: var(--night-ink);
   background:
-    radial-gradient(70% 45% at 78% 12%, rgba(120, 60, 160, 0.35), transparent 70%),
-    radial-gradient(60% 40% at 15% 85%, rgba(179, 18, 47, 0.22), transparent 70%),
-    radial-gradient(90% 60% at 50% 55%, rgba(255, 214, 120, 0.05), transparent 70%),
-    linear-gradient(172deg, #070b24 0%, #121540 38%, #2a1446 72%, #3b1640 100%);
+    radial-gradient(70% 45% at 78% 12%, color-mix(in srgb, var(--accent-3) 35%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 15% 85%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(90% 60% at 50% 55%, color-mix(in srgb, var(--star) 5%, transparent), transparent 70%),
+    linear-gradient(
+      172deg,
+      var(--night) 0%,
+      color-mix(in srgb, var(--night) 40%, var(--night-2)) 38%,
+      var(--night-2) 72%,
+      color-mix(in srgb, var(--night-2) 75%, var(--accent)) 100%
+    );
   box-shadow:
-    0 30px 60px -28px rgba(18, 10, 50, 0.65),
-    inset 0 0 0 1px rgba(241, 213, 138, 0.12);
+    0 30px 60px -28px color-mix(in srgb, var(--night) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--star) 12%, transparent);
 
   @include up($bp-md) {
     padding: var(--space-6) var(--space-5) var(--space-7);
@@ -68,7 +68,7 @@
   font-family: 'Fraunces', Georgia, serif;
   font-style: italic;
   font-size: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
-  color: var(--text);
+  color: var(--night-ink);
   text-align: center;
   opacity: 0.9;
 }
@@ -86,6 +86,7 @@
   font-style: italic;
   font-size: 1.2rem;
   text-align: center;
+  color: var(--night-ink);
 }
 
 // ---------- the heart ----------
@@ -108,7 +109,7 @@
 
 .guide {
   fill: none;
-  stroke: rgba(241, 213, 138, 0.24);
+  stroke: color-mix(in srgb, var(--star) 24%, transparent);
   stroke-width: 1;
   stroke-dasharray: 2 10;
   vector-effect: non-scaling-stroke;
@@ -116,19 +117,20 @@
 
 .line {
   fill: none;
-  stroke: var(--star-gold);
+  stroke: var(--star);
   stroke-width: 1.6;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 3px rgba(255, 214, 120, 0.8));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--star) 80%, transparent));
 }
 
 .glow {
-  fill: rgba(224, 74, 99, 0.08);
-  stroke: #fff2c4;
+  fill: color-mix(in srgb, var(--accent) 8%, transparent);
+  stroke: var(--star);
   stroke-width: 2.4;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 6px rgba(255, 214, 120, 0.9)) drop-shadow(0 0 18px rgba(224, 74, 99, 0.6));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--star) 90%, transparent))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 60%, transparent));
   animation: heart-glow 3.2s ease-in-out infinite;
 }
 
@@ -171,7 +173,7 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: var(--star-gold);
+  color: var(--star);
   cursor: pointer;
 
   svg {
@@ -180,7 +182,7 @@
     fill: currentColor;
     opacity: 0.5;
     transform: scale(0.8);
-    filter: drop-shadow(0 0 2px rgba(255, 236, 190, 0.5));
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--night-ink) 50%, transparent));
     transition:
       opacity 0.6s var(--ease-out, ease),
       transform 0.6s var(--ease-out, ease),
@@ -199,7 +201,8 @@
   &[data-found] svg {
     opacity: 1;
     transform: scale(1.35);
-    filter: drop-shadow(0 0 4px rgba(255, 236, 190, 0.95)) drop-shadow(0 0 12px rgba(255, 196, 90, 0.7));
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--night-ink) 95%, transparent))
+      drop-shadow(0 0 12px color-mix(in srgb, var(--star) 70%, transparent));
   }
 
   &[data-active] svg {
@@ -207,9 +210,9 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--star-gold);
+    outline: 2px solid var(--star);
     outline-offset: 0;
-    box-shadow: 0 0 18px 2px rgba(255, 214, 120, 0.45);
+    box-shadow: 0 0 18px 2px color-mix(in srgb, var(--star) 45%, transparent);
   }
 }
 
@@ -253,15 +256,15 @@
   padding: 4px;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(150deg, #fff6d6, #d9ae4a);
+  background: linear-gradient(150deg, var(--night-ink), var(--star));
   box-shadow:
-    0 0 0 1px rgba(255, 246, 214, 0.4),
-    0 0 30px 4px rgba(255, 214, 120, 0.25),
-    0 18px 36px -12px rgba(0, 0, 0, 0.7);
+    0 0 0 1px color-mix(in srgb, var(--night-ink) 40%, transparent),
+    0 0 30px 4px color-mix(in srgb, var(--star) 25%, transparent),
+    0 18px 36px -12px color-mix(in srgb, var(--night) 70%, transparent);
   cursor: zoom-in;
 
   &:focus-visible {
-    outline: 2px solid var(--star-gold);
+    outline: 2px solid var(--star);
     outline-offset: 3px;
   }
 }
@@ -278,8 +281,8 @@
   font-size: clamp(0.78rem, 0.7rem + 0.4vw, 1rem);
   line-height: 1.25;
   text-align: center;
-  color: var(--text);
-  text-shadow: 0 1px 8px rgba(7, 11, 36, 0.9);
+  color: var(--night-ink);
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--night) 90%, transparent);
 }
 
 .finale {
@@ -292,7 +295,7 @@
   line-height: 1.15;
   text-align: center;
   text-wrap: balance;
-  @include gold-text;
+  @include gold-text(linear-gradient(100deg, var(--star) 0%, var(--night-ink) 50%, var(--star) 100%));
   @include gold-shimmer(6s);
 }
 

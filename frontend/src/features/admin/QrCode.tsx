@@ -28,8 +28,8 @@ export function QrCode({ value, label }: { value: string; label: string }) {
       aria-label={label}
       shapeRendering="crispEdges"
     >
-      <rect width={size} height={size} fill="#ffffff" />
-      <path d={path} fill="#000000" />
+      <rect width={size} height={size} fill="var(--night-ink)" />
+      <path d={path} fill="var(--night)" />
     </svg>
   )
 }

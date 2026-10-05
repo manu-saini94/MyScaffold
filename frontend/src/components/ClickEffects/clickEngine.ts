@@ -1,6 +1,7 @@
 import { prefersReducedMotion } from '../../hooks/useReducedMotion'
 import { addSparks, createBurst, sparkAlpha, sparkScale, stepSpark, type BurstKind, type Spark } from './burstMath'
 import { heartPath } from '../Particles/particleMath'
+import { readTokenColors } from '../Particles/cssColors'
 
 /**
  * One shared canvas for every tap burst. Created on first use, and the rAF loop runs only while sparks are alive,
@@ -13,17 +14,14 @@ let ctx: CanvasRenderingContext2D | null = null
 let pool: Spark[] = []
 let raf = 0
 let last = 0
-let palette: Record<BurstKind, [string, string]> = { hearts: ['#b3122f', '#e04a63'], sparkle: ['#c9a227', '#f4e3a1'] }
-let petalColour = '#e04a63'
+let palette: Record<BurstKind, [string, string]> = { hearts: ['currentColor', 'currentColor'], sparkle: ['currentColor', 'currentColor'] }
+let petalColour = 'currentColor'
 
+// re-read on every burst, so a palette or mode change shows on the next tap
 function readPalette() {
-  const cs = getComputedStyle(document.documentElement)
-  const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback
-  palette = {
-    hearts: [v('--accent', '#b3122f'), v('--accent-2', '#e04a63')],
-    sparkle: [v('--gold-2', '#c9a227'), v('--gold-3', '#f4e3a1')],
-  }
-  petalColour = v('--accent-2', '#e04a63')
+  const c = readTokenColors(['accent', 'accent-2', 'gold-2', 'gold-3'])
+  palette = { hearts: [c.accent, c['accent-2']], sparkle: [c['gold-2'], c['gold-3']] }
+  petalColour = c['accent-2']
 }
 
 function ensureCanvas(): CanvasRenderingContext2D | null {

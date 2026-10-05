@@ -1,8 +1,12 @@
 @use '../../styles/mixins' as *;
 
 $hand: 'Segoe Print', 'Bradley Hand', 'Snell Roundhand', 'Ink Free', 'Comic Sans MS', cursive;
-$paper: #fffdf8;
-$caption-ink: #7a5a12; // the print is white in both themes, so the caption keeps the AA dark gold
+$print-sheet: linear-gradient(
+  170deg,
+  var(--paper),
+  color-mix(in srgb, var(--paper-ink) 3%, var(--paper)) 60%,
+  color-mix(in srgb, var(--paper-ink) 6%, var(--paper))
+);
 
 .wall {
   position: relative;
@@ -20,7 +24,7 @@ $caption-ink: #7a5a12; // the print is white in both themes, so the caption keep
     position: absolute;
     inset: -6% -10%;
     z-index: -1;
-    mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(180deg, transparent, currentColor 12%, currentColor 88%, transparent);
     background:
       radial-gradient(45% 30% at 15% 20%, var(--world-accent-soft), transparent 70%),
       radial-gradient(40% 28% at 85% 60%, color-mix(in srgb, var(--gold-2) 12%, transparent), transparent 70%),
@@ -109,7 +113,7 @@ $caption-ink: #7a5a12; // the print is white in both themes, so the caption keep
   z-index: -1;
   border-radius: 6px;
   box-shadow:
-    0 34px 50px -14px rgba(70, 40, 6, 0.5),
+    0 34px 50px -14px color-mix(in srgb, var(--scrim) 50%, transparent),
     0 0 48px -4px var(--world-accent-glow);
   opacity: 0;
   transition: opacity 420ms ease;
@@ -125,16 +129,10 @@ $caption-ink: #7a5a12; // the print is white in both themes, so the caption keep
   display: block;
   padding: 7px;
   border-radius: 2px;
-  background: linear-gradient(170deg, #fff, $paper 60%, #fbf4e6);
+  background: $print-sheet;
   box-shadow:
-    0 1px 2px rgba(60, 40, 10, 0.14),
-    0 8px 16px -10px rgba(60, 40, 10, 0.3);
-}
-
-:global([data-theme='cinema']) .paper {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 10px 22px -10px rgba(0, 0, 0, 0.7);
+    0 1px 2px color-mix(in srgb, var(--scrim) 16%, transparent),
+    0 8px 16px -10px color-mix(in srgb, var(--scrim) 34%, transparent);
 }
 
 .caption {
@@ -143,7 +141,7 @@ $caption-ink: #7a5a12; // the print is white in both themes, so the caption keep
   font-family: $hand;
   font-size: clamp(0.82rem, 0.76rem + 0.3vw, 1rem);
   line-height: 1.3;
-  color: $caption-ink;
+  color: var(--paper-ink);
   text-wrap: balance;
   opacity: 0;
   transform: translateY(4px) rotate(-1.2deg);
@@ -192,25 +190,25 @@ $caption-ink: #7a5a12; // the print is white in both themes, so the caption keep
     4% 96%, 0 100%, 2% 70%, 0 45%, 3% 25%
   );
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent 45%, rgba(80, 40, 0, 0.06)),
+    linear-gradient(180deg, color-mix(in srgb, var(--paper) 40%, transparent), transparent 45%, color-mix(in srgb, var(--scrim) 6%, transparent)),
     repeating-linear-gradient(
       -45deg,
-      color-mix(in srgb, var(--world-accent) 36%, #fff) 0 5px,
-      color-mix(in srgb, var(--world-accent) 16%, #fff) 5px 10px
+      color-mix(in srgb, var(--world-accent) 36%, var(--tape)) 0 5px,
+      color-mix(in srgb, var(--world-accent) 16%, var(--tape)) 5px 10px
     );
   pointer-events: none;
 
   [data-pattern='1'] > & {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 45%, rgba(80, 40, 0, 0.06)),
-      radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1.3px, transparent 1.9px) 0 0 / 7px 7px,
-      linear-gradient(90deg, color-mix(in srgb, var(--world-accent) 44%, #fff), color-mix(in srgb, var(--world-accent) 26%, #fff));
+      linear-gradient(180deg, color-mix(in srgb, var(--paper) 35%, transparent), transparent 45%, color-mix(in srgb, var(--scrim) 6%, transparent)),
+      radial-gradient(circle, color-mix(in srgb, var(--paper) 90%, transparent) 0 1.3px, transparent 1.9px) 0 0 / 7px 7px,
+      linear-gradient(90deg, color-mix(in srgb, var(--world-accent) 44%, var(--tape)), color-mix(in srgb, var(--world-accent) 26%, var(--tape)));
   }
 
   [data-pattern='2'] > & {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent 45%, rgba(80, 40, 0, 0.08)),
-      repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, 0.4) 9px 11px),
+      linear-gradient(180deg, color-mix(in srgb, var(--paper) 45%, transparent), transparent 45%, color-mix(in srgb, var(--scrim) 8%, transparent)),
+      repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--paper) 40%, transparent) 9px 11px),
       linear-gradient(100deg, var(--gold-3), var(--gold-2) 50%, var(--gold-3));
   }
 }
@@ -243,14 +241,14 @@ $caption-ink: #7a5a12; // the print is white in both themes, so the caption keep
   border-radius: 50%;
   background: radial-gradient(
     circle at 34% 30%,
-    #fff 0 12%,
-    color-mix(in srgb, var(--world-accent) 70%, #fff) 30%,
+    var(--paper) 0 12%,
+    color-mix(in srgb, var(--world-accent) 70%, var(--paper)) 30%,
     var(--world-accent) 62%,
-    color-mix(in srgb, var(--world-accent) 60%, #000) 100%
+    color-mix(in srgb, var(--world-accent) 60%, var(--night)) 100%
   );
   box-shadow:
-    0 4px 5px -1px rgba(40, 20, 0, 0.35),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.2);
+    0 4px 5px -1px color-mix(in srgb, var(--scrim) 40%, transparent),
+    inset 0 -1px 2px color-mix(in srgb, var(--scrim) 22%, transparent);
   pointer-events: none;
 }
 
@@ -276,7 +274,7 @@ $caption-ink: #7a5a12; // the print is white in both themes, so the caption keep
   width: 9rem;
   height: 6.5rem;
   border-radius: 2px;
-  background: linear-gradient(170deg, #fff, $paper 60%, #fbf4e6);
-  box-shadow: 0 10px 22px -12px rgba(60, 40, 10, 0.35);
+  background: $print-sheet;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--scrim) 40%, transparent);
   transform: rotate(-3deg);
 }

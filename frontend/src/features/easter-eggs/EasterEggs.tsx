@@ -5,7 +5,6 @@ import { HeartRain } from './HeartRain'
 import { LoveNote } from './LoveNote'
 import { restoreMidnight, toggleMidnight } from './midnight'
 import { isKonami, matchNickname, normalizeNicknames, pushKonami, pushTyped, registerTap } from './sequences'
-import './midnight.scss'
 
 /** True while the user is typing into a field: the eggs must never hijack real input. */
 export function isTypingTarget(target: EventTarget | null): boolean {

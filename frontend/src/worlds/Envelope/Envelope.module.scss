@@ -40,16 +40,22 @@ $w: min(84vw, 25rem);
   perspective: 1100px;
 }
 
+// The envelope is paper in both modes: --paper is cream by day and dim warm paper by night.
 .inside {
   position: absolute;
   inset: 0;
   z-index: 0;
   border-radius: 6px;
-  background: linear-gradient(180deg, #e8d3ae, #f1e2c6 55%, #f7ecd8);
+  background: linear-gradient(
+    180deg,
+    var(--paper-shade),
+    color-mix(in srgb, var(--paper) 88%, var(--gold)) 55%,
+    color-mix(in srgb, var(--paper) 94%, var(--gold))
+  );
   box-shadow:
-    inset 0 0 0 1px rgba(201, 162, 39, 0.3),
-    0 2px 3px rgba(107, 78, 14, 0.14),
-    0 26px 40px -14px rgba(120, 20, 40, 0.3);
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent),
+    0 2px 3px var(--paper-line),
+    0 26px 40px -14px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .letter {
@@ -67,13 +73,13 @@ $w: min(84vw, 25rem);
   border-radius: 4px;
   text-align: center;
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(244, 227, 161, 0.35), transparent 70%),
-    linear-gradient(180deg, #fffdf8, #fff8ea);
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--gold-3) 35%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--paper), color-mix(in srgb, var(--paper) 94%, var(--gold)));
   box-shadow:
-    inset 0 0 0 1px rgba(201, 162, 39, 0.45),
-    inset 0 0 0 5px #fffdf8,
-    inset 0 0 0 6px rgba(201, 162, 39, 0.28),
-    0 -6px 18px -10px rgba(107, 78, 14, 0.35);
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent),
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 0 6px color-mix(in srgb, var(--gold) 28%, transparent),
+    0 -6px 18px -10px color-mix(in srgb, var(--night) 35%, transparent);
 }
 
 .letterEyebrow {
@@ -81,7 +87,7 @@ $w: min(84vw, 25rem);
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--world-ink-muted, #8a6a14);
+  color: var(--paper-ink-muted);
 }
 
 .script {
@@ -92,8 +98,8 @@ $w: min(84vw, 25rem);
   font-size: clamp(1.25rem, 0.9rem + 1.6vw, 1.75rem);
   line-height: 1.15;
   text-wrap: balance;
-  // sparkly gold on paper in both themes: the letter is always paper
-  background: linear-gradient(100deg, #6b4e0e 0%, #a37c18 30%, #c9a227 46%, #e9cf7a 56%, #8a6a14 78%, #6b4e0e 100%);
+  // sparkly gold on paper: deep gold on the cream paper, bright gold on the dim night paper
+  background: var(--gold-gradient);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -108,21 +114,21 @@ $w: min(84vw, 25rem);
     filter: brightness(1);
   }
   50% {
-    filter: brightness(1.18) drop-shadow(0 0 6px rgba(244, 227, 161, 0.6));
+    filter: brightness(1.18) drop-shadow(0 0 6px var(--gold-glow));
   }
 }
 
 .letterSub {
   margin: 0;
   font-size: 0.8rem;
-  color: #7a5a12;
+  color: var(--paper-ink-muted);
 }
 
 .letterHeart {
   width: 0.95rem;
   height: 0.95rem;
   margin-top: 0.2rem;
-  fill: #c0233f;
+  fill: var(--accent);
 }
 
 .pocket {
@@ -148,8 +154,74 @@ $w: min(84vw, 25rem);
     display: block;
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 3px 3px rgba(107, 78, 14, 0.16));
+    filter: drop-shadow(0 3px 3px var(--paper-line));
   }
+}
+
+// ---------- svg paint: gradient stops, fold lines and wax follow the tokens ----------
+
+.pocketA {
+  stop-color: color-mix(in srgb, var(--paper) 94%, var(--gold));
+}
+
+.pocketB {
+  stop-color: color-mix(in srgb, var(--paper) 80%, var(--gold));
+}
+
+.deepA {
+  stop-color: color-mix(in srgb, var(--paper) 74%, var(--gold));
+}
+
+.deepB {
+  stop-color: color-mix(in srgb, var(--paper) 90%, var(--gold));
+}
+
+.flapA {
+  stop-color: color-mix(in srgb, var(--paper) 86%, var(--gold));
+}
+
+.flapB {
+  stop-color: var(--paper);
+}
+
+.foldLine {
+  stroke: var(--gold);
+}
+
+.waxA {
+  stop-color: color-mix(in srgb, var(--accent) 72%, var(--night-ink));
+}
+
+.waxB {
+  stop-color: var(--accent);
+}
+
+.waxC {
+  stop-color: color-mix(in srgb, var(--accent) 55%, var(--night));
+}
+
+.rimA {
+  stop-color: color-mix(in srgb, var(--accent) 60%, var(--night));
+}
+
+.rimB {
+  stop-color: color-mix(in srgb, var(--accent) 85%, var(--night));
+}
+
+.waxLight {
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--night-ink));
+}
+
+.waxDark {
+  stroke: color-mix(in srgb, var(--accent) 30%, var(--night));
+}
+
+.waxHeart {
+  fill: color-mix(in srgb, var(--accent) 80%, var(--night));
+}
+
+.waxShine {
+  fill: var(--night-ink);
 }
 
 // the seal sits on the flap's tip (60% down); halves are clipped along a jagged crack
@@ -173,7 +245,7 @@ $w: min(84vw, 25rem);
     display: block;
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 3px 3px rgba(60, 0, 10, 0.35));
+    filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--night) 35%, transparent));
   }
 
   &[data-half='left'] {
@@ -214,7 +286,12 @@ $w: min(84vw, 25rem);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle closest-side, rgba(224, 74, 99, 0.45), rgba(201, 162, 39, 0.18) 60%, transparent);
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--accent) 45%, transparent),
+    color-mix(in srgb, var(--gold) 18%, transparent) 60%,
+    transparent
+  );
   opacity: 0.7;
   animation: halo 2.4s ease-in-out infinite;
   transition: opacity var(--dur-base, 320ms) ease;
@@ -235,7 +312,7 @@ $w: min(84vw, 25rem);
   font-family: 'Fraunces', Georgia, serif;
   font-style: italic;
   font-size: 1.05rem;
-  color: var(--world-ink);
+  color: var(--text);
   text-align: center;
 }
 
@@ -264,11 +341,11 @@ $w: min(84vw, 25rem);
   padding: 0.6rem 0.6rem 0.6rem;
   border: 0;
   border-radius: 6px;
-  background: linear-gradient(160deg, #fffdf8, #fbf1de);
+  background: linear-gradient(160deg, var(--paper), color-mix(in srgb, var(--paper) 90%, var(--gold)));
   box-shadow:
-    inset 0 0 0 1px rgba(201, 162, 39, 0.4),
-    0 2px 4px rgba(107, 78, 14, 0.1),
-    0 26px 44px -18px rgba(150, 15, 40, 0.38);
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent),
+    0 2px 4px var(--paper-line),
+    0 26px 44px -18px color-mix(in srgb, var(--accent) 38%, transparent);
   cursor: zoom-in;
 
   &:focus-visible {
@@ -277,10 +354,10 @@ $w: min(84vw, 25rem);
 
   &[data-key] {
     box-shadow:
-      inset 0 0 0 1px rgba(201, 162, 39, 0.6),
-      0 0 0 3px rgba(224, 74, 99, 0.18),
-      0 0 46px 6px rgba(224, 74, 99, 0.28),
-      0 26px 44px -18px rgba(150, 15, 40, 0.45);
+      inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent),
+      0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent),
+      0 0 46px 6px color-mix(in srgb, var(--accent) 28%, transparent),
+      0 26px 44px -18px color-mix(in srgb, var(--accent) 45%, transparent);
   }
 }
 
@@ -298,14 +375,20 @@ $w: min(84vw, 25rem);
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e2425c, #9c0f27);
-  box-shadow: 0 6px 16px -4px rgba(150, 15, 40, 0.6), inset 0 0 0 2px rgba(244, 227, 161, 0.7);
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--accent) 85%, var(--night-ink)),
+    color-mix(in srgb, var(--accent) 72%, var(--night))
+  );
+  box-shadow:
+    0 6px 16px -4px color-mix(in srgb, var(--accent) 60%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--gold-3) 70%, transparent);
   animation: beat 1.6s ease-in-out infinite;
 
   svg {
     width: 1.1rem;
     height: 1.1rem;
-    fill: #fff3d6;
+    fill: var(--text-on-accent);
   }
 }
 
@@ -332,7 +415,7 @@ $w: min(84vw, 25rem);
   font-style: italic;
   font-size: 1.1rem;
   text-align: center;
-  color: var(--world-ink);
+  color: var(--text);
 }
 
 .controls {
@@ -347,7 +430,7 @@ $w: min(84vw, 25rem);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
-  color: var(--world-ink-muted);
+  color: var(--text-muted);
   text-align: right;
 }
 
@@ -355,10 +438,10 @@ $w: min(84vw, 25rem);
   display: inline-grid;
   place-items: center;
   min-height: 2.75rem;
-  border: 1px solid rgba(201, 162, 39, 0.55);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(244, 227, 161, 0.3));
-  color: var(--world-ink);
+  background: linear-gradient(135deg, var(--surface-glass), color-mix(in srgb, var(--gold) 18%, transparent));
+  color: var(--text);
   cursor: pointer;
   transition:
     transform var(--dur-base, 320ms) var(--ease-out, ease),
@@ -366,7 +449,7 @@ $w: min(84vw, 25rem);
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px -12px rgba(138, 106, 20, 0.6);
+    box-shadow: 0 10px 22px -12px var(--gold-glow);
   }
 
   &:active {
@@ -395,20 +478,6 @@ $w: min(84vw, 25rem);
   font-weight: 500;
 }
 
-:global([data-theme='cinema']) {
-  .ctrl,
-  .next {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(201, 162, 39, 0.18));
-  }
-
-  .inside {
-    box-shadow:
-      inset 0 0 0 1px rgba(201, 162, 39, 0.3),
-      0 26px 44px -10px rgba(0, 0, 0, 0.7),
-      0 0 40px rgba(229, 9, 20, 0.14);
-  }
-}
-
 .keepsakes {
   display: flex;
   flex-wrap: wrap;
@@ -429,7 +498,9 @@ $w: min(84vw, 25rem);
   border-radius: 50%;
   overflow: hidden;
   background: none;
-  box-shadow: 0 0 0 1.5px rgba(201, 162, 39, 0.55), 0 4px 10px -4px rgba(107, 78, 14, 0.4);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--gold) 55%, transparent),
+    0 4px 10px -4px color-mix(in srgb, var(--night) 40%, transparent);
   cursor: zoom-in;
   opacity: 0.72;
   transition:
@@ -443,7 +514,9 @@ $w: min(84vw, 25rem);
   }
 
   &[data-current] {
-    box-shadow: 0 0 0 2px #c9a227, 0 0 14px 2px rgba(224, 74, 99, 0.35);
+    box-shadow:
+      0 0 0 2px var(--gold),
+      0 0 14px 2px color-mix(in srgb, var(--accent) 35%, transparent);
   }
 
   &:focus-visible {

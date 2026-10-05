@@ -2,18 +2,17 @@
 @use '../../styles/typography' as *;
 
 // rounded sprocket hole, used as a mask so the holes show the page colour through the film
-$hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Crect x='5' y='0' width='12' height='12' rx='2.6' fill='%23000'/%3E%3C/svg%3E");
+$hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Crect x='5' y='0' width='12' height='12' rx='2.6'/%3E%3C/svg%3E");
 // static film grain: sparse light specks from fractal noise
 $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .8 1.7 0 0 0 -.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 $mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
-$edge-ink: #f2a541;
 
 .reel {
   --h: clamp(10.5rem, min(44dvh, 60vw), 25rem); // photo height
   --band: 34px; // film edge above and below the photo
   --gap: 14px; // film between two frames
   --max-fw: 86vw; // a frame never grows wider than the phone screen (its date stamp would be clipped)
-  --film: #15100a;
+  --film: var(--night); // film stock is dark by design, in both modes
 
   position: relative;
 }
@@ -81,9 +80,15 @@ $edge-ink: #f2a541;
   border: 0;
   border-radius: 0;
   background:
-    linear-gradient(180deg, rgba(255, 220, 160, 0.07), transparent 18%, transparent 82%, rgba(255, 220, 160, 0.07)),
-    linear-gradient(180deg, #2a1c0e 0%, var(--film) 14%, var(--film) 86%, #2a1c0e 100%);
-  color: $edge-ink;
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--gold-3) 7%, transparent),
+      transparent 18%,
+      transparent 82%,
+      color-mix(in srgb, var(--gold-3) 7%, transparent)
+    ),
+    linear-gradient(180deg, var(--night-2) 0%, var(--film) 14%, var(--film) 86%, var(--night-2) 100%);
+  color: var(--gold-2);
   cursor: zoom-in;
   -webkit-tap-highlight-color: transparent;
 
@@ -95,7 +100,7 @@ $edge-ink: #f2a541;
     left: 0;
     right: 0;
     height: 12px;
-    background: var(--hole, var(--bg, #fff));
+    background: var(--bg);
     mask: $hole repeat-x 0 0 / 22px 12px;
     -webkit-mask: $hole repeat-x 0 0 / 22px 12px;
     pointer-events: none;
@@ -130,11 +135,11 @@ $edge-ink: #f2a541;
 
 // the film fades into the page at both ends of the roll
 .leader {
-  mask-image: linear-gradient(90deg, transparent, #000 55%);
+  mask-image: linear-gradient(90deg, transparent, currentColor 55%);
 }
 
 .tail {
-  mask-image: linear-gradient(270deg, transparent, #000 55%);
+  mask-image: linear-gradient(270deg, transparent, currentColor 55%);
 
   // a snap point of its own: a swipe can rest at the very end of the roll, with the end marker in view
   [data-reduced] & {
@@ -187,8 +192,8 @@ $edge-ink: #f2a541;
   margin-block: calc((var(--h) - var(--fw) / var(--ar)) / 2);
   overflow: hidden;
   border-radius: 3px;
-  background: #0b0805;
-  box-shadow: inset 0 0 0 1px rgba(255, 230, 190, 0.08);
+  background: var(--night);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--night-ink) 8%, transparent);
 
   // projector warmth over the print
   &::after {
@@ -196,8 +201,8 @@ $edge-ink: #f2a541;
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(30, 14, 0, 0.32)),
-      linear-gradient(160deg, rgba(255, 196, 120, 0.1), transparent 45%);
+      radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in srgb, var(--night) 32%, transparent)),
+      linear-gradient(160deg, color-mix(in srgb, var(--gold-2) 10%, transparent), transparent 45%);
     pointer-events: none;
   }
 }
@@ -225,7 +230,10 @@ $edge-ink: #f2a541;
 .grain {
   position: absolute;
   inset: 0;
-  background: $grain 0 0 / 170px 170px;
+  // the grain svg only supplies an alpha mask; the specks take the light gold of the print
+  background: var(--gold-3);
+  mask: $grain 0 0 / 170px 170px;
+  -webkit-mask: $grain 0 0 / 170px 170px;
   opacity: 0.22;
   pointer-events: none;
 }
@@ -240,10 +248,10 @@ $edge-ink: #f2a541;
   font-size: clamp(0.62rem, 0.5rem + 0.45vw, 0.86rem);
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #ffab2e;
+  color: var(--gold-3);
   text-shadow:
-    0 0 2px rgba(255, 140, 0, 0.95),
-    0 0 9px rgba(255, 96, 0, 0.6);
+    0 0 2px color-mix(in srgb, var(--gold-2) 95%, transparent),
+    0 0 9px color-mix(in srgb, var(--accent) 60%, transparent);
   opacity: 0.92;
 }
 
@@ -253,7 +261,7 @@ $edge-ink: #f2a541;
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.18em;
-  color: $edge-ink;
+  color: var(--gold-2);
   opacity: 0.8;
   white-space: nowrap;
   pointer-events: none;
@@ -289,7 +297,7 @@ $edge-ink: #f2a541;
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
-  color: var(--world-ink);
+  color: var(--text);
 }
 
 // rare warm light leak across the film (opacity only)
@@ -299,9 +307,9 @@ $edge-ink: #f2a541;
   top: var(--space-3);
   height: calc(var(--h) + 2 * var(--band));
   background:
-    radial-gradient(38% 90% at 0% 45%, rgba(255, 118, 40, 0.6), transparent 70%),
-    radial-gradient(26% 70% at 9% 75%, rgba(255, 206, 110, 0.5), transparent 70%),
-    radial-gradient(20% 60% at 100% 20%, rgba(255, 90, 60, 0.3), transparent 70%);
+    radial-gradient(38% 90% at 0% 45%, color-mix(in srgb, var(--accent-2) 60%, transparent), transparent 70%),
+    radial-gradient(26% 70% at 9% 75%, color-mix(in srgb, var(--gold-3) 50%, transparent), transparent 70%),
+    radial-gradient(20% 60% at 100% 20%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
   opacity: 0;
   pointer-events: none;
   animation: leak 15s linear 5s infinite;
@@ -348,8 +356,8 @@ $edge-ink: #f2a541;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--gold-2) 50%, transparent);
   border-radius: 50%;
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.85), color-mix(in srgb, var(--gold-3) 40%, transparent));
-  color: var(--world-ink);
+  background: linear-gradient(140deg, var(--surface-glass), color-mix(in srgb, var(--gold-2) 22%, transparent));
+  color: var(--text);
   cursor: pointer;
   transition:
     transform var(--dur-base) var(--ease-out),
@@ -382,21 +390,6 @@ $edge-ink: #f2a541;
   }
 }
 
-:global([data-theme='cinema']) .reel {
-  // projector light through the holes, and a faint gold rim on the film
-  --hole: color-mix(in srgb, var(--gold-3) 30%, var(--bg));
-}
-
-:global([data-theme='cinema']) .film {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--gold-2) 30%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--gold-2) 30%, transparent);
-}
-
-:global([data-theme='cinema']) .arrow {
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.08), rgba(201, 162, 39, 0.18));
-}
-
 .meter {
   display: grid;
   justify-items: center;
@@ -409,7 +402,7 @@ $edge-ink: #f2a541;
   font-family: $mono;
   font-size: 0.85rem;
   letter-spacing: 0.22em;
-  color: var(--world-ink-muted);
+  color: var(--text-muted);
 
   strong {
     font-size: 1.15rem;
@@ -440,7 +433,7 @@ $edge-ink: #f2a541;
   font-size: 0.7rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--world-ink-muted);
+  color: var(--text-muted);
 }
 
 .srOnly {
@@ -458,14 +451,14 @@ $edge-ink: #f2a541;
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.1rem;
-  color: var(--world-ink);
+  color: var(--text);
 }
 
 .emptyFilm {
-  --film: #15100a;
+  --film: var(--night);
   --band: 0px;
 
   width: min(18rem, 70vw);
   height: 4.5rem;
-  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, currentColor 30%, currentColor 70%, transparent);
 }

@@ -1,4 +1,6 @@
-// Theme-independent design tokens (spacing rhythm, motion, layers).
+// Theme-independent design tokens (spacing rhythm, motion, layers, shape, body type).
+// Colour, depth, the display and quote fonts live in themes/ (palettes.ts, registry.ts) and are written at runtime
+// by themes/applyTokens.ts; the vocabulary and its intent are in docs/theme-tokens.md.
 // Spacing follows a deliberately uneven rhythm (tight -> airy) instead of a uniform 8px grid.
 @mixin static-tokens {
   --space-1: 0.25rem;
@@ -14,6 +16,11 @@
   --dur-fast: 150ms;
   --dur-base: 320ms;
   --dur-slow: 600ms;
+
+  --radius: 20px;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
 
   --header-h: 4rem;
   --z-decor: 0;

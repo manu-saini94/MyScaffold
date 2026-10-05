@@ -5,11 +5,11 @@ import { useParticleKind } from '../features/theme/useParticleKind'
 
 /** Theme atmosphere (roses + particles) for the screens that live outside Shell: unlock and profile gate. */
 export function Backdrop({ children }: { children: ReactNode }) {
-  const kind = useParticleKind()
+  const { kind, tone } = useParticleKind()
   return (
     <>
       <RoseDecor />
-      <Particles kind={kind} />
+      <Particles kind={kind} tone={tone} />
       {children}
     </>
   )

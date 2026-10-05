@@ -53,7 +53,12 @@ export default function WorldRoute() {
   }
 
   return (
-    <WorldFrame slug={slug} accent={data?.themeAccent} musicUrl={data ? (data.locked ? null : data.musicUrl) : undefined}>
+    <WorldFrame
+      slug={slug}
+      accent={data?.themeAccent}
+      musicUrl={data ? (data.locked ? null : data.musicUrl) : undefined}
+      worldTheme={data?.worldTheme}
+    >
       {content}
     </WorldFrame>
   )

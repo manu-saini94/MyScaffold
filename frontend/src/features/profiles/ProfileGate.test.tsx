@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LazyMotion, domMax } from 'motion/react'
 import { chooseProfile } from '../session/sessionSlice'
-import { setTheme } from '../theme/themeSlice'
 import { ENTER_MS, ProfileGate } from './ProfileGate'
 
 const mocks = vi.hoisted(() => ({
@@ -67,14 +66,14 @@ describe('ProfileGate', () => {
     expect(me.querySelector('[data-role="decoy"]')?.textContent).toBe('M')
   })
 
-  it('focuses the heading on mount and applies the server default theme', () => {
+  it('focuses the heading on mount and applies the server default palette', () => {
     localStorage.clear()
-    mocks.experience = { ...mocks.experience, data: { appTitle: 'Our Story', defaultTheme: 'cinema', profiles: PROFILES } }
+    mocks.experience = { ...mocks.experience, data: { appTitle: 'Our Story', defaultPalette: 'love', profiles: PROFILES } }
     renderGate()
     const heading = screen.getByRole('heading', { level: 1 })
     expect(document.activeElement).toBe(heading)
     expect(heading.getAttribute('tabindex')).toBe('-1')
-    expect(mocks.dispatch).toHaveBeenCalledWith(setTheme('cinema'))
+    expect(document.documentElement.dataset.palette).toBe('love')
   })
 
   it('a second decoy tap re-announces the note (fresh live-region node)', async () => {

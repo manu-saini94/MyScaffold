@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { useParticleKind } from '../../features/theme/useParticleKind'
 import { skyStars, type SkyStar } from './heart'
 import styles from './Constellation.module.scss'
 
 const STEADY = skyStars(110, 20261002)
 const TWINKLE = skyStars(46, 14022027)
 
+/** Stars are drawn in the night ink of the active theme; read at draw time so a palette or mode change repaints them. */
 function paint(canvas: HTMLCanvasElement, stars: SkyStar[]) {
   const ctx = canvas.getContext?.('2d')
   const { width, height } = canvas.getBoundingClientRect()
@@ -14,21 +16,27 @@ function paint(canvas: HTMLCanvasElement, stars: SkyStar[]) {
   canvas.height = Math.round(height * dpr)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, width, height)
+  ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--night-ink').trim()
   for (const s of stars) {
     const x = s.x * width
     const y = s.y * height
     if (s.r > 1) {
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, s.r * 4)
-      glow.addColorStop(0, `rgba(255, 236, 190, ${s.a * 0.5})`)
-      glow.addColorStop(1, 'rgba(255, 236, 190, 0)')
-      ctx.fillStyle = glow
-      ctx.fillRect(x - s.r * 4, y - s.r * 4, s.r * 8, s.r * 8)
+      // a soft halo: two wide, faint discs under the star
+      ctx.globalAlpha = s.a * 0.1
+      ctx.beginPath()
+      ctx.arc(x, y, s.r * 3.4, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.globalAlpha = s.a * 0.2
+      ctx.beginPath()
+      ctx.arc(x, y, s.r * 2, 0, Math.PI * 2)
+      ctx.fill()
     }
-    ctx.fillStyle = `rgba(255, 248, 230, ${s.a})`
+    ctx.globalAlpha = s.a
     ctx.beginPath()
     ctx.arc(x, y, s.r, 0, Math.PI * 2)
     ctx.fill()
   }
+  ctx.globalAlpha = 1
 }
 
 /**
@@ -36,6 +44,7 @@ function paint(canvas: HTMLCanvasElement, stars: SkyStar[]) {
  * animation, so the motion costs nothing per frame on the main thread.
  */
 export function Sky() {
+  const { tone } = useParticleKind()
   const steady = useRef<HTMLCanvasElement>(null)
   const twinkle = useRef<HTMLCanvasElement>(null)
 
@@ -56,7 +65,7 @@ export function Sky() {
       cancelAnimationFrame(frame)
       ro.disconnect()
     }
-  }, [])
+  }, [tone])
 
   return (
     <>

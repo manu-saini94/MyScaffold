@@ -62,6 +62,6 @@
   display: grid;
   place-items: center;
   color: var(--text-muted);
-  background: linear-gradient(135deg, var(--bg-2, #f4f0ea), var(--surface, #fff));
+  background: linear-gradient(135deg, var(--bg-2), var(--surface));
   opacity: 0.85;
 }

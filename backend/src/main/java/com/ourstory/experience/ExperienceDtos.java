@@ -37,7 +37,7 @@ public final class ExperienceDtos {
             List<String> previewMediaIds) implements WorldCard {
     }
 
-    public record Experience(Instant serverTime, String appTitle, String tagline, String defaultTheme,
+    public record Experience(Instant serverTime, String appTitle, String tagline, String defaultPalette,
             LocalDate specialDate, List<String> easterEggNicknames, List<Profile> profiles, List<MediaRef> hero,
             List<WorldCard> worlds, @JsonInclude(JsonInclude.Include.NON_NULL) Boolean adminPreview) {
     }

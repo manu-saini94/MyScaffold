@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { ParticleKind } from '../../types/world'
+import { readTokenColors } from './cssColors'
 import { createParticle, drawParticle, stepParticle, type Particle } from './particleMath'
 import styles from './Particles.module.scss'
 
 interface ParticlesProps {
   /** Changing `kind` swaps the effect in place; the canvas is never remounted. */
   kind: ParticleKind
+  /** Identifies the active colour tokens (palette + mode); a change re-reads --accent / --accent-2. */
+  tone?: string
   /** Stops the loop (the last frame stays) while something covers the layer, e.g. an open world. */
   paused?: boolean
 }
@@ -14,14 +17,15 @@ interface ParticlesProps {
 const MAX_DPR = 1.75
 
 function readColors(): [string, string] {
-  const cs = getComputedStyle(document.documentElement)
-  return [cs.getPropertyValue('--accent').trim() || '#b3122f', cs.getPropertyValue('--accent-2').trim() || '#e04a63']
+  const c = readTokenColors(['accent', 'accent-2'])
+  return [c.accent, c['accent-2']]
 }
 
 /** Tiny hand-written Canvas 2D particle layer: falling petals (Rose) / rising embers + hearts (Cinema). */
-export function Particles({ kind, paused = false }: ParticlesProps) {
+export function Particles({ kind, tone = '', paused = false }: ParticlesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const kindRef = useRef(kind)
+  const toneRef = useRef(tone)
   const pausedRef = useRef(paused)
   const syncRef = useRef(() => {})
   const reduced = useReducedMotion()
@@ -29,6 +33,10 @@ export function Particles({ kind, paused = false }: ParticlesProps) {
   useEffect(() => {
     kindRef.current = kind
   }, [kind])
+
+  useEffect(() => {
+    toneRef.current = tone
+  }, [tone])
 
   useEffect(() => {
     pausedRef.current = paused
@@ -47,6 +55,7 @@ export function Particles({ kind, paused = false }: ParticlesProps) {
     let last = performance.now()
     let particles: Particle[] = []
     let activeKind = kindRef.current
+    let activeTone = toneRef.current
     let colors = readColors()
 
     const seed = () => {
@@ -72,6 +81,10 @@ export function Particles({ kind, paused = false }: ParticlesProps) {
         activeKind = kindRef.current
         colors = readColors()
         seed()
+      }
+      if (toneRef.current !== activeTone) {
+        activeTone = toneRef.current
+        colors = readColors()
       }
       ctx.clearRect(0, 0, w, h)
       for (const p of particles) {

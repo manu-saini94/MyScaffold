@@ -41,6 +41,19 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** Inline styles and SVG paint attributes must come from tokens (CSS classes), never colour literals. */
+function colourLiterals(root: ParentNode): string[] {
+  const literal = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i
+  const found: string[] = []
+  for (const el of root.querySelectorAll('*')) {
+    for (const attr of ['style', 'fill', 'stroke', 'stop-color', 'color']) {
+      const value = (el.getAttribute(attr) ?? '').replace(/url\([^)]*\)/g, '')
+      if (literal.test(value)) found.push(`${el.tagName}[${attr}=${value}]`)
+    }
+  }
+  return found
+}
+
 describe('Constellation', () => {
   it('discovers every star in any order, shows each photo, then glows and finishes', async () => {
     const { onFinished, onOpenPhoto } = setup(openWorld({ layout: 'CONSTELLATION', moments: [moment(1), moment(2), moment(3)] }))
@@ -81,5 +94,10 @@ describe('Constellation', () => {
     fireEvent.click(star(0))
     await tick(FINISH_MS + 100)
     expect(onFinished).toHaveBeenCalledTimes(1)
+  })
+  it('paints with tokens only: no colour literal in inline styles or SVG attributes', () => {
+    setup(openWorld({ layout: 'CONSTELLATION', moments: [moment(1), moment(2), moment(3)] }))
+    fireEvent.click(star(0))
+    expect(colourLiterals(document.body)).toEqual([])
   })
 })

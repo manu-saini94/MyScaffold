@@ -7,7 +7,7 @@ import { EasterEggs } from '../features/easter-eggs'
 import { useGetExperienceQuery } from '../services/experienceApi'
 import { RoseDecor } from '../components/Rose/RoseDecor'
 import { Launcher } from '../features/launcher/Launcher'
-import { useDefaultTheme } from '../features/theme/useDefaultTheme'
+import { useDefaultPalette } from '../features/theme/useDefaultPalette'
 import { useParticleKind } from '../features/theme/useParticleKind'
 import { Header } from './Header'
 
@@ -18,8 +18,8 @@ function Frozen({ children }: { children: ReactNode }) {
 
 /** App chrome. The launcher stays mounted under the world overlay so the shared-element transition can run both ways. */
 export function Shell() {
-  useDefaultTheme()
-  const kind = useParticleKind()
+  useDefaultPalette()
+  const { kind, tone } = useParticleKind()
   const location = useLocation()
   const outlet = useOutlet()
   const nicknames = useGetExperienceQuery().data?.easterEggNicknames
@@ -39,7 +39,7 @@ export function Shell() {
   return (
     <>
       <RoseDecor />
-      <Particles kind={kind} paused={covered} />
+      <Particles kind={kind} tone={tone} paused={covered} />
       <ClickEffects />
       <EasterEggs nicknames={nicknames ?? []} />
       <Header />

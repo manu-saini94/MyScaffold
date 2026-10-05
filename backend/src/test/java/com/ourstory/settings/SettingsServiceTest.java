@@ -25,7 +25,7 @@ class SettingsServiceTest {
         assertThat(settings.appTitle()).isEqualTo("Anvi ❤ Manu");
         assertThat(settings.appTitle().codePointAt(5)).isEqualTo(0x2764);
         assertThat(settings.tagline()).isEqualTo("Love you till eternity and back");
-        assertThat(settings.defaultTheme()).isEqualTo("rose");
+        assertThat(settings.defaultPalette()).isEqualTo("royal");
         assertThat(settings.specialDate()).isEqualTo(LocalDate.of(2027, 2, 14));
         assertThat(settings.herName()).isEqualTo("Anvi");
         assertThat(settings.myName()).isEqualTo("Manu");

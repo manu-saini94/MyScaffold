@@ -106,6 +106,32 @@ Short log of choices and dependency justifications. Newest sections at the botto
 - **Image:** multi-stage. `node:24-alpine3.24` (SPA build) -> `eclipse-temurin:21-jdk-alpine-3.24` (Maven wrapper, `-DskipTests`) -> `eclipse-temurin:21-jre-alpine-3.24` (runtime). Runtime chosen over distroless because busybox `wget` gives an in-image `HEALTHCHECK` on `/actuator/health` without installing curl; the JRE ships `java.desktop` for ImageIO. Non-root uid 10001, `-Xmx256m` via `JAVA_TOOL_OPTIONS`, `VOLUME /data`, `SPRING_PROFILES_ACTIVE=prod`. With an orchestrator HTTP check, point it at `/actuator/health` and drop the in-image one.
 - **Still at the proxy:** TLS, `X-Forwarded-For` overwrite, rate limits for `/oauth2/**`, `/login/**`, `/api/**`.
 
+## Round 2 Phase B (theme foundation)
+- **Three layers on `<html>`:** `data-palette` (royal default | love | rose | hidden midnight), `data-mode` (light | dark),
+  `data-world-theme` (only while a `ThemeScope` is mounted). `data-theme` and `data-midnight` are gone. Old stored values
+  map once on boot: `rose` -> rose + light, `cinema` -> rose + dark (`themes/layers.ts`, mirrored by `theme-init.v2.js`).
+- **Tokens applied at runtime, not generated SCSS.** One function (`themes/applyTokens.ts`) writes the active token set
+  as inline custom properties on `<html>` and on each `ThemeScope` element. Chosen over generating SCSS from the
+  registry because it needs no build step or generated file that can drift, keeps the registry the single source
+  (tests read the same objects the app applies), makes palette/mode/world switching an attribute + property write with
+  no reload, and lets ThemeScope reuse the exact same writer. CSSOM writes are allowed by the strict CSP
+  (`style-src 'self'`). Cost: about 25 token sets ship in JS (a few KB gzipped). Before the bundle runs, the pre-paint
+  script sets `data-mode`, and `global.scss` maps it to `color-scheme`, so a dark visitor gets a dark canvas, not white.
+- **Theme state is a small external store (`themes/layers.ts`), not a Redux slice.** The pre-paint script, the Konami
+  egg, the OS `prefers-color-scheme` listener and the server default all drive it from outside React; components read
+  it with `useSyncExternalStore` (`features/theme/useThemeLayers`). The `theme` slice was removed.
+- **Mode:** follows the OS live until the viewer toggles; the toggle persists (`our-story-mode`). Never server-driven.
+- **Server default palette** (`experience.defaultPalette`, settings key `default_palette`, V7) applies only while the viewer
+  has not picked one, and is cached in `our-story-palette-default` (not a choice) so the next pre-paint shows it.
+  V7 sets `royal` whatever `default_theme` held (owner decision 2026-10-05; `cinema` was a mode, which the server no
+  longer stores).
+- **Midnight** is a palette entry; its light set mirrors its night set (the egg is always night).
+- **World themes** are registered with placeholder (royal) tokens until Phase F designs them. `WorldFrame` wraps itself
+  in `ThemeScope` only when the world payload carries a known `worldTheme` (none do before Phase F).
+- **Headings** (`display-type` mixin) fill with `--display-gradient` so royal headings read navy/teal; `gold-text` stays
+  explicitly gold. Radius, body font and display weight became theme-independent static tokens.
+- Vocabulary and mapping guide for the colour audit: `docs/theme-tokens.md`.
+
 ## Open decisions
 - Fonts, rose motif and launcher density (see the Phase 0 report).
 - Google redirect URI origin (Vite `:5173` vs Spring `:8080`).

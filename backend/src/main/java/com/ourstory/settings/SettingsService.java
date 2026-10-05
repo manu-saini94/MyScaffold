@@ -52,8 +52,8 @@ public class SettingsService {
         return required(SettingKeys.TAGLINE);
     }
 
-    public String defaultTheme() {
-        return required(SettingKeys.DEFAULT_THEME);
+    public String defaultPalette() {
+        return required(SettingKeys.DEFAULT_PALETTE);
     }
 
     public LocalDate specialDate() {
@@ -103,7 +103,7 @@ public class SettingsService {
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("appTitle", appTitle());
         view.put("tagline", tagline());
-        view.put("defaultTheme", defaultTheme());
+        view.put("defaultPalette", defaultPalette());
         view.put("specialDate", specialDate().toString());
         view.put("herName", herName());
         view.put("myName", myName());

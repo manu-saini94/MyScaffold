@@ -63,7 +63,7 @@ public class ExperienceService {
         Map<String, Integer> counts = moments.countsByWorld();
         List<WorldCard> cardsOut = all.stream()
                 .map(w -> card(w, admin, now, cards, counts, previews)).toList();
-        return new Experience(now, settings.appTitle(), settings.tagline(), settings.defaultTheme(),
+        return new Experience(now, settings.appTitle(), settings.tagline(), settings.defaultPalette(),
                 settings.specialDate(), settings.easterEggNicknames(),
                 List.of(new Profile("her", settings.herName(), "viewer"),
                         new Profile("me", settings.myName(), "decoy")),

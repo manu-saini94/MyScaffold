@@ -1,18 +1,19 @@
 @use '../../styles/mixins' as *;
 @use '../../styles/typography' as *;
 
-// A dark cinema whatever the theme: photos read best on black. The bright gold set is declared here (the
-// gradient too: a custom property built from var()s resolves where it is declared, so it must be redeclared).
+// A dark cinema whatever the theme: photos read best on black. Text and the bright gold set come from the night
+// tokens, declared here (the gradient too: a custom property built from var()s resolves where it is declared, so it
+// must be redeclared).
 .stage {
-  --text: #f1d58a;
-  --text-muted: #cdb06a;
-  --gold-1: #c9962c;
-  --gold-2: #f1d58a;
-  --gold-3: #fff6d6;
-  --gold-4: #d9ae4a;
-  --gold-glow: rgba(255, 214, 120, 0.5);
+  --text: var(--night-ink);
+  --text-muted: color-mix(in srgb, var(--night-ink) 78%, var(--night));
+  --gold-1: var(--gold);
+  --gold-2: var(--night-ink);
+  --gold-3: var(--night-ink);
+  --gold-4: var(--gold);
   --gold-gradient: linear-gradient(100deg, var(--gold-1) 0%, var(--gold-2) 34%, var(--gold-3) 50%, var(--gold-2) 66%, var(--gold-4) 100%);
-  --stage-bg: #0c0809;
+  --display-gradient: var(--gold-gradient);
+  --stage-bg: var(--night);
 
   position: fixed;
   inset: 0;
@@ -45,9 +46,9 @@
   padding: 5rem 1.5rem 7rem;
   text-align: center;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in srgb, var(--chapter-accent, #b3122f) 30%, transparent), transparent 70%),
-    radial-gradient(ellipse 90% 40% at 50% 105%, rgba(201, 150, 44, 0.16), transparent 70%),
-    linear-gradient(180deg, #120b0c 0%, var(--stage-bg) 100%);
+    radial-gradient(ellipse 70% 55% at 50% 42%, color-mix(in srgb, var(--chapter-accent, var(--accent)) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 90% 40% at 50% 105%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--night-2) 0%, var(--stage-bg) 100%);
 }
 
 .eyebrow {
@@ -80,7 +81,7 @@
 }
 
 .lockedCard {
-  --chapter-accent: #5a4a6e;
+  --chapter-accent: var(--accent-3);
 }
 
 .countdown {
@@ -92,7 +93,7 @@
 }
 
 .finalCard {
-  --chapter-accent: #b3122f;
+  --chapter-accent: var(--accent);
   gap: var(--space-2, 0.75rem);
 }
 
@@ -105,7 +106,7 @@
 }
 
 .curtain {
-  --chapter-accent: #b3122f;
+  --chapter-accent: var(--accent);
 }
 
 .goldButton {
@@ -118,12 +119,12 @@
   border-radius: 999px;
   background: var(--gold-gradient);
   background-size: 180% 100%;
-  color: #24180a;
+  color: var(--night);
   font: 600 1rem/1 var(--font-body);
   letter-spacing: 0.04em;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 0 0 1px rgba(255, 246, 214, 0.35) inset, 0 10px 30px -8px var(--gold-glow);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--night-ink) 35%, transparent) inset, 0 10px 30px -8px var(--gold-glow);
   transition:
     transform 220ms var(--ease-out, ease),
     box-shadow 220ms var(--ease-out, ease),
@@ -132,7 +133,7 @@
   &:hover {
     transform: translateY(-2px);
     background-position: 100% 0;
-    box-shadow: 0 0 0 1px rgba(255, 246, 214, 0.5) inset, 0 16px 40px -8px var(--gold-glow);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--night-ink) 50%, transparent) inset, 0 16px 40px -8px var(--gold-glow);
   }
 
   &:active {
@@ -153,7 +154,7 @@
   font: 500 0.9rem/1.2 var(--font-body);
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(205, 176, 106, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--text-muted) 40%, transparent);
   cursor: pointer;
 
   &:hover {
@@ -173,7 +174,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #000;
+  background: var(--night);
 
   // scrims so the bars and the caption read on any photo
   &::after {
@@ -182,8 +183,8 @@
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 26%, transparent 46%),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, transparent 18%);
+      linear-gradient(to top, color-mix(in srgb, var(--night) 78%, transparent) 0%, color-mix(in srgb, var(--night) 35%, transparent) 26%, transparent 46%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--night) 50%, transparent) 0%, transparent 18%);
   }
 }
 
@@ -241,7 +242,7 @@
 .meta {
   @include eyebrow;
   color: var(--text-muted);
-  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--night) 80%, transparent));
 }
 
 .caption {
@@ -256,7 +257,7 @@
 .typed {
   padding-bottom: 0.08em;
   @include gold-text;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--night) 75%, transparent));
 }
 
 .untyped {
@@ -332,7 +333,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-muted);
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--night) 80%, transparent));
 }
 
 .segments {
@@ -345,7 +346,7 @@
   height: 3px;
   overflow: hidden;
   border-radius: 2px;
-  background: rgba(241, 213, 138, 0.22);
+  background: color-mix(in srgb, var(--night-ink) 22%, transparent);
 }
 
 .segmentFill {
@@ -371,9 +372,9 @@
   width: 48px;
   height: 48px;
   padding: 0;
-  border: 1px solid rgba(241, 213, 138, 0.3);
+  border: 1px solid color-mix(in srgb, var(--night-ink) 30%, transparent);
   border-radius: 50%;
-  background: rgba(20, 14, 8, 0.5);
+  background: color-mix(in srgb, var(--night) 50%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   color: var(--gold-2);
@@ -401,7 +402,7 @@
   &[aria-pressed='true'] {
     border-color: var(--gold-4);
     color: var(--gold-4);
-    background: rgba(201, 150, 44, 0.18);
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
   }
 }
 
@@ -410,8 +411,8 @@
   height: 62px;
   border: 0;
   background: var(--gold-gradient);
-  color: #24180a;
-  box-shadow: 0 0 0 1px rgba(255, 246, 214, 0.35) inset, 0 10px 28px -8px var(--gold-glow);
+  color: var(--night);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--night-ink) 35%, transparent) inset, 0 10px 28px -8px var(--gold-glow);
 }
 
 .srOnly {

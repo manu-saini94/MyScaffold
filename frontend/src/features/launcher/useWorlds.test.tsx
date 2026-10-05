@@ -16,7 +16,7 @@ function experience(over: object = {}) {
     serverTime: new Date(Date.now()).toISOString(),
     appTitle: 'Our Story',
     tagline: null,
-    defaultTheme: 'rose',
+    defaultPalette: 'royal',
     specialDate: null,
     easterEggNicknames: [],
     profiles: [],

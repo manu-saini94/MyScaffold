@@ -40,11 +40,11 @@ class SettingsValidatorTest {
     @Test
     void acceptsAndNormalisesValidValues() throws Exception {
         Map<String, String> values = validator.validate(json("""
-                {"appTitle":"  Us  ","tagline":"","defaultTheme":"cinema","specialDate":"2027-02-14",
+                {"appTitle":"  Us  ","tagline":"","defaultPalette":"love","specialDate":"2027-02-14",
                  "herName":"Anvi","myName":"Manu","easterEggNicknames":["anvi","Bunny"],
                  "heroMediaIds":["%s"],"unlockQuestion":"Where?"}""".formatted(ULID)));
         assertThat(values).containsEntry("app_title", "Us").containsEntry("tagline", "")
-                .containsEntry("default_theme", "cinema").containsEntry("special_date", "2027-02-14")
+                .containsEntry("default_palette", "love").containsEntry("special_date", "2027-02-14")
                 .containsEntry("easter_egg_nicknames", "[\"anvi\",\"Bunny\"]")
                 .containsEntry("hero_media_ids", "[\"" + ULID + "\"]")
                 .containsEntry("unlock_question", "Where?");
@@ -53,11 +53,25 @@ class SettingsValidatorTest {
     @Test
     void reportsEveryFieldProblemAtOnce() throws Exception {
         Map<String, String> errors = errorsOf("""
-                {"defaultTheme":"neon","specialDate":"2027-13-40","herName":"","appTitle":5,
+                {"defaultPalette":"neon","specialDate":"2027-13-40","herName":"","appTitle":5,
                  "tagline":"%s","bogus":1,"unlockQuestion":"%s"}""".formatted("x".repeat(201), "q".repeat(301)));
-        assertThat(errors).containsKeys("defaultTheme", "specialDate", "herName", "appTitle", "tagline", "bogus",
+        assertThat(errors).containsKeys("defaultPalette", "specialDate", "herName", "appTitle", "tagline", "bogus",
                 "unlockQuestion");
         assertThat(errors.get("bogus")).isEqualTo("Unknown setting");
+    }
+
+    @Test
+    void acceptsOnlyTheThreeSitePalettes() throws Exception {
+        for (String palette : new String[] {"royal", "love", "rose"}) {
+            assertThat(validator.validate(json("{\"defaultPalette\":\"" + palette + "\"}")))
+                    .containsEntry("default_palette", palette);
+        }
+        // the old theme values, the hidden egg and modes are not palettes an admin may set
+        for (String bad : new String[] {"cinema", "midnight", "dark", "Royal", ""}) {
+            assertThat(errorsOf("{\"defaultPalette\":\"" + bad + "\"}")).containsKey("defaultPalette");
+        }
+        assertThat(errorsOf("{\"defaultPalette\":3}")).containsKey("defaultPalette");
+        assertThat(errorsOf("{\"defaultTheme\":\"rose\"}")).containsEntry("defaultTheme", "Unknown setting");
     }
 
     @Test

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { m } from 'motion/react'
 import { safeHex } from '../../services/media'
+import { isWorldThemeId } from '../../themes/registry'
+import { ThemeScope } from '../../themes/ThemeScope'
 import { MusicToggle } from './MusicToggle'
 import { useWorldMusic } from './useWorldMusic'
 import styles from './World.module.scss'
@@ -12,6 +14,8 @@ interface WorldFrameProps {
   accent: string | null | undefined
   /** musicUrl of the world on screen: undefined while unknown (loading), null for none (or locked). */
   musicUrl: string | null | undefined
+  /** worldTheme from the API; unknown or absent means the site palette (no ThemeScope). */
+  worldTheme?: string | null
   children: ReactNode
 }
 
@@ -20,7 +24,7 @@ interface WorldFrameProps {
  * frame (even while loading) and the orb can expand into it. Escape and the back control return home.
  * Closing a deep-linked world fades it out instead (no shared element was set up).
  */
-export function WorldFrame({ slug, accent, musicUrl, children }: WorldFrameProps) {
+export function WorldFrame({ slug, accent, musicUrl, worldTheme, children }: WorldFrameProps) {
   const navigate = useNavigate()
   useWorldMusic(musicUrl)
   const frameRef = useRef<HTMLElement>(null)
@@ -47,7 +51,7 @@ export function WorldFrame({ slug, accent, musicUrl, children }: WorldFrameProps
   const locationKey = useLocation().key
   const [firstEntry] = useState(() => locationKey === 'default')
 
-  return (
+  const frame = (
     <m.section
       ref={frameRef}
       tabIndex={-1}
@@ -78,4 +82,5 @@ export function WorldFrame({ slug, accent, musicUrl, children }: WorldFrameProps
       </m.div>
     </m.section>
   )
+  return isWorldThemeId(worldTheme) ? <ThemeScope worldTheme={worldTheme}>{frame}</ThemeScope> : frame
 }

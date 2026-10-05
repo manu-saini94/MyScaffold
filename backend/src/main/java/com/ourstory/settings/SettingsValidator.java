@@ -28,7 +28,8 @@ public class SettingsValidator {
     static final int MAX_LIST = 10;
     static final int MAX_NICKNAME = 40;
     public static final String QUESTION_NAME = "unlockQuestion";
-    static final Set<String> THEMES = Set.of("rose", "cinema");
+    /** Site palettes (frontend themes/registry.ts SELECTABLE_PALETTES). Light/dark is never a server setting. */
+    static final Set<String> PALETTES = Set.of("royal", "love", "rose");
 
     private final ObjectMapper mapper;
 
@@ -92,7 +93,7 @@ public class SettingsValidator {
             case SettingKeys.UNLOCK_QUESTION -> text(node, 1, MAX_QUESTION);
             case SettingKeys.TAGLINE -> text(node, 0, MAX_TAGLINE);
             case SettingKeys.HER_NAME, SettingKeys.MY_NAME -> text(node, 1, MAX_NAME);
-            case SettingKeys.DEFAULT_THEME -> theme(node);
+            case SettingKeys.DEFAULT_PALETTE -> palette(node);
             case SettingKeys.SPECIAL_DATE -> date(node);
             case SettingKeys.EASTER_EGG_NICKNAMES -> list(node, 1, MAX_NICKNAME, false);
             case SettingKeys.HERO_MEDIA_IDS -> list(node, 26, 26, true);
@@ -115,10 +116,10 @@ public class SettingsValidator {
         return value;
     }
 
-    private static String theme(JsonNode node) {
+    private static String palette(JsonNode node) {
         String value = text(node, 1, MAX_NAME);
-        if (!THEMES.contains(value)) {
-            throw new IllegalArgumentException("Must be one of " + String.join(", ", THEMES.stream().sorted().toList()));
+        if (!PALETTES.contains(value)) {
+            throw new IllegalArgumentException("Must be one of " + String.join(", ", PALETTES.stream().sorted().toList()));
         }
         return value;
     }

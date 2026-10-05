@@ -43,6 +43,19 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** Inline styles and SVG paint attributes must come from tokens (CSS classes), never colour literals. */
+function colourLiterals(root: ParentNode): string[] {
+  const literal = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i
+  const found: string[] = []
+  for (const el of root.querySelectorAll('*')) {
+    for (const attr of ['style', 'fill', 'stroke', 'stop-color', 'color']) {
+      const value = (el.getAttribute(attr) ?? '').replace(/url\([^)]*\)/g, '')
+      if (literal.test(value)) found.push(`${el.tagName}[${attr}=${value}]`)
+    }
+  }
+  return found
+}
+
 describe('Envelope', () => {
   it('breaks the seal, shows the letter, unfolds every photo with a burst on the key one, then finishes', async () => {
     const moments = [moment(1), { ...moment(2), favourite: true }, moment(3)]
@@ -109,5 +122,9 @@ describe('Envelope', () => {
     expect(onFinished).toHaveBeenCalled()
     expect(screen.getByText('This letter is still being written.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
+  })
+  it('paints with tokens only: no colour literal in inline styles or SVG attributes', () => {
+    setup(openWorld({ layout: 'ENVELOPE', tagline: 'Will you?', moments: [moment(1), moment(2)] }))
+    expect(colourLiterals(document.body)).toEqual([])
   })
 })

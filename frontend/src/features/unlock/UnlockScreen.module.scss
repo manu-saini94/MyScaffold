@@ -1,7 +1,7 @@
 @use '../../styles/mixins' as *;
 @use '../../styles/typography' as *;
 
-// Screen-local tokens. Cinema's --accent is under 4.5:1 on its background, so small text uses --note.
+// Screen-local tokens.
 .screen {
   --note: var(--accent);
   --field-bg: transparent;
@@ -16,11 +16,6 @@
   overflow-y: auto;
   padding: calc(var(--header-h) + var(--space-3)) var(--space-4) var(--space-6);
 
-  :global(:root[data-theme='cinema']) & {
-    --note: var(--accent-2);
-    --field-bg: var(--surface);
-    --field-radius: var(--radius);
-  }
 }
 
 .stage {
@@ -36,11 +31,6 @@
   opacity: 0.9;
   transform: rotate(-8deg);
 
-  :global(:root[data-theme='cinema']) & {
-    width: 2.5rem;
-    height: 2.5rem;
-    filter: drop-shadow(0 0 12px var(--glow));
-  }
 }
 
 .block {
@@ -54,19 +44,6 @@
 .eyebrow {
   @include eyebrow;
 
-  :global(:root[data-theme='cinema']) & {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--text);
-
-    &::before {
-      content: '';
-      width: 0.3rem;
-      height: 1rem;
-      background: var(--accent);
-    }
-  }
 }
 
 .question {
@@ -78,9 +55,6 @@
     outline: none;
   }
 
-  :global(:root[data-theme='cinema']) & {
-    text-shadow: 0 0 40px var(--glow);
-  }
 }
 
 // Two beats, then rest: a quiet pulse rather than a throb.
@@ -151,18 +125,6 @@
     transform: scaleX(1);
   }
 
-  :global(:root[data-theme='cinema']) & {
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-
-    &::after {
-      display: none;
-    }
-
-    &:focus-within {
-      border-color: var(--accent);
-    }
-  }
 }
 
 .input {
@@ -182,10 +144,6 @@
     opacity: 0.45;
   }
 
-  :global(:root[data-theme='cinema']) & {
-    font-weight: 600;
-    font-size: 1.15rem;
-  }
 }
 
 .flash {
@@ -208,7 +166,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--text-on-accent);
   cursor: pointer;
   box-shadow: 0 6px 18px -6px var(--glow);
   transition:
@@ -244,9 +202,6 @@
     opacity: 0.5;
   }
 
-  :global(:root[data-theme='cinema']) & {
-    border-radius: calc(var(--radius) - 2px);
-  }
 }
 
 .status {
@@ -317,9 +272,6 @@
     @include focus-ring;
   }
 
-  :global(:root[data-theme='cinema']) & {
-    border-radius: var(--radius);
-  }
 }
 
 .srOnly {
@@ -340,14 +292,6 @@
     color-mix(in srgb, var(--accent) 18%, var(--bg)) 100%
   );
 
-  :global(:root[data-theme='cinema']) & {
-    background: radial-gradient(
-      circle at 50% 50%,
-      color-mix(in srgb, var(--accent) 60%, #000) 0%,
-      color-mix(in srgb, var(--accent) 22%, var(--bg-2)) 40%,
-      var(--bg-2) 80%
-    );
-  }
 }
 
 .bloomRose {
@@ -355,8 +299,4 @@
   width: min(46vw, 13rem);
   aspect-ratio: 1;
 
-  :global(:root[data-theme='cinema']) & {
-    --accent: #fff; // white line-art on the red glow
-    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.35));
-  }
 }

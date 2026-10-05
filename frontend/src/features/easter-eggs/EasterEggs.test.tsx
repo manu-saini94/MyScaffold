@@ -5,6 +5,7 @@ import { LazyMotion, domMax } from 'motion/react'
 import { EasterEggs } from './index'
 import { RAIN_TOTAL_MS } from './HeartRain'
 import { LOVE_NOTE } from './LoveNote'
+import { bootThemeLayers } from '../../themes/layers'
 import { MIDNIGHT_KEY } from './midnight'
 import { KONAMI } from './sequences'
 
@@ -32,8 +33,8 @@ const rain = () => document.querySelector('[data-easter-rain]')
 
 beforeEach(() => {
   localStorage.clear()
-  delete document.documentElement.dataset.midnight
   stubReducedMotion(false)
+  bootThemeLayers()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) // jsdom has no 2D canvas
 })
 
@@ -76,20 +77,20 @@ describe('nickname -> heart rain', () => {
 })
 
 describe('Konami -> midnight', () => {
-  it('toggles data-midnight on <html> and persists it', () => {
+  it('toggles data-palette="midnight" on <html> and persists it', () => {
     mount()
     type(document.body, KONAMI)
-    expect(document.documentElement.dataset.midnight).toBe('true')
+    expect(document.documentElement.dataset.palette).toBe('midnight')
     expect(localStorage.getItem(MIDNIGHT_KEY)).toBe('true')
     type(document.body, KONAMI)
-    expect(document.documentElement.dataset.midnight).toBeUndefined()
+    expect(document.documentElement.dataset.palette).toBe('royal')
     expect(localStorage.getItem(MIDNIGHT_KEY)).toBeNull()
   })
 
   it('restores a stored midnight on mount', () => {
     localStorage.setItem(MIDNIGHT_KEY, 'true')
     mount()
-    expect(document.documentElement.dataset.midnight).toBe('true')
+    expect(document.documentElement.dataset.palette).toBe('midnight')
   })
 
   it('still toggles when storage is blocked', () => {
@@ -98,13 +99,13 @@ describe('Konami -> midnight', () => {
     })
     mount()
     type(document.body, KONAMI)
-    expect(document.documentElement.dataset.midnight).toBe('true')
+    expect(document.documentElement.dataset.palette).toBe('midnight')
   })
 
   it('is ignored while typing in a field', () => {
     mount()
     type(screen.getByLabelText('name'), KONAMI)
-    expect(document.documentElement.dataset.midnight).toBeUndefined()
+    expect(document.documentElement.dataset.palette).toBe('royal')
   })
 })
 

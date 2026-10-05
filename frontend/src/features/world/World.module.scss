@@ -20,7 +20,7 @@
     filter: brightness(1) drop-shadow(0 0 0 transparent);
   }
   50% {
-    filter: brightness(1.14) drop-shadow(0 0 10px rgba(244, 227, 161, 0.35));
+    filter: brightness(1.14) drop-shadow(0 0 10px color-mix(in srgb, var(--gold-3) 35%, transparent));
   }
 }
 
@@ -40,9 +40,9 @@
   --world-accent: var(--accent);
   --world-accent-soft: color-mix(in srgb, var(--world-accent) 12%, transparent);
   --world-accent-glow: color-mix(in srgb, var(--world-accent) 34%, transparent);
-  --world-ink: #7a5a12;
-  --world-ink-muted: #8c6d2a;
-  --world-gold-gradient: linear-gradient(100deg, #6b4e0e 0%, #a37c18 28%, #c9a227 45%, #e9cf7a 58%, #8a6a14 80%, #6b4e0e 100%);
+  --world-ink: var(--text);
+  --world-ink-muted: var(--text-muted);
+  --world-gold-gradient: var(--display-gradient);
 
   position: fixed;
   inset: 0;
@@ -53,21 +53,8 @@
   color: var(--world-ink);
   background:
     radial-gradient(80% 50% at 100% 0%, var(--world-accent-soft), transparent 70%),
-    radial-gradient(60% 45% at 0% 100%, rgba(201, 162, 39, 0.1), transparent 70%),
+    radial-gradient(60% 45% at 0% 100%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%),
     var(--bg);
-}
-
-:global([data-theme='cinema']) .frame {
-  --world-ink: #e6c66e;
-  --world-ink-muted: #b89b55;
-  --world-gold-gradient: linear-gradient(100deg, #b8891c 0%, #f4e3a1 40%, #ffd86b 55%, #c9a227 100%);
-}
-
-// Konami "midnight" easter egg (features/easter-eggs): the frame pins its own ink, so re-point it for the night sky.
-:global(:root[data-midnight='true']) .frame {
-  --world-ink: #f2dc9b;
-  --world-ink-muted: #cdb877;
-  --world-gold-gradient: linear-gradient(100deg, #d9b45a 0%, #fffbe8 40%, #f6e3a6 55%, #e6c56f 100%);
 }
 
 .inner {
@@ -190,9 +177,9 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0.6rem 1.4rem;
-  border: 1px solid color-mix(in srgb, #c9a227 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(244, 227, 161, 0.28));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface) 60%, transparent), color-mix(in srgb, var(--gold-3) 28%, transparent));
   color: var(--world-ink);
   font-weight: 500;
   text-decoration: none;
@@ -203,7 +190,7 @@
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 26px -12px rgba(138, 106, 20, 0.55);
+    box-shadow: 0 10px 26px -12px var(--gold-glow);
   }
 
   &:active {
@@ -218,10 +205,6 @@
     opacity: 0.6;
     cursor: progress;
   }
-}
-
-:global([data-theme='cinema']) .cta {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(201, 162, 39, 0.16));
 }
 
 .srOnly {
@@ -242,13 +225,13 @@
   height: 2px;
   overflow: hidden;
   border-radius: 2px;
-  background: rgba(201, 162, 39, 0.18);
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
 
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, #c9a227, transparent);
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
     animation: sweep 1.3s var(--ease-in-out) infinite;
   }
 
@@ -370,7 +353,7 @@
 .flourish {
   width: 7rem;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #c9a227, transparent);
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
 .outroText {
@@ -392,8 +375,8 @@
   overflow: hidden;
   color: var(--world-ink);
   text-decoration: none;
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.85), var(--world-accent-soft));
-  border: 1px solid color-mix(in srgb, #c9a227 45%, transparent);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--surface) 85%, transparent), var(--world-accent-soft));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
   box-shadow: 0 18px 40px -22px var(--world-accent-glow);
   transition:
     transform var(--dur-base) var(--ease-out),
@@ -416,10 +399,6 @@
       opacity: 0.8;
     }
   }
-}
-
-:global([data-theme='cinema']) .next {
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.05), var(--world-accent-soft));
 }
 
 .nextLabel {
@@ -466,7 +445,7 @@
     z-index: -1;
     background:
       radial-gradient(40% 40% at 30% 30%, var(--world-accent-glow), transparent 70%),
-      radial-gradient(40% 40% at 75% 70%, rgba(201, 162, 39, 0.3), transparent 70%);
+      radial-gradient(40% 40% at 75% 70%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 70%);
     filter: blur(30px);
   }
 }
@@ -493,12 +472,8 @@
   min-width: 3.7rem;
   padding: var(--space-2) var(--space-2) 0.4rem;
   border-radius: calc(var(--radius) * 0.6);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.75), rgba(244, 227, 161, 0.3));
-  border: 1px solid color-mix(in srgb, #c9a227 35%, transparent);
-}
-
-:global([data-theme='cinema']) .unit {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(201, 162, 39, 0.14));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface) 75%, transparent), color-mix(in srgb, var(--gold-3) 30%, transparent));
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
 }
 
 .digits {

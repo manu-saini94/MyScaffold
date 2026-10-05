@@ -77,7 +77,8 @@ class AdminSettingsApiTest {
                 .getContentAsString(StandardCharsets.UTF_8);
         JsonNode node = mapper.readTree(raw);
         assertThat(node.get("appTitle").asText()).isEqualTo("Anvi ❤ Manu");
-        assertThat(node.get("defaultTheme").asText()).isEqualTo("rose");
+        assertThat(node.get("defaultPalette").asText()).isEqualTo("royal");
+        assertThat(node.has("defaultTheme")).isFalse();
         assertThat(node.get("unlockQuestion").asText()).isEqualTo("Test question?");
         assertThat(node.get("unlockAnswersConfigured").asInt()).isEqualTo(2);
         assertThat(node.get("easterEggNicknames").get(0).asText()).isEqualTo("anvi");
@@ -89,25 +90,25 @@ class AdminSettingsApiTest {
     void partialUpdateChangesOnlyTheGivenKeysAndKeepsViewersSignedIn() throws Exception {
         Cookie viewer = unlockedCookie(mvc, "10.2.1.1");
         mvc.perform(csrfPut(mvc, "/api/admin/settings",
-                        "{\"tagline\":\"Forever ❤\",\"defaultTheme\":\"cinema\"}").with(admin()))
+                        "{\"tagline\":\"Forever ❤\",\"defaultPalette\":\"love\"}").with(admin()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.defaultTheme").value("cinema"));
+                .andExpect(jsonPath("$.defaultPalette").value("love"));
         JsonNode now = getSettings();
         assertThat(now.get("tagline").asText()).isEqualTo("Forever ❤");
         assertThat(now.get("herName").asText()).isEqualTo("Anvi");
         mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isNotFound()); // authorised (no such media)
-        mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"defaultTheme\":\"rose\"}").with(admin()))
+        mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"defaultPalette\":\"royal\"}").with(admin()))
                 .andExpect(status().isOk());
     }
 
     @Test
     void invalidAndUnknownKeysAre400WithFieldErrorsAndNothingIsWritten() throws Exception {
         mvc.perform(csrfPut(mvc, "/api/admin/settings",
-                        "{\"tagline\":\"changed\",\"defaultTheme\":\"neon\",\"bogus\":1,\"specialDate\":\"x\"}")
+                        "{\"tagline\":\"changed\",\"defaultPalette\":\"cinema\",\"bogus\":1,\"specialDate\":\"x\"}")
                         .with(admin()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors").isArray())
-                .andExpect(jsonPath("$.errors[?(@.field=='defaultTheme')]").exists())
+                .andExpect(jsonPath("$.errors[?(@.field=='defaultPalette')]").exists())
                 .andExpect(jsonPath("$.errors[?(@.field=='bogus')].message").value("Unknown setting"))
                 .andExpect(jsonPath("$.errors[?(@.field=='specialDate')]").exists())
                 .andExpect(jsonPath("$.type").value("urn:ourstory:problem:validation-failed"));

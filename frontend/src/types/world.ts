@@ -23,5 +23,4 @@ export interface World {
   previewMediaIds: readonly string[]
 }
 
-export type ThemeName = 'rose' | 'cinema'
 export type ParticleKind = 'petals' | 'embers'

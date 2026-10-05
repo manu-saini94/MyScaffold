@@ -3,6 +3,7 @@ import { m } from 'motion/react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { Spark } from '../../components/ClickEffects/burstMath'
 import { heartPath } from '../../components/Particles/particleMath'
+import { readTokenColors } from '../../components/Particles/cssColors'
 import { RAIN_PER_SECOND, RAIN_SPAWN_MS, rainAlpha, spawnRain, stepRain } from './rainMath'
 import styles from './EasterEggs.module.scss'
 
@@ -20,8 +21,8 @@ function runRain(canvas: HTMLCanvasElement, c: CanvasRenderingContext2D): () => 
   canvas.width = Math.round(w * dpr)
   canvas.height = Math.round(h * dpr)
   c.setTransform(dpr, 0, 0, dpr, 0, 0)
-  const cs = getComputedStyle(document.documentElement)
-  const tones = [cs.getPropertyValue('--accent').trim() || '#b3122f', cs.getPropertyValue('--accent-2').trim() || '#e04a63']
+  const tokens = readTokenColors(['accent', 'accent-2'])
+  const tones = [tokens.accent, tokens['accent-2']]
 
   let pool: Spark[] = []
   let owed = 0
@@ -45,7 +46,7 @@ function runRain(canvas: HTMLCanvasElement, c: CanvasRenderingContext2D): () => 
       c.translate(p.x, p.y)
       c.rotate(p.rot)
       c.globalAlpha = rainAlpha(p) * 0.9
-      c.fillStyle = tones[p.tone] ?? '#e04a63'
+      c.fillStyle = tones[p.tone] ?? tokens['accent-2']
       heartPath(c, p.size)
       c.fill()
       c.restore()

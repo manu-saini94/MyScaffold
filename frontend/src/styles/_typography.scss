@@ -1,11 +1,11 @@
-// Gold fill for display text: var(--gold-gradient) clipped to the glyphs, solid var(--text) where background-clip:text is
-// unsupported. `-webkit-text-fill-color` (not `color`) carries the transparency, so a
+// Gradient fill for text: $gradient (default var(--gold-gradient)) clipped to the glyphs, solid var(--text) where
+// background-clip:text is unsupported. `-webkit-text-fill-color` (not `color`) carries the transparency, so a
 // module that sets `color: var(--text)` after the include keeps the gradient and still owns currentColor for icons.
-@mixin gold-text {
+@mixin gold-text($gradient: var(--gold-gradient)) {
   color: var(--text);
 
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    background-image: var(--gold-gradient);
+    background-image: $gradient;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -40,7 +40,8 @@
   font-size: $size;
   line-height: 1.08;
   text-wrap: balance;
-  @include gold-text;
+  // headings follow the palette (navy/teal on royal, gold on rose); gold-text alone stays explicitly gold
+  @include gold-text(var(--display-gradient));
   @include gold-shimmer;
 }
 

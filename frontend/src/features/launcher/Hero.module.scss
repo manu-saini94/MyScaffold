@@ -27,10 +27,6 @@
   font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.4rem);
   line-height: 1.05;
   white-space: nowrap;
-
-  :global(:root[data-theme='rose']) & {
-    font-style: italic;
-  }
 }
 
 .base,
@@ -62,7 +58,7 @@
 .shine {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(100deg, var(--gold-3) 0%, #fff 50%, var(--gold-3) 100%);
+  background-image: linear-gradient(100deg, var(--gold-3) 0%, var(--night-ink) 50%, var(--gold-3) 100%);
   clip-path: inset(0 100% 0 -18%);
   animation: sweep 5.2s var(--ease-in-out) 1.4s infinite;
   pointer-events: none;
@@ -93,11 +89,11 @@
   line-height: 1.35;
   letter-spacing: 0.01em;
   padding-bottom: 0.1em;
-  @include gold-text;
+  @include gold-text(var(--display-gradient));
   @include gold-shimmer(6.5s, 1.8s);
 }
 
-// "Play our story": a small gold pill under the tagline (gradient fill, slow sheen, lift on hover).
+// "Play our story": a small accent pill under the tagline (gradient fill, slow sheen, lift on hover).
 .play {
   display: inline-flex;
   align-items: center;
@@ -106,29 +102,25 @@
   margin-top: var(--space-1, 0.25rem);
   padding: 0.6rem 1.35rem;
   border-radius: 999px;
-  // the dark ends of the gold set only, so the label keeps AA contrast in both themes
-  background: linear-gradient(100deg, var(--gold-1) 0%, var(--gold-4) 50%, var(--gold-1) 100%);
+  // accent only, so the label keeps AA contrast (--text-on-accent) in every palette and mode
+  background: linear-gradient(100deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 78%, var(--romance-2)) 50%, var(--accent) 100%);
   background-size: 200% 100%;
-  color: #fff6d6;
+  color: var(--text-on-accent);
   font: 600 0.85rem/1 var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 0 0 1px rgba(255, 246, 214, 0.45) inset, 0 8px 22px -8px var(--gold-glow);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-on-accent) 45%, transparent) inset, 0 8px 22px -8px var(--glow);
   transition:
     transform 220ms var(--ease-out),
     box-shadow 220ms var(--ease-out),
     background-position 700ms var(--ease-out);
   animation: hero-rise 1100ms var(--ease-out) 350ms both;
 
-  :global(:root[data-theme='cinema']) & {
-    color: #24180a;
-  }
-
   &:hover {
     transform: translateY(-2px);
     background-position: 100% 0;
-    box-shadow: 0 0 0 1px rgba(255, 246, 214, 0.6) inset, 0 14px 30px -8px var(--gold-glow);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-on-accent) 60%, transparent) inset, 0 14px 30px -8px var(--glow);
   }
 
   &:active {

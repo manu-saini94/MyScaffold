@@ -4,34 +4,34 @@ import styles from './Postcards.module.scss'
 const W = 60
 const H = 74
 const STEP = 6
-const HOLES = [
-  ...Array.from({ length: W / STEP + 1 }, (_, i) => [i * STEP, 0]),
-  ...Array.from({ length: W / STEP + 1 }, (_, i) => [i * STEP, H]),
-  ...Array.from({ length: Math.floor(H / STEP) + 1 }, (_, i) => [0, i * STEP + 1]),
-  ...Array.from({ length: Math.floor(H / STEP) + 1 }, (_, i) => [W, i * STEP + 1]),
+const R = 2.2
+// Perforation: the stamp rect with the holes cut out (even-odd), used as a clip so no mask colours are needed.
+// The side rows skip the holes at both ends: they would overlap the corner holes of the top and bottom rows.
+const HOLES: [number, number][] = [
+  ...Array.from({ length: W / STEP + 1 }, (_, i): [number, number] => [i * STEP, 0]),
+  ...Array.from({ length: W / STEP + 1 }, (_, i): [number, number] => [i * STEP, H]),
+  ...Array.from({ length: Math.floor(H / STEP) - 1 }, (_, i): [number, number] => [0, (i + 1) * STEP + 1]),
+  ...Array.from({ length: Math.floor(H / STEP) - 1 }, (_, i): [number, number] => [W, (i + 1) * STEP + 1]),
 ]
+const PERFORATED = `M0 0H${W}V${H}H0Z${HOLES.map(([cx, cy]) => `M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0`).join('')}`
 
 /** A perforated stamp in the world's accent colour. */
 export function Stamp() {
-  const mask = useId()
+  const clip = useId()
   return (
     <svg className={styles.stamp} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
-        <mask id={mask}>
-          <rect width={W} height={H} fill="#fff" />
-          {HOLES.map(([cx, cy]) => (
-            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.2" fill="#000" />
-          ))}
-        </mask>
+        <clipPath id={clip}>
+          <path d={PERFORATED} clipRule="evenodd" />
+        </clipPath>
       </defs>
-      <g mask={`url(#${mask})`}>
+      <g clipPath={`url(#${clip})`}>
         <rect width={W} height={H} className={styles.stampPaper} />
         <rect x="5" y="5" width={W - 10} height={H - 10} className={styles.stampInk} />
-        <rect x="8" y="8" width={W - 16} height={H - 16} fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="0.8" />
+        <rect x="8" y="8" width={W - 16} height={H - 16} className={styles.stampFrame} />
         <path
           d="M30 50c-9-6.5-14-11-14-17.2 0-4.1 3.1-7 6.7-7 3 0 5.6 1.8 7.3 4.4 1.7-2.6 4.3-4.4 7.3-4.4 3.6 0 6.7 2.9 6.7 7C44 39 39 43.5 30 50z"
-          fill="#fff"
-          fillOpacity="0.92"
+          className={styles.stampHeart}
         />
         <text x="30" y="20" textAnchor="middle" className={styles.stampText}>
           LOVE

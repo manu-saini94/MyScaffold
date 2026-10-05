@@ -1,10 +1,6 @@
-/// <reference types="node" />
-// Node fs, not `?raw`: Vitest stubs every stylesheet import to an empty string.
-import { readFileSync } from 'node:fs'
+// Palette contrast per token set lives in themes/contrast.test.ts.
 import { describe, expect, it } from 'vitest'
 import { contrastRatio, luminance, passesAA } from './contrast'
-
-const themes = readFileSync(new URL('./_themes.scss', import.meta.url), 'utf8')
 
 describe('contrast helpers', () => {
   it('matches the WCAG reference points', () => {
@@ -24,25 +20,5 @@ describe('contrast helpers', () => {
   it('rejects anything that is not a hex colour', () => {
     expect(() => luminance('red')).toThrow(/Not a hex colour/)
     expect(() => luminance('#12345')).toThrow()
-  })
-})
-
-// Reads the real theme tokens (raw _themes.scss) so a palette edit that breaks readability fails here.
-function token(theme: 'rose' | 'cinema', name: string): string {
-  const block = themes.split(`@mixin theme-${theme}`)[1]!.split('@mixin')[0]!
-  const m = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,6});`).exec(block)
-  if (!m) throw new Error(`--${name} missing in ${theme}`)
-  return m[1]!
-}
-
-describe.each(['rose', 'cinema'] as const)('%s theme text tokens', (theme) => {
-  it.each(['text', 'text-muted'])('--%s passes AA on --bg and --surface', (name) => {
-    const fg = token(theme, name)
-    expect(passesAA(fg, token(theme, 'bg'))).toBe(true)
-    expect(passesAA(fg, token(theme, 'surface'))).toBe(true)
-  })
-
-  it('has a pure white background on rose', () => {
-    if (theme === 'rose') expect(token(theme, 'bg')).toBe('#ffffff')
   })
 })

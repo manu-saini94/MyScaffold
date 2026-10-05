@@ -23,6 +23,19 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** Inline styles and SVG paint attributes must come from tokens (CSS classes), never colour literals. */
+function colourLiterals(root: ParentNode): string[] {
+  const literal = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i
+  const found: string[] = []
+  for (const el of root.querySelectorAll('*')) {
+    for (const attr of ['style', 'fill', 'stroke', 'stop-color', 'color']) {
+      const value = (el.getAttribute(attr) ?? '').replace(/url\([^)]*\)/g, '')
+      if (literal.test(value)) found.push(`${el.tagName}[${attr}=${value}]`)
+    }
+  }
+  return found
+}
+
 describe('FilmStrip', () => {
   it('opens the photo of the frame that was pressed', () => {
     const { onOpenPhoto } = renderStrip([moment(1), moment(2), moment(3)])
@@ -87,6 +100,10 @@ describe('FilmStrip', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next frame' }))
     showAll()
     expect(onFinished).toHaveBeenCalledTimes(1)
+  })
+  it('paints with tokens only: no colour literal in inline styles or SVG attributes', () => {
+    const { container } = renderStrip([moment(1), moment(2)])
+    expect(colourLiterals(container)).toEqual([])
   })
 })
 
