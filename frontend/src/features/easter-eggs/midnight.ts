@@ -1,9 +1,9 @@
 import { getThemeLayers, MIDNIGHT_KEY, setMidnight as setMidnightLayer } from '../../themes/layers'
 
 /**
- * The hidden "midnight" look (Konami code): the hidden 'midnight' palette (themes/palettes.ts) shown over whichever
- * palette the viewer chose, carried by <html data-palette="midnight">. Persisted on its own key, so turning it off
- * returns to the chosen palette. The pre-paint script restores it before the first frame.
+ * The hidden "midnight" look (Konami code): the midnight token set (themes/siteTokens.ts) shown over the site theme,
+ * flagged by <html data-midnight="true">. Persisted on its own key, so turning it off returns to the site theme in
+ * the current mode. The pre-paint script restores the flag before the first frame.
  */
 export { MIDNIGHT_KEY }
 

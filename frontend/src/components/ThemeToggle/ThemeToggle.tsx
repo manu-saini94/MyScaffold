@@ -1,9 +1,7 @@
-import { useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useThemeLayers } from '../../features/theme/useThemeLayers'
 import { prefersReducedMotion } from '../../hooks/useReducedMotion'
-import { chooseMode, choosePalette } from '../../themes/layers'
-import { PALETTES, SELECTABLE_PALETTES, type PaletteId } from '../../themes/registry'
+import { chooseMode } from '../../themes/layers'
 import styles from './ThemeToggle.module.scss'
 
 const REVEAL_MS = 650
@@ -40,51 +38,13 @@ function reveal(origin: HTMLElement | null, commit: () => void): void {
     .catch(() => undefined)
 }
 
-/** Header theme controls: the palette picker (a radiogroup) and the light/dark mode toggle. */
+/** The one header theme control: the sun/moon toggle between light and dark. */
 export function ThemeToggle() {
-  const { palette, mode } = useThemeLayers()
-  const radios = useRef<Partial<Record<PaletteId, HTMLButtonElement | null>>>({})
+  const { mode } = useThemeLayers()
   const dark = mode === 'dark'
-
-  const pick = (id: PaletteId) => {
-    if (id !== palette) reveal(radios.current[id] ?? null, () => choosePalette(id))
-  }
-
-  // Roving focus: arrows move the selection, like native radio buttons.
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-    if (!step) return
-    e.preventDefault()
-    const i = SELECTABLE_PALETTES.indexOf(palette)
-    const next = SELECTABLE_PALETTES[(i + step + SELECTABLE_PALETTES.length) % SELECTABLE_PALETTES.length]!
-    radios.current[next]?.focus()
-    pick(next)
-  }
 
   return (
     <div className={styles.controls}>
-      <div role="radiogroup" aria-label="Colour palette" className={styles.palettes} onKeyDown={onKeyDown}>
-        {SELECTABLE_PALETTES.map((id) => {
-          const t = PALETTES[id].tokens[mode].tokens
-          const swatch = { '--sw-bg': t.bg, '--sw-a': t.accent, '--sw-b': t['accent-2'] } as CSSProperties
-          return (
-            <button
-              key={id}
-              ref={(el) => {
-                radios.current[id] = el
-              }}
-              type="button"
-              role="radio"
-              aria-checked={id === palette}
-              aria-label={PALETTES[id].label}
-              tabIndex={id === palette ? 0 : -1}
-              className={styles.swatch}
-              style={swatch}
-              onClick={() => pick(id)}
-            />
-          )
-        })}
-      </div>
       <button
         type="button"
         className={styles.mode}

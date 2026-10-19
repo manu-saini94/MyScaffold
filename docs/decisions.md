@@ -107,6 +107,7 @@ Short log of choices and dependency justifications. Newest sections at the botto
 - **Still at the proxy:** TLS, `X-Forwarded-For` overwrite, rate limits for `/oauth2/**`, `/login/**`, `/api/**`.
 
 ## Round 2 Phase B (theme foundation)
+Palette parts superseded by the owner correction below (2026-10-15): no `data-palette`, no love/rose, no default palette.
 - **Three layers on `<html>`:** `data-palette` (royal default | love | rose | hidden midnight), `data-mode` (light | dark),
   `data-world-theme` (only while a `ThemeScope` is mounted). `data-theme` and `data-midnight` are gone. Old stored values
   map once on boot: `rose` -> rose + light, `cinema` -> rose + dark (`themes/layers.ts`, mirrored by `theme-init.v2.js`).
@@ -131,6 +132,23 @@ Short log of choices and dependency justifications. Newest sections at the botto
 - **Headings** (`display-type` mixin) fill with `--display-gradient` so royal headings read navy/teal; `gold-text` stays
   explicitly gold. Radius, body font and display weight became theme-independent static tokens.
 - Vocabulary and mapping guide for the colour audit: `docs/theme-tokens.md`.
+
+## Round 2 Phase B correction (owner, 2026-10-15)
+- **Two site themes, one toggle.** The site has one colour scheme (the royal look, now `SITE_TOKENS` in
+  `themes/siteTokens.ts`) in light and dark, switched only by the header sun/moon. The palette picker, the `love` and
+  `rose` palettes, `data-palette`, `choosePalette`, the palette storage keys and the server default palette are gone.
+  A palette saved by the earlier picker is ignored; a legacy `cinema` still means dark mode.
+- **Midnight** (Konami egg) is an override flag: `<html data-midnight="true">` swaps in `MIDNIGHT_TOKENS`. Not a button.
+- **Pre-paint** moved to `theme-init.v3.js` (mode + midnight only). Never reuse an old name: `/assets` is cached
+  immutable for a year, so a browser holding v2 would keep running the palette logic.
+- **World themes are wallpapers.** A world theme may set only `bg`, `bg-2`, `bg-wash`, `leaf-line`, `decor-opacity`
+  (`WALLPAPER_TOKEN_NAMES`), plus its decoration, particle, click map and edge-roses flag, each with a light and dark
+  variant that follows the toggle. Enforced three ways: the `WallpaperTokens` type marks every other token `never`
+  (tsc fails), `registry.test.ts` fails on a missing or forbidden token, and `ThemeScope` writes through
+  `applyWallpaper`, which walks the allowlist only, so a smuggled `--text` is never applied. World themes no longer
+  carry fonts. Contrast is checked as site text over each world's wallpaper.
+- **Backend:** `V8__drop_default_palette.sql` deletes the `default_palette` row; `defaultPalette` left
+  `/api/experience` and the admin settings API (now an unknown key, 400). V7 stays as history.
 
 ## Open decisions
 - Fonts, rose motif and launcher density (see the Phase 0 report).

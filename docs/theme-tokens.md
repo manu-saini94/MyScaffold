@@ -1,15 +1,38 @@
 # Theme tokens
 
-The one colour vocabulary for every palette (royal, love, rose, midnight) and every world theme, in light AND dark.
-Source of truth: `frontend/src/themes/tokens.ts` (`TOKEN_NAMES`) and the sets in `themes/palettes.ts`; world themes in
-`themes/registry.ts`. `themes/registry.test.ts` fails when any set misses a token; `themes/contrast.test.ts` checks
-the text pairs (`TEXT_PAIRS`) at WCAG AA 4.5:1.
+The one colour vocabulary. There is ONE site theme with a light and a dark set, switched by the header sun/moon toggle
+(OS default until the viewer toggles; `<html data-mode>`), plus the hidden Konami midnight set that overrides it while
+`<html data-midnight="true">`. Source of truth: `frontend/src/themes/tokens.ts` (`TOKEN_NAMES`) and the sets in
+`themes/siteTokens.ts` (`SITE_TOKENS`, `MIDNIGHT_TOKENS`); world themes in `themes/registry.ts`.
+`themes/registry.test.ts` fails when the site or midnight set misses a token in light or dark;
+`themes/contrast.test.ts` checks the text pairs (`TEXT_PAIRS`) at WCAG AA 4.5:1.
+
+## World themes are wallpapers
+
+A world theme (peacock, cosmos, philosophy, abstract, legends, monsoon, diwali, botanical, ocean; set per world by the
+admin) changes only that world's background and ambience. It may set ONLY these tokens (`WALLPAPER_TOKEN_NAMES`),
+each in a light and a dark variant that follows the toggle:
+
+| Token | Why it is a wallpaper token |
+|---|---|
+| `--bg` | the world's page colour |
+| `--bg-2` | the second page tone |
+| `--bg-wash` | the atmosphere layer over `--bg` |
+| `--leaf-line` | decorative line-art only (rose stems and leaves) |
+| `--decor-opacity` | strength of the decoration layer |
+
+Besides tokens a world theme brings its decoration component, particle type, click-effect map and `edgeRoses` flag.
+It never sets text, text-muted, surfaces, accents, gold, paper, lines, focus, shadows, scrims, night or status tokens,
+and no fonts. Enforced by the `WallpaperTokens` type (every other name is `never`), by `registry.test.ts` (missing or
+forbidden token fails) and by `ThemeScope`, which writes through `applyWallpaper` (allowlist only). Because the site
+text sits on a world's `--bg`/`--bg-2`, `contrast.test.ts` checks the site text pairs over every world wallpaper.
+Until Phase F every world wallpaper is the site theme's own (placeholder).
 
 Rules for components:
 - Use `var(--token)` only. No hex, `rgb()`, `rgba()` or SCSS colour variables in `*.module.scss`.
 - Transparency of a token: `color-mix(in srgb, var(--accent) 24%, transparent)`.
-- Never add theme selectors (`[data-theme]`, `[data-palette]`, `[data-mode]`) in component SCSS: tokens already change
-  per palette, mode and world. If a component truly needs a value that differs between sets, add a token here.
+- Never add theme selectors (`[data-theme]`, `[data-palette]`, `[data-mode]`, `[data-midnight]`) in component SCSS:
+  tokens already change per mode, midnight and world wallpaper. If a component truly needs a value that differs between sets, add a token here.
 - Local aliases are fine (`--world-ink: var(--text)`), but they must resolve to tokens.
 
 ## Vocabulary
@@ -24,14 +47,14 @@ Rules for components:
 | `--text` | Body and heading text on `--bg`, `--bg-2`, `--surface`. AA guaranteed. |
 | `--text-muted` | Secondary text: captions, meta, eyebrows. AA guaranteed on `--bg` and `--surface`. |
 | `--text-on-accent` | Text/icons on an `--accent` fill (primary buttons, badges). AA guaranteed. |
-| `--accent` | Primary accent: primary actions, links, hearts, active state. Royal: rose red. |
-| `--accent-2` | Secondary accent: highlights, second particle tone, hover glows. Royal: teal. |
-| `--accent-3` | Tertiary accent, used sparingly: tags, chart series, decorative detail. Royal: royal blue. |
+| `--accent` | Primary accent: primary actions, links, hearts, active state. Rose red. |
+| `--accent-2` | Secondary accent: highlights, second particle tone, hover glows. Teal. |
+| `--accent-3` | Tertiary accent, used sparingly: tags, chart series, decorative detail. Royal blue. |
 | `--gold` | The rare gold accent (a seal, a star, one ornament). Not for text or large fills. |
 | `--gold-1`..`--gold-4` | Gold gradient stops (deep, warm, highlight, antique) for existing gold-type and ornaments. |
 | `--gold-glow` | Soft gold halo (`drop-shadow`, glints). |
 | `--gold-gradient` | Gold text/ornament fill (`gold-text` mixin). |
-| `--display-gradient` | Heading fill (`display-type` mixin). Follows the palette: navy/teal on royal, gold on rose. |
+| `--display-gradient` | Heading fill (`display-type` mixin). Navy/teal by day, ice/teal by night, gold in midnight. |
 | `--romance-1`, `--romance-2` | Two-stop romantic gradient (hero title, hearts). |
 | `--line` | Hairline borders and dividers. |
 | `--line-strong` | Emphasised borders: inputs, selected outlines, swatch rings. |
@@ -51,12 +74,12 @@ Rules for components:
 | `--night` | Night sky backdrop: Constellation, Story mode, the starfield. Dark in BOTH modes. |
 | `--night-2` | Second night tone for gradients/nebula on `--night`. |
 | `--night-ink` | Text and stars on `--night`. AA guaranteed. |
-| `--night-gold` | Bright gold for stars, lines and titles on `--night`, in light palettes too. |
+| `--night-gold` | Bright gold for stars, lines and titles on `--night`, in light mode too. |
 | `--danger` | Errors, destructive actions. |
 | `--success` | Confirmations. |
 | `--leaf-line` | Rose stems and leaves in the line-art decor. |
 | `--decor-opacity` | Opacity of the rose decor layer (0 hides it). A number. |
-| `--font-display` | Heading font (from the theme entry's `fonts.display`). |
+| `--font-display` | Heading font (from the site theme's `fonts.display`). |
 | `--font-quote` | Quote font (from `fonts.quote`; Phase C sets the calligraphy). |
 
 Theme-independent (`styles/_tokens.scss`): `--font-body`, `--radius`, `--display-weight`, `--display-tracking`,

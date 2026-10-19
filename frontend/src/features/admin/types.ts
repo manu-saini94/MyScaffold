@@ -1,5 +1,4 @@
 /** Wire shapes of the admin API, mirrored from docs/api-contract.md section 4. */
-import type { PaletteId } from '../../themes/registry'
 import type { ApiLayout } from '../../types/api'
 
 export interface AdminMe {
@@ -149,7 +148,6 @@ export interface LetterRequest {
 export interface AdminSettings {
   appTitle: string
   tagline: string
-  defaultPalette: PaletteId
   specialDate: string
   herName: string
   myName: string

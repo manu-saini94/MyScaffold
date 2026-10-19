@@ -1,8 +1,8 @@
 @use '../../styles/mixins' as *;
 @use '../../styles/typography' as *;
 
-// This world is night in both modes: the panel paints its own sky from the night tokens, which follow the palette.
-// --star is the gold of the stars and lines: the pale gold stop, light enough for night in every palette and mode.
+// This world is night in both modes: the panel paints its own sky from the night tokens, which follow the mode.
+// --star is the gold of the stars and lines: the pale gold stop, light enough for night in both modes.
 .sky {
   --star: var(--night-gold);
 

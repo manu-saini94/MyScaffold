@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.MvcResult;
 /** GET /api/experience: shapes, ordering, hero rules, locking by time, admin preview. */
 class ExperienceApiTest extends ExperienceTestBase {
 
-    private static final java.util.Set<String> TOP = set("serverTime", "appTitle", "tagline", "defaultPalette",
+    private static final java.util.Set<String> TOP = set("serverTime", "appTitle", "tagline",
             "specialDate", "easterEggNicknames", "profiles", "hero", "worlds");
     private static final java.util.Set<String> OPEN_CARD = set("slug", "title", "subtitle", "tagline", "layout",
             "themeAccent", "sortOrder", "locked", "momentCount", "cover", "previewMediaIds");
@@ -39,7 +39,6 @@ class ExperienceApiTest extends ExperienceTestBase {
         assertThat(fields(root)).isEqualTo(TOP);
         assertThat(root.get("serverTime").asText()).isEqualTo("2026-10-01T00:00:00Z");
         assertThat(root.get("appTitle").asText()).isEqualTo(settings.appTitle());
-        assertThat(root.get("defaultPalette").asText()).isEqualTo("royal");
         assertThat(root.get("specialDate").asText()).isEqualTo("2027-02-14");
         assertThat(root.get("easterEggNicknames")).hasSize(1);
         assertThat(root.get("profiles").get(0).toString())

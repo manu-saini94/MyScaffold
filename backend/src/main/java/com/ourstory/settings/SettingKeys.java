@@ -8,7 +8,6 @@ public final class SettingKeys {
 
     public static final String APP_TITLE = "app_title";
     public static final String TAGLINE = "tagline";
-    public static final String DEFAULT_PALETTE = "default_palette";
     public static final String SPECIAL_DATE = "special_date";
     public static final String HER_NAME = "her_name";
     public static final String MY_NAME = "my_name";
@@ -25,7 +24,6 @@ public final class SettingKeys {
     public static final Map<String, String> EDITABLE = Map.of(
             "appTitle", APP_TITLE,
             "tagline", TAGLINE,
-            "defaultPalette", DEFAULT_PALETTE,
             "specialDate", SPECIAL_DATE,
             "herName", HER_NAME,
             "myName", MY_NAME,

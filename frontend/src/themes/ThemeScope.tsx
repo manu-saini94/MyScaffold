@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useThemeLayers } from '../features/theme/useThemeLayers'
-import { applyTokens } from './applyTokens'
+import { applyWallpaper } from './applyTokens'
 import { WORLD_THEMES, type Mode, type WorldThemeId } from './registry'
 
 interface ThemeScopeProps {
@@ -11,9 +11,10 @@ interface ThemeScopeProps {
 }
 
 /**
- * Applies a world theme's tokens to its subtree only: data-world-theme (+ data-mode) and the token custom properties
- * on a `display: contents` wrapper, so layout is untouched and the rest of the app keeps the site palette.
- * While mounted, <html data-world-theme> names the open world theme for page-level hooks.
+ * Lays a world theme's wallpaper over its subtree only: data-world-theme (+ data-mode) and the wallpaper tokens
+ * (background, atmosphere, decorative line-art) on a `display: contents` wrapper, so layout is untouched. Text,
+ * surfaces and accents stay the site theme's. Wraps ANY container (WorldFrame today; other stages may scope their own
+ * wallpaper the same way). While mounted, <html data-world-theme> names the newest scope's theme.
  */
 export function ThemeScope({ worldTheme, mode, children }: ThemeScopeProps) {
   const ref = useRef<HTMLDivElement>(null)
@@ -22,7 +23,7 @@ export function ThemeScope({ worldTheme, mode, children }: ThemeScopeProps) {
   const entry = WORLD_THEMES[worldTheme]
 
   useLayoutEffect(() => {
-    if (ref.current) applyTokens(ref.current, entry.tokens[scopeMode], entry.fonts)
+    if (ref.current) applyWallpaper(ref.current, entry.wallpaper[scopeMode])
   }, [entry, scopeMode])
 
   useLayoutEffect(() => {

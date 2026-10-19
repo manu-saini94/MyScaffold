@@ -6,7 +6,6 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useGetExperienceQuery } from '../../services/experienceApi'
 import type { Profile } from '../../types/api'
 import { chooseProfile } from '../session/sessionSlice'
-import { useDefaultPalette } from '../theme/useDefaultPalette'
 import { ProfileAvatar } from './ProfileAvatar'
 import { splitProfiles } from './profiles'
 import styles from './ProfileGate.module.scss'
@@ -48,7 +47,6 @@ export function ProfileGate() {
   const decoyMotion = useAnimationControls()
   const messageId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  useDefaultPalette()
 
   useEffect(() => {
     headingRef.current?.focus()

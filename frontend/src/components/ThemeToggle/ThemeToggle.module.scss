@@ -1,59 +1,13 @@
 @use '../../styles/mixins' as *;
 
-// One glass pill: three palette swatches, a hairline divider, the sun/moon mode toggle.
+// One glass pill holding the sun/moon mode toggle.
 .controls {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 0.3rem 0.3rem 0.3rem 0.55rem;
+  padding: 0.3rem;
   border-radius: 999px;
   @include glass;
   box-shadow: var(--shadow);
-}
-
-.palettes {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-right: var(--space-2);
-  border-right: 1px solid var(--line);
-}
-
-// Each swatch previews its palette in the current mode: page colour ringed by the two accents.
-.swatch {
-  position: relative;
-  width: 1.55rem;
-  height: 1.55rem;
-  padding: 0;
-  cursor: pointer;
-  border: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, var(--sw-bg) 0 38%, transparent 40%),
-    conic-gradient(from 210deg, var(--sw-a) 0 50%, var(--sw-b) 50% 100%);
-  box-shadow: 0 0 0 1px var(--line-strong);
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out);
-
-  &:hover {
-    transform: scale(1.12);
-  }
-
-  &:active {
-    transform: scale(0.92);
-  }
-
-  &[aria-checked='true'] {
-    box-shadow:
-      0 0 0 2px var(--bg),
-      0 0 0 3.5px var(--text),
-      0 0 14px 2px var(--glow);
-  }
-
-  &:focus-visible {
-    @include focus-ring(2px);
-  }
 }
 
 .mode {

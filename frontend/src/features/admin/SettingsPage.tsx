@@ -9,7 +9,6 @@ import { MediaGrid, PickTile } from './MediaGrid'
 import { fieldErrors } from './problem'
 import { ConfirmButton, Field, ProblemAlert } from './ui'
 import { mediaUrl } from '../../services/media'
-import { DEFAULT_PALETTE, isPaletteId, PALETTES, SELECTABLE_PALETTES, type PaletteId } from '../../themes/registry'
 import type { AdminSettings, SettingsUpdate } from './types'
 import styles from './Admin.module.scss'
 
@@ -26,7 +25,6 @@ export function parseAnswers(text: string): string[] {
 interface Draft {
   appTitle: string
   tagline: string
-  defaultPalette: PaletteId
   specialDate: string
   unlockQuestion: string
   answers: string
@@ -37,7 +35,6 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
   const [draft, setDraft] = useState<Draft>({
     appTitle: settings.appTitle,
     tagline: settings.tagline,
-    defaultPalette: settings.defaultPalette,
     specialDate: settings.specialDate,
     unlockQuestion: settings.unlockQuestion ?? '',
     answers: '',
@@ -60,7 +57,6 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
     const body: SettingsUpdate = {
       appTitle: draft.appTitle,
       tagline: draft.tagline,
-      defaultPalette: draft.defaultPalette,
       heroMediaIds: draft.heroMediaIds,
     }
     if (draft.specialDate) body.specialDate = draft.specialDate
@@ -85,17 +81,6 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
         </Field>
         <Field label="Tagline" error={errors.tagline}>
           {(p) => <input {...p} type="text" value={draft.tagline} onChange={(e) => set('tagline', e.target.value)} />}
-        </Field>
-        <Field label="Default palette" error={errors.defaultPalette} hint="Used until the viewer picks one. Light or dark is never set here: it follows the device or the viewer's toggle.">
-          {(p) => (
-            <select {...p} value={draft.defaultPalette} onChange={(e) => set('defaultPalette', isPaletteId(e.target.value) ? e.target.value : DEFAULT_PALETTE)}>
-              {SELECTABLE_PALETTES.map((id) => (
-                <option key={id} value={id}>
-                  {PALETTES[id].label}
-                </option>
-              ))}
-            </select>
-          )}
         </Field>
         <Field label="Special date" error={errors.specialDate}>
           {(p) => <input {...p} type="date" value={draft.specialDate} onChange={(e) => set('specialDate', e.target.value)} />}

@@ -3,7 +3,7 @@
 
 // Handwriting without a webfont: the platform's script face.
 $script: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Dancing Script', cursive;
-// Ink with a glint of gold; --paper-ink is AA on --paper in every palette and mode.
+// Ink with a glint of gold; --paper-ink is AA on --paper in both modes.
 $paper-gold: linear-gradient(
   100deg,
   var(--paper-ink) 0%,

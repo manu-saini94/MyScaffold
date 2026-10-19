@@ -66,14 +66,11 @@ describe('ProfileGate', () => {
     expect(me.querySelector('[data-role="decoy"]')?.textContent).toBe('M')
   })
 
-  it('focuses the heading on mount and applies the server default palette', () => {
-    localStorage.clear()
-    mocks.experience = { ...mocks.experience, data: { appTitle: 'Our Story', defaultPalette: 'love', profiles: PROFILES } }
+  it('focuses the heading on mount', () => {
     renderGate()
     const heading = screen.getByRole('heading', { level: 1 })
     expect(document.activeElement).toBe(heading)
     expect(heading.getAttribute('tabindex')).toBe('-1')
-    expect(document.documentElement.dataset.palette).toBe('love')
   })
 
   it('a second decoy tap re-announces the note (fresh live-region node)', async () => {

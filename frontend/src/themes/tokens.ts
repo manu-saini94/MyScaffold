@@ -1,7 +1,8 @@
 /**
- * The ONE theme token vocabulary. Every palette and world theme defines every name below, for light AND dark
- * (themes/registry.test.ts fails otherwise). Components read them as `var(--<name>)`; intent per token is in
- * docs/theme-tokens.md. Spacing, motion, radius, layers and the body font are theme-independent (styles/_tokens.scss).
+ * The ONE theme token vocabulary. The site theme (and the hidden midnight set) defines every name below, for light AND
+ * dark (themes/registry.test.ts fails otherwise). World themes are wallpapers: they may set only WALLPAPER_TOKEN_NAMES.
+ * Components read them as `var(--<name>)`; intent per token is in docs/theme-tokens.md. Spacing, motion, radius,
+ * layers and the body font are theme-independent (styles/_tokens.scss).
  */
 export const TOKEN_NAMES = [
   // surfaces
@@ -64,6 +65,26 @@ export type TokenName = (typeof TOKEN_NAMES)[number]
 export interface TokenSet {
   scheme: 'light' | 'dark'
   tokens: Readonly<Record<TokenName, string>>
+}
+
+/**
+ * The only tokens a world theme (a wallpaper) may set: the page background, its atmosphere and the purely decorative
+ * line-art. Text, surfaces, accents, gold, paper, lines, focus and the rest always come from the site theme.
+ */
+export const WALLPAPER_TOKEN_NAMES = ['bg', 'bg-2', 'bg-wash', 'leaf-line', 'decor-opacity'] as const satisfies readonly TokenName[]
+
+export type WallpaperTokenName = (typeof WALLPAPER_TOKEN_NAMES)[number]
+
+/**
+ * A world theme's tokens for one mode: every wallpaper name, and every other vocabulary name typed `never`, so a set
+ * that carries `text`, `accent`, `surface`... does not compile (object literal or not).
+ */
+export type WallpaperTokens = Readonly<Record<WallpaperTokenName, string>> & {
+  readonly [K in Exclude<TokenName, WallpaperTokenName>]?: never
+}
+
+export interface WallpaperTokenSet {
+  tokens: WallpaperTokens
 }
 
 /** Token pairs that carry text; each must pass WCAG AA (4.5:1). Checked per set by themes/contrast.test.ts. */

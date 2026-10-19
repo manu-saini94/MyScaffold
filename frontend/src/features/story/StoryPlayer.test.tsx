@@ -38,7 +38,7 @@ const LATER: LockedWorldSummary = {
   unlockAt: '2026-10-04T04:25:00.000Z',
 }
 const EXPERIENCE: Experience = {
-  serverTime: T0, appTitle: 'Anvi ❤ Manu', tagline: null, defaultPalette: 'royal', specialDate: null, easterEggNicknames: [],
+  serverTime: T0, appTitle: 'Anvi ❤ Manu', tagline: null, specialDate: null, easterEggNicknames: [],
   profiles: [], hero: [],
   // deliberately out of order: the story sorts by sortOrder
   worlds: [summary(LAST, 3), LATER, summary(FIRST, 1)],

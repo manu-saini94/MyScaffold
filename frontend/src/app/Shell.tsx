@@ -7,7 +7,6 @@ import { EasterEggs } from '../features/easter-eggs'
 import { useGetExperienceQuery } from '../services/experienceApi'
 import { RoseDecor } from '../components/Rose/RoseDecor'
 import { Launcher } from '../features/launcher/Launcher'
-import { useDefaultPalette } from '../features/theme/useDefaultPalette'
 import { useParticleKind } from '../features/theme/useParticleKind'
 import { Header } from './Header'
 
@@ -18,7 +17,6 @@ function Frozen({ children }: { children: ReactNode }) {
 
 /** App chrome. The launcher stays mounted under the world overlay so the shared-element transition can run both ways. */
 export function Shell() {
-  useDefaultPalette()
   const { kind, tone } = useParticleKind()
   const location = useLocation()
   const outlet = useOutlet()

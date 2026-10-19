@@ -40,7 +40,7 @@
   font-size: $size;
   line-height: 1.08;
   text-wrap: balance;
-  // headings follow the palette (navy/teal on royal, gold on rose); gold-text alone stays explicitly gold
+  // headings follow the theme (navy/teal by day, gold in midnight); gold-text alone stays explicitly gold
   @include gold-text(var(--display-gradient));
   @include gold-shimmer;
 }

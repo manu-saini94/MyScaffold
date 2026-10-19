@@ -1,4 +1,4 @@
-// Palette contrast per token set lives in themes/contrast.test.ts.
+// Contrast per token set (site, midnight, every world wallpaper) lives in themes/contrast.test.ts.
 import { describe, expect, it } from 'vitest'
 import { contrastRatio, luminance, passesAA } from './contrast'
 

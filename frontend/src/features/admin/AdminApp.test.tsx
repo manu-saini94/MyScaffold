@@ -43,7 +43,7 @@ describe('AdminApp sign-in states', () => {
     stubFetch(
       route('GET', '/api/admin/me', () => (signedIn ? json(ME) : problem('unauthorized', 401))),
       route('GET', '/api/admin/settings', () =>
-        json({ appTitle: 'T', tagline: '', defaultPalette: 'royal', specialDate: '', herName: '', myName: '', easterEggNicknames: [], heroMediaIds: [], unlockQuestion: null, unlockAnswersConfigured: 0 }),
+        json({ appTitle: 'T', tagline: '', specialDate: '', herName: '', myName: '', easterEggNicknames: [], heroMediaIds: [], unlockQuestion: null, unlockAnswersConfigured: 0 }),
       ),
       route('PUT', '/api/admin/settings', () => {
         signedIn = false

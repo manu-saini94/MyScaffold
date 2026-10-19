@@ -14,7 +14,7 @@ interface WorldFrameProps {
   accent: string | null | undefined
   /** musicUrl of the world on screen: undefined while unknown (loading), null for none (or locked). */
   musicUrl: string | null | undefined
-  /** worldTheme from the API; unknown or absent means the site palette (no ThemeScope). */
+  /** worldTheme from the API; unknown or absent means the site background (no ThemeScope). */
   worldTheme?: string | null
   children: ReactNode
 }

@@ -137,7 +137,6 @@ One call that paints the whole home screen.
   "serverTime": "2026-10-01T00:00:00Z",
   "appTitle": "Anvi ❤ Manu",
   "tagline": "Love you till eternity and back",
-  "defaultPalette": "royal",
   "specialDate": "2027-02-14",
   "easterEggNicknames": ["anvi"],
   "profiles": [
@@ -165,7 +164,7 @@ One call that paints the whole home screen.
 
 Exact field sets (a test fails if anything else appears):
 
-- top level: `serverTime, appTitle, tagline, defaultPalette, specialDate, easterEggNicknames, profiles, hero, worlds`,
+- top level: `serverTime, appTitle, tagline, specialDate, easterEggNicknames, profiles, hero, worlds`,
   plus `adminPreview` (always `true`, only for admins).
 - unlocked world: `slug, title, subtitle, tagline, layout, themeAccent, sortOrder, locked (false), momentCount, cover, previewMediaIds`.
   `cover` is `null` when the world has none. `previewMediaIds` holds at most 3 ids (first moments in display order).
@@ -175,8 +174,8 @@ Exact field sets (a test fails if anything else appears):
   width/height/lqip/dominantColor may be `null`).
 - `layout` is one of `POLAROID_TABLE, FILM_STRIP, POSTCARDS, MEMORY_WALL, ENVELOPE, CONSTELLATION`.
 - `subtitle`, `tagline`, `themeAccent` may be `null`.
-- `defaultPalette` is one of `royal, love, rose` (seeded `royal`). The client applies it only while the viewer has not
-  picked a palette. Light/dark mode is never server-driven: it follows the device until the viewer toggles it.
+- There is no theme or palette field: the site has one colour scheme, and light/dark is never server-driven (it
+  follows the device until the viewer toggles it). V8 removed `defaultPalette` (2026-10-15).
 
 Rules:
 
@@ -307,8 +306,8 @@ Letter: `{id, worldId (nullable), title (<=160), body (<=20000, raw markdown), r
   Letters without a `worldId` exist in the admin API but are not returned by the viewer API.
 
 ### 4.7 Settings
-- `GET /api/admin/settings` -> `{"appTitle","tagline","defaultPalette","specialDate","herName","myName","easterEggNicknames":[],"heroMediaIds":[],"unlockQuestion","unlockAnswersConfigured":2}`. Answers and hashes are never returned.
-- `PUT /api/admin/settings` partial update of any of `appTitle, tagline, defaultPalette ("royal"|"love"|"rose"; V7 replaced the old defaultTheme, now an unknown key), specialDate (YYYY-MM-DD), herName, myName, easterEggNicknames (<=10), heroMediaIds (<=10 ULIDs), unlockQuestion`, plus write-only `unlockAnswers` (1 to 10 strings; replaces all). Returns the same view as GET. Changing the question or answers to DIFFERENT values signs every viewer out; sending the same ones again changes nothing. `unlockAnswers` entries need at least 4 characters once case and spaces are ignored (max 100). `heroMediaIds` must be unique ids of existing photos. Unknown keys and invalid values: `400` with the `errors` array (`field` is the setting name).
+- `GET /api/admin/settings` -> `{"appTitle","tagline","specialDate","herName","myName","easterEggNicknames":[],"heroMediaIds":[],"unlockQuestion","unlockAnswersConfigured":2}`. Answers and hashes are never returned.
+- `PUT /api/admin/settings` partial update of any of `appTitle, tagline, specialDate (YYYY-MM-DD), herName, myName, easterEggNicknames (<=10), heroMediaIds (<=10 ULIDs), unlockQuestion`, plus write-only `unlockAnswers` (1 to 10 strings; replaces all). Returns the same view as GET. Changing the question or answers to DIFFERENT values signs every viewer out; sending the same ones again changes nothing. `unlockAnswers` entries need at least 4 characters once case and spaces are ignored (max 100). `heroMediaIds` must be unique ids of existing photos. Unknown keys (including the removed `defaultTheme` and `defaultPalette`) and invalid values: `400` with the `errors` array (`field` is the setting name).
 - `POST /api/admin/settings/sign-out-everyone` -> `204`; every viewer cookie stops working (this is the revoke).
 - `POST /api/admin/auth/reset-rate-limits` -> `204`. Clears the per-client and global unlock failure counters (use after a lockout; otherwise it clears when the window slides).
 

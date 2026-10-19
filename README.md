@@ -4,7 +4,7 @@ A private, cinematic photo gallery for Anvi, from Manu. Photos are grouped into 
 
 - **Backend:** Spring Boot 3.5 (Java 21), Maven, H2 file DB, Flyway.
 - **Frontend:** React + Vite + TypeScript, RTK Query, SCSS modules.
-- **Themes:** `rose` (pure white, red roses, dark sparkly gold text; default) and `cinema` (dark).
+- **Themes:** one site colour scheme in light and dark, switched by the sun/moon toggle (follows the device until toggled). Each world can carry a wallpaper theme that changes only its background and ambience.
 - **Photos:** imported from Google Photos through the Photos Picker API and cached on disk.
 
 Status: **Phase 8 (ship)**. See `docs/decisions.md` for choices and open decisions.

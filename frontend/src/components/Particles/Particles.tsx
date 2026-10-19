@@ -8,7 +8,7 @@ import styles from './Particles.module.scss'
 interface ParticlesProps {
   /** Changing `kind` swaps the effect in place; the canvas is never remounted. */
   kind: ParticleKind
-  /** Identifies the active colour tokens (palette + mode); a change re-reads --accent / --accent-2. */
+  /** Identifies the active colour tokens (mode + midnight); a change re-reads --accent / --accent-2. */
   tone?: string
   /** Stops the loop (the last frame stays) while something covers the layer, e.g. an open world. */
   paused?: boolean

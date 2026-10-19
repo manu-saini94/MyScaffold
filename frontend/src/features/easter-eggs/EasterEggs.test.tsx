@@ -77,20 +77,20 @@ describe('nickname -> heart rain', () => {
 })
 
 describe('Konami -> midnight', () => {
-  it('toggles data-palette="midnight" on <html> and persists it', () => {
+  it('toggles data-midnight on <html> and persists it', () => {
     mount()
     type(document.body, KONAMI)
-    expect(document.documentElement.dataset.palette).toBe('midnight')
+    expect(document.documentElement.dataset.midnight).toBe('true')
     expect(localStorage.getItem(MIDNIGHT_KEY)).toBe('true')
     type(document.body, KONAMI)
-    expect(document.documentElement.dataset.palette).toBe('royal')
+    expect(document.documentElement.dataset.midnight).toBeUndefined()
     expect(localStorage.getItem(MIDNIGHT_KEY)).toBeNull()
   })
 
   it('restores a stored midnight on mount', () => {
     localStorage.setItem(MIDNIGHT_KEY, 'true')
     mount()
-    expect(document.documentElement.dataset.palette).toBe('midnight')
+    expect(document.documentElement.dataset.midnight).toBe('true')
   })
 
   it('still toggles when storage is blocked', () => {
@@ -99,13 +99,13 @@ describe('Konami -> midnight', () => {
     })
     mount()
     type(document.body, KONAMI)
-    expect(document.documentElement.dataset.palette).toBe('midnight')
+    expect(document.documentElement.dataset.midnight).toBe('true')
   })
 
   it('is ignored while typing in a field', () => {
     mount()
     type(screen.getByLabelText('name'), KONAMI)
-    expect(document.documentElement.dataset.palette).toBe('royal')
+    expect(document.documentElement.dataset.midnight).toBeUndefined()
   })
 })
 

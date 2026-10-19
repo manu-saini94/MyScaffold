@@ -12,7 +12,6 @@ afterEach(() => {
 const SETTINGS = {
   appTitle: 'Anvi and Manu',
   tagline: 'Sample tagline',
-  defaultPalette: 'royal',
   specialDate: '2026-02-14',
   herName: 'A',
   myName: 'M',
@@ -66,7 +65,7 @@ describe('SettingsPage', () => {
     await screen.findByText('Settings saved.')
     const first = calls.find((c) => c.method === 'PUT')!.body as Record<string, unknown>
     expect(first).not.toHaveProperty('unlockAnswers')
-    expect(first).toMatchObject({ appTitle: 'Anvi and Manu', defaultPalette: 'royal', specialDate: '2026-02-14' })
+    expect(first).toMatchObject({ appTitle: 'Anvi and Manu', specialDate: '2026-02-14' })
 
     fireEvent.change(answers, { target: { value: 'Sample\n\n  \nSample two ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save settings' }))

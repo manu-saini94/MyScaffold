@@ -1,5 +1,5 @@
 // Theme-independent design tokens (spacing rhythm, motion, layers, shape, body type).
-// Colour, depth, the display and quote fonts live in themes/ (palettes.ts, registry.ts) and are written at runtime
+// Colour, depth, the display and quote fonts live in themes/ (siteTokens.ts, registry.ts) and are written at runtime
 // by themes/applyTokens.ts; the vocabulary and its intent are in docs/theme-tokens.md.
 // Spacing follows a deliberately uneven rhythm (tight -> airy) instead of a uniform 8px grid.
 @mixin static-tokens {

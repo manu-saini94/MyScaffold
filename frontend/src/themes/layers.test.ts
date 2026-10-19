@@ -1,21 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  applyDefaultPalette,
   bootThemeLayers,
   chooseMode,
-  choosePalette,
-  DEFAULT_PALETTE_KEY,
   getThemeLayers,
   LEGACY_THEME_KEY,
   mapLegacyTheme,
   MIDNIGHT_KEY,
   MODE_KEY,
-  PALETTE_KEY,
   setMidnight,
   watchSystemMode,
 } from './layers'
-import { PALETTE_TOKENS } from './palettes'
+import { MIDNIGHT_TOKENS, SITE_TOKENS } from './siteTokens'
 
 const root = document.documentElement
 const meta = () => document.head.querySelector('meta[name="theme-color"]')!.getAttribute('content')
@@ -47,15 +43,16 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('defaults', () => {
-  it('starts on royal in the OS mode with nothing stored', () => {
+  it('starts on the site theme in the OS mode with nothing stored; no palette attribute', () => {
     stubOs(true)
     bootThemeLayers()
-    expect(root.dataset.palette).toBe('royal')
     expect(root.dataset.mode).toBe('dark')
-    expect(root.style.getPropertyValue('--bg')).toBe(PALETTE_TOKENS.royal.dark.tokens.bg)
+    expect(root.dataset.palette).toBeUndefined()
+    expect(root.dataset.midnight).toBeUndefined()
+    expect(root.style.getPropertyValue('--bg')).toBe(SITE_TOKENS.dark.tokens.bg)
     expect(root.style.colorScheme).toBe('dark')
-    expect(meta()).toBe(PALETTE_TOKENS.royal.dark.tokens.bg)
-    expect(getThemeLayers()).toMatchObject({ paletteChosen: false, modeChosen: false, midnight: false })
+    expect(meta()).toBe(SITE_TOKENS.dark.tokens.bg)
+    expect(getThemeLayers()).toEqual({ mode: 'dark', modeChosen: false, midnight: false })
   })
 
   it('follows the OS live until the viewer picks a mode, then stays put', () => {
@@ -64,7 +61,7 @@ describe('defaults', () => {
     expect(root.dataset.mode).toBe('light')
     osTurns(true)
     expect(root.dataset.mode).toBe('dark')
-    expect(root.style.getPropertyValue('--text')).toBe(PALETTE_TOKENS.royal.dark.tokens.text)
+    expect(root.style.getPropertyValue('--text')).toBe(SITE_TOKENS.dark.tokens.text)
 
     chooseMode('light')
     osTurns(true)
@@ -74,18 +71,15 @@ describe('defaults', () => {
   })
 })
 
-describe('viewer choices', () => {
-  it('persist and survive a reload', () => {
+describe('viewer choice', () => {
+  it('persists the mode and survives a reload', () => {
     bootThemeLayers()
-    choosePalette('love')
     chooseMode('dark')
-    expect(localStorage.getItem(PALETTE_KEY)).toBe('love')
     expect(localStorage.getItem(MODE_KEY)).toBe('dark')
-    expect(root.style.getPropertyValue('--accent')).toBe(PALETTE_TOKENS.love.dark.tokens.accent)
+    expect(root.style.getPropertyValue('--accent')).toBe(SITE_TOKENS.dark.tokens.accent)
 
     stubOs(false)
     bootThemeLayers() // reload
-    expect(root.dataset.palette).toBe('love')
     expect(root.dataset.mode).toBe('dark')
   })
 
@@ -94,84 +88,66 @@ describe('viewer choices', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError')
     })
-    expect(() => choosePalette('rose')).not.toThrow()
-    expect(root.dataset.palette).toBe('rose')
+    expect(() => chooseMode('dark')).not.toThrow()
+    expect(root.dataset.mode).toBe('dark')
   })
 
-  it('ignores junk stored values', () => {
-    localStorage.setItem(PALETTE_KEY, 'neon')
+  it('ignores junk stored values and any palette saved by the earlier palette picker', () => {
     localStorage.setItem(MODE_KEY, 'dim')
+    localStorage.setItem('our-story-palette', 'love')
+    localStorage.setItem('our-story-palette-default', 'rose')
     bootThemeLayers()
-    expect(root.dataset.palette).toBe('royal')
     expect(root.dataset.mode).toBe('light')
-  })
-})
-
-describe('server default palette', () => {
-  it('applies only while the viewer has not chosen, and is cached for the pre-paint script', () => {
-    bootThemeLayers()
-    applyDefaultPalette('love')
-    expect(root.dataset.palette).toBe('love')
-    expect(localStorage.getItem(DEFAULT_PALETTE_KEY)).toBe('love')
-    expect(localStorage.getItem(PALETTE_KEY)).toBeNull() // not a choice
-
-    bootThemeLayers() // reload: the cached default paints first
-    expect(root.dataset.palette).toBe('love')
-
-    choosePalette('rose')
-    applyDefaultPalette('royal')
-    expect(root.dataset.palette).toBe('rose')
+    expect(root.dataset.palette).toBeUndefined()
+    expect(root.style.getPropertyValue('--accent')).toBe(SITE_TOKENS.light.tokens.accent)
   })
 })
 
 describe('legacy data-theme values', () => {
-  it("ignores a legacy 'rose' (it was saved automatically): new default palette and the OS mode", () => {
+  it("ignores a legacy 'rose' (it was saved automatically): the OS mode applies", () => {
     expect(mapLegacyTheme('rose')).toEqual({})
     stubOs(true) // OS prefers dark
     localStorage.setItem(LEGACY_THEME_KEY, 'rose')
     bootThemeLayers()
-    expect(root.dataset.palette).toBe('royal')
     expect(root.dataset.mode).toBe('dark')
     expect(localStorage.getItem(LEGACY_THEME_KEY)).toBeNull()
-    expect(localStorage.getItem(PALETTE_KEY)).toBeNull()
     expect(localStorage.getItem(MODE_KEY)).toBeNull()
     expect(root.dataset.theme).toBeUndefined()
   })
 
-  it("keeps a legacy 'cinema' as an explicit dark mode on the new default palette", () => {
+  it("keeps a legacy 'cinema' as an explicit dark mode", () => {
     expect(mapLegacyTheme('cinema')).toEqual({ mode: 'dark' })
     stubOs(false) // the stored choice must beat a light OS
     localStorage.setItem(LEGACY_THEME_KEY, 'cinema')
     bootThemeLayers()
-    expect(root.dataset.palette).toBe('royal')
     expect(root.dataset.mode).toBe('dark')
     expect(localStorage.getItem(LEGACY_THEME_KEY)).toBeNull()
-    expect(localStorage.getItem(PALETTE_KEY)).toBeNull()
     expect(localStorage.getItem(MODE_KEY)).toBe('dark')
   })
 
   it('a newer explicit choice wins over the legacy key; junk maps to nothing', () => {
     localStorage.setItem(LEGACY_THEME_KEY, 'cinema')
-    localStorage.setItem(PALETTE_KEY, 'love')
+    localStorage.setItem(MODE_KEY, 'light')
     bootThemeLayers()
-    expect(root.dataset.palette).toBe('love')
-    expect(root.dataset.mode).toBe('dark')
+    expect(root.dataset.mode).toBe('light')
     expect(mapLegacyTheme('neon')).toBeNull()
     expect(mapLegacyTheme(null)).toBeNull()
   })
 })
 
 describe('midnight', () => {
-  it('overrides the palette in both modes and hands back the chosen palette', () => {
+  it('overrides the site tokens in both modes behind data-midnight, and hands back the site theme', () => {
     bootThemeLayers()
-    choosePalette('love')
+    chooseMode('dark')
     setMidnight(true)
-    expect(root.dataset.palette).toBe('midnight')
+    expect(root.dataset.midnight).toBe('true')
     expect(localStorage.getItem(MIDNIGHT_KEY)).toBe('true')
     chooseMode('light')
-    expect(root.style.getPropertyValue('--bg')).toBe(PALETTE_TOKENS.midnight.light.tokens.bg)
+    expect(root.style.getPropertyValue('--bg')).toBe(MIDNIGHT_TOKENS.light.tokens.bg)
+    expect(root.style.colorScheme).toBe('dark')
     setMidnight(false)
-    expect(root.dataset.palette).toBe('love')
     expect(root.dataset.midnight).toBeUndefined()
+    expect(root.dataset.mode).toBe('light')
+    expect(root.style.getPropertyValue('--bg')).toBe(SITE_TOKENS.light.tokens.bg)
   })
 })

@@ -50,8 +50,6 @@ export interface Experience {
   serverTime: string
   appTitle: string
   tagline: string | null
-  /** 'royal' | 'love' | 'rose'; anything else is ignored. Mode is never server-driven. */
-  defaultPalette: string
   specialDate: string | null
   easterEggNicknames: string[]
   profiles: Profile[]

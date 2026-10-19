@@ -2,8 +2,22 @@
 
 Source: `manu-anvi-update-prompt.md`. Status: **Phase A answered 2026-10-05; Phase B in progress.**
 
+## Owner correction (2026-10-15) — overrides the palette parts of the prompt and of the decisions below
+- The site has exactly TWO themes: light and dark, switched by ONE toggle button. There is no palette picker and no
+  palette choice for the viewer or the admin. One site colour scheme only (the royal look: ivory/navy/teal/red light,
+  midnight-navy dark). `love` and `rose` are removed. The hidden Konami "midnight" egg may stay (it is not a toggle).
+- World themes (peacock, cosmos, ...) are WALLPAPERS: assigned per world by the admin, they change only that world's
+  background and ambience (background tokens, decoration, particles, click effects), each with a light and a dark
+  variant that follows the toggle. They never change text, surfaces, buttons or accent colours, and never appear as
+  viewer buttons.
+- Each world's wallpaper ships WITH its ambient particles (built in Phase F together with the wallpaper, not
+  deferred to G): home = hearts; Peacock = hearts + feathers; Abstract = paint flecks; Ocean = bubbles;
+  Botanical = leaves/blossoms; Philosophy (The Question, envelope) = rose petals; Cosmos = stars; Monsoon =
+  raindrops; Diwali = diya sparks; Legends = gold motes. Admin can override per world (e.g. petals or hearts).
+  Every particle set has a light AND a dark look (test-enforced like tokens).
+
 ## Owner decisions (2026-10-05)
-- `royal` is the default palette; `love` and `rose` stay selectable.
+- ~~`royal` is the default palette; `love` and `rose` stay selectable.~~ Superseded 2026-10-15: royal is the only palette.
 - Access: Google sign-in allowlist of exactly two emails (`ADMIN_EMAIL`, `VIEWER_EMAIL`, both from `.env` only;
   never write either address into the repo, which is public). The unlock question stays ON as a second step.
 - Music: the pasted links were `github.com/.../blob/...` pages (cause confirmed). Songs stay in `frontend/mp3/`

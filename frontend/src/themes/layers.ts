@@ -1,28 +1,23 @@
 import { applyTokens } from './applyTokens'
-import { DEFAULT_PALETTE, isMode, isPaletteId, PALETTES, type Mode, type PaletteId, type SitePaletteId } from './registry'
+import { isMode, MIDNIGHT_THEME, SITE_THEME, type Mode, type SiteThemeEntry } from './registry'
 
 /**
- * The site theme layers on <html>: data-palette (royal | love | rose | midnight) and data-mode (light | dark).
+ * The site theme layers on <html>: data-mode (light | dark) and, while the Konami egg is on, data-midnight.
+ * There is one site colour scheme; the mode follows the OS until the viewer presses the toggle.
  * A tiny external store, not a Redux slice: the pre-paint script, the Konami egg and the OS colour-scheme listener
  * all drive it outside React. React reads it through features/theme/useThemeLayers.
- * Storage keys must match public/assets/theme-init.v2.js.
+ * Storage keys must match public/assets/theme-init.v3.js. A palette saved by Phase B (our-story-palette) is ignored.
  */
-export const PALETTE_KEY = 'our-story-palette'
 export const MODE_KEY = 'our-story-mode'
-/** The server's default palette, cached so the pre-paint script can show it before /api/experience answers. */
-export const DEFAULT_PALETTE_KEY = 'our-story-palette-default'
 export const MIDNIGHT_KEY = 'our-story-midnight'
 /** Phase 0-8 single theme key ('rose' | 'cinema'); migrated on boot. */
 export const LEGACY_THEME_KEY = 'our-story-theme'
 
 export interface ThemeLayers {
-  palette: PaletteId
   mode: Mode
-  /** The viewer picked a palette; the server default no longer applies. */
-  paletteChosen: boolean
   /** The viewer picked a mode; the OS setting no longer applies. */
   modeChosen: boolean
-  /** Konami egg: shows the midnight palette over the chosen one. */
+  /** Konami egg: shows the midnight tokens over the site theme. */
   midnight: boolean
 }
 
@@ -45,10 +40,10 @@ function write(key: string, value: string | null): void {
 
 /**
  * Old single-theme values. Phase 0-8 saved 'rose' automatically (it was the default), so it is NOT a choice: it maps
- * to nothing and the viewer gets the new default palette with the OS mode. 'cinema' could only come from pressing
- * the toggle, so it keeps its meaning as a mode (dark) while the palette follows the new default.
+ * to nothing and the viewer gets the OS mode. 'cinema' could only come from pressing the toggle, so it keeps its
+ * meaning as a mode (dark).
  */
-export function mapLegacyTheme(value: string | null): { palette?: PaletteId; mode?: Mode } | null {
+export function mapLegacyTheme(value: string | null): { mode?: Mode } | null {
   if (value === 'rose') return {}
   if (value === 'cinema') return { mode: 'dark' }
   return null
@@ -58,44 +53,40 @@ export function systemMode(): Mode {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-/** Moves a legacy 'our-story-theme' choice to the new keys (a newer explicit choice wins) and drops the old key. */
+/** Moves a legacy 'our-story-theme' choice to the mode key (a newer explicit choice wins) and drops the old key. */
 export function migrateLegacyStorage(): void {
   const legacy = mapLegacyTheme(read(LEGACY_THEME_KEY))
   if (!legacy) return
-  if (legacy.palette && !isPaletteId(read(PALETTE_KEY))) write(PALETTE_KEY, legacy.palette)
   if (legacy.mode && !isMode(read(MODE_KEY))) write(MODE_KEY, legacy.mode)
   write(LEGACY_THEME_KEY, null)
 }
 
 export function readLayers(): ThemeLayers {
-  const palette = read(PALETTE_KEY)
   const mode = read(MODE_KEY)
-  const serverDefault = read(DEFAULT_PALETTE_KEY)
   return {
-    palette: isPaletteId(palette) ? palette : isPaletteId(serverDefault) ? serverDefault : DEFAULT_PALETTE,
     mode: isMode(mode) ? mode : systemMode(),
-    paletteChosen: isPaletteId(palette),
     modeChosen: isMode(mode),
     midnight: read(MIDNIGHT_KEY) === 'true',
   }
 }
 
-export function effectivePalette(layers: Pick<ThemeLayers, 'palette' | 'midnight'>): SitePaletteId {
-  return layers.midnight ? 'midnight' : layers.palette
+/** The token source on screen: the site theme, or midnight while the egg is on. */
+export function activeSiteTheme(layers: Pick<ThemeLayers, 'midnight'>): SiteThemeEntry {
+  return layers.midnight ? MIDNIGHT_THEME : SITE_THEME
 }
 
-/** Writes both attributes, every token and the browser chrome colour for `layers`. */
+/** Writes the attributes, every token and the browser chrome colour for `layers`. */
 export function applyLayers(layers: ThemeLayers, root: HTMLElement = document.documentElement): void {
-  const id = effectivePalette(layers)
-  const entry = PALETTES[id]
+  const entry = activeSiteTheme(layers)
   const set = entry.tokens[layers.mode]
-  root.dataset.palette = id
   root.dataset.mode = layers.mode
+  if (layers.midnight) root.dataset.midnight = 'true'
+  else delete root.dataset.midnight
   applyTokens(root, set, entry.fonts)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', set.tokens.bg)
 }
 
-let state: ThemeLayers = { palette: DEFAULT_PALETTE, mode: 'light', paletteChosen: false, modeChosen: false, midnight: false }
+let state: ThemeLayers = { mode: 'light', modeChosen: false, midnight: false }
 const listeners = new Set<() => void>()
 
 function update(patch: Partial<ThemeLayers>): void {
@@ -119,20 +110,9 @@ export function subscribeThemeLayers(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export function choosePalette(palette: PaletteId): void {
-  write(PALETTE_KEY, palette)
-  update({ palette, paletteChosen: true })
-}
-
 export function chooseMode(mode: Mode): void {
   write(MODE_KEY, mode)
   update({ mode, modeChosen: true })
-}
-
-/** The server default (experience.defaultPalette). Applies only while the viewer has not picked a palette. */
-export function applyDefaultPalette(palette: PaletteId): void {
-  write(DEFAULT_PALETTE_KEY, palette)
-  if (!state.paletteChosen && state.palette !== palette) update({ palette })
 }
 
 export function setMidnight(on: boolean): void {

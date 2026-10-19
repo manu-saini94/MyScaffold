@@ -6,7 +6,7 @@ import styles from './Constellation.module.scss'
 const STEADY = skyStars(110, 20261002)
 const TWINKLE = skyStars(46, 14022027)
 
-/** Stars are drawn in the night ink of the active theme; read at draw time so a palette or mode change repaints them. */
+/** Stars are drawn in the night ink of the active theme; read at draw time so a mode or midnight change repaints them. */
 function paint(canvas: HTMLCanvasElement, stars: SkyStar[]) {
   const ctx = canvas.getContext?.('2d')
   const { width, height } = canvas.getBoundingClientRect()

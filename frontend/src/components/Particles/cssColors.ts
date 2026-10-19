@@ -1,5 +1,5 @@
 /**
- * Canvas cannot use var(). These read theme tokens from <html> at draw time; callers re-read when the palette or mode
+ * Canvas cannot use var(). These read theme tokens from <html> at draw time; callers re-read when the mode or midnight
  * changes. `currentColor` (the canvas element's own colour) only applies if a token is missing.
  */
 export function readTokenColors<K extends string>(
