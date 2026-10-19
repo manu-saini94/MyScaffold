@@ -1,0 +1,70 @@
+// Ambient layers fill their world layer. Colours are the layer's decoration accents (--journey-*), never text tokens.
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ridge {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: clamp(150px, 34vh, 320px);
+  pointer-events: none;
+}
+
+.ridgeBack {
+  fill: color-mix(in srgb, var(--journey-accent-2) 22%, transparent);
+}
+
+.ridgeFront {
+  fill: color-mix(in srgb, var(--journey-accent) 30%, var(--bg-2));
+}
+
+// Two soft cloud banks drifting sideways (transform only).
+.clouds {
+  position: absolute;
+  inset: -10% -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 18% at 25% 30%, color-mix(in srgb, var(--journey-accent-2) 22%, transparent), transparent 70%),
+    radial-gradient(34% 20% at 75% 62%, color-mix(in srgb, var(--journey-accent) 18%, transparent), transparent 70%);
+  filter: blur(18px);
+  animation: drift 38s var(--ease-in-out, ease-in-out) infinite alternate;
+}
+
+// A slow warm light leak from the top corner (opacity only).
+.leak {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 45% at 0% 0%, color-mix(in srgb, var(--journey-accent-2) 30%, transparent), transparent 70%);
+  animation: leak 9s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+
+@keyframes leak {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clouds,
+  .leak {
+    animation: none;
+  }
+}

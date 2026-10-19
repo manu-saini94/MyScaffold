@@ -1,0 +1,28 @@
+@use '../../../styles/mixins' as *;
+
+.typewriter {
+  white-space: pre-line;
+}
+
+.untyped {
+  visibility: hidden;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 1em;
+  margin: 0 0.04em -0.12em;
+  background: currentColor;
+  animation: blink 900ms steps(1) infinite;
+}
+
+.srOnly {
+  @include visually-hidden;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

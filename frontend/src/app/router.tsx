@@ -57,6 +57,36 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [{ index: true, lazy: async () => ({ Component: (await import('../features/story/StoryRoute')).default }) }],
   },
+  // Worlds journey, behind VITE_FEATURE_WORLDS (read inline so a build with the flag off drops the chunks). Same guard
+  // and full-screen shape as /story. The playground exists only in dev builds.
+  ...(import.meta.env.VITE_FEATURE_WORLDS === 'true'
+    ? [
+        {
+          path: '/journey',
+          element: (
+            <SessionGate route="app">
+              <Outlet />
+            </SessionGate>
+          ),
+          HydrateFallback: () => null,
+          children: [{ index: true, lazy: async () => ({ Component: (await import('../features/worlds/JourneyRoute')).default }) }],
+        },
+      ]
+    : []),
+  ...(import.meta.env.DEV && import.meta.env.VITE_FEATURE_WORLDS === 'true'
+    ? [
+        {
+          path: '/worlds-playground',
+          element: (
+            <SessionGate route="app">
+              <Outlet />
+            </SessionGate>
+          ),
+          HydrateFallback: () => null,
+          children: [{ index: true, lazy: async () => ({ Component: (await import('../features/worlds/Playground')).default }) }],
+        },
+      ]
+    : []),
   {
     // The admin is a Google session, not a viewer session: outside SessionGate, and its own lazy chunk.
     path: '/admin/*',

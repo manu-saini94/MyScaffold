@@ -132,6 +132,31 @@
   }
 }
 
+// "Enter our worlds" (VITE_FEATURE_WORLDS only): a quiet text link under the pill, so the hero reads as before.
+.worlds {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 24px; // the WCAG 2.2 target minimum, so the orb field below moves as little as possible
+  margin-top: calc(-1 * var(--space-1));
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font: 500 0.78rem/1 var(--font-body);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: color 220ms var(--ease-out);
+  animation: hero-rise 1100ms var(--ease-out) 500ms both;
+
+  &:hover {
+    color: var(--accent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
 @keyframes sweep {
   0% {
     clip-path: inset(0 100% 0 -18%);
