@@ -1,0 +1,110 @@
+@use '../../../styles/mixins' as *;
+@use '../../../styles/typography' as *;
+
+// The elements the Phase 2 effects lay over both layers for the length of one transition (play.ts `timeline.add`).
+// Their colours are the next scene's, set inline by play.ts `paintFx`: --fx-accent, --fx-glow and, inside a chapter
+// theme, --fx-bg, --fx-ink and --fx-shade. Without a theme they fall back to the site tokens.
+
+%fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+// typewriter: a veil in the next scene's background on which its title types itself out
+.veil {
+  @extend %fx;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--fx-bg, var(--bg));
+  will-change: opacity;
+}
+
+.typed {
+  @include heading-face;
+  max-width: 22ch;
+  margin: 0;
+  font-size: max(1.125rem, clamp(2.4rem, 1.4rem + 4vw, 5rem));
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--fx-ink, var(--text));
+
+  span {
+    white-space: pre;
+  }
+}
+
+// letter-reveal: the clip path's definitions (never painted themselves)
+.lettersDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.lettersText {
+  @include heading-face;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.lettersDisc {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+// shutter: camera blades; each covers a half-plane and slides along its normal (shutter.ts)
+.shutter {
+  @extend %fx;
+  overflow: hidden;
+}
+
+.blade {
+  position: absolute;
+  transform-origin: 0 50%;
+  background: var(--fx-shade, color-mix(in oklab, var(--text) 82%, var(--bg)));
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--fx-accent, var(--gold)) 55%, transparent);
+  will-change: transform;
+}
+
+// bloom: a pre-blurred glow disc (a radial gradient, never a blur filter)
+.glow {
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gold-3) 72%, var(--fx-glow, var(--gold))) 0%,
+    color-mix(in srgb, var(--gold-3) 40%, var(--fx-glow, var(--gold))) 22%,
+    color-mix(in srgb, var(--fx-glow, var(--gold)) 55%, transparent) 42%,
+    color-mix(in srgb, var(--fx-accent, var(--accent)) 22%, transparent) 64%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+
+// film-burn: warm burn holes eating in from the edges, gradients and a mask only
+.burn {
+  @extend %fx;
+  background:
+    radial-gradient(42% 52% at 12% 78%, color-mix(in srgb, var(--gold-3) 70%, var(--gold)) 0%, transparent 70%),
+    radial-gradient(36% 44% at 88% 18%, color-mix(in srgb, var(--fx-accent, var(--accent)) 80%, var(--gold)) 0%, transparent 72%),
+    radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--gold-3) 60%, var(--gold)) 0%, transparent 80%),
+    linear-gradient(115deg, color-mix(in srgb, var(--fx-accent, var(--accent)) 45%, transparent), transparent 60%);
+  -webkit-mask-image: radial-gradient(130% 120% at 50% 55%, transparent 8%, var(--bg) 62%);
+  mask-image: radial-gradient(130% 120% at 50% 55%, transparent 8%, var(--bg) 62%);
+  will-change: transform, opacity;
+}
+
+// film-burn: the white-hot moment the frame burns through, covering the cut
+.flare {
+  @extend %fx;
+  background:
+    radial-gradient(70% 60% at 50% 50%, var(--gold-3) 0%, transparent 85%),
+    color-mix(in srgb, var(--gold-3) 70%, var(--gold));
+  will-change: opacity;
+}

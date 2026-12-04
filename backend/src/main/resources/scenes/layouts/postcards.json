@@ -1,0 +1,17 @@
+{
+  "id": "postcards",
+  "name": "Postcards",
+  "definition": {
+    "layout": "postcards",
+    "params": {
+      "gap": 24,
+      "shadow": "soft",
+      "captionPosition": "side",
+      "captionStyle": "static",
+      "hoverEffect": "tilt",
+      "entranceAnimation": "rise",
+      "stamp": true,
+      "matte": true
+    }
+  }
+}

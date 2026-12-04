@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { MomentsEditor } from './MomentsEditor'
+import { MomentsEditor, PLACE_HINT } from './MomentsEditor'
 import { json, noContent, problem, renderAdmin, route, stubFetch, ULID_A, ULID_B, ULID_C } from './testSupport'
 
 afterEach(() => {
@@ -40,6 +40,9 @@ describe('MomentsEditor', () => {
     const captions = screen.getAllByLabelText(/^Caption/).map((el) => (el as HTMLInputElement).value)
     expect(captions).toEqual(['Second', 'Third', 'First'])
 
+    // the place is printed for viewers as typed: the field says so, and the hint is its description
+    expect((screen.getByLabelText('Place (photo 1)') as HTMLInputElement).getAttribute('aria-describedby')).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Place (photo 1)', description: PLACE_HINT })).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Place (photo 1)'), { target: { value: 'Goa' } })
     fireEvent.click(screen.getByLabelText('Favourite (photo 1)'))
     fireEvent.click(screen.getByRole('button', { name: 'Save moments' }))

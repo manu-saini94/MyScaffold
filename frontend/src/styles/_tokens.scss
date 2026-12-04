@@ -18,9 +18,31 @@
   --dur-slow: 600ms;
 
   --radius: 20px;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  // Great Vibes on ALL text (owner's choice); Inter and the system stack cover glyphs it lacks (Devanagari, symbols).
+  --font-script: 'Great Vibes', 'Fraunces', Georgia, serif;
+  --font-body: 'Great Vibes', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  // Headings: Alex Brush, a heavier hand from the same foundry, over the Great Vibes text (owner, 2026-10-25). A
+  // chapter theme's accentFont replaces it inside its scope (features/scenes/theme/cssFromTheme.ts, scopeTokens).
+  --font-heading: 'Alex Brush', 'Great Vibes', 'Fraunces', Georgia, serif;
   --display-weight: 400;
   --display-tracking: -0.01em;
+
+  // Text alignment (docs/wallpapers-plan.md, Phase 3): one rhythm for titles, letters and captions, used through the
+  // mixins in _typography.scss. The scripts' swashes reach about 0.3em past a 1.3 line box, above and below.
+  --script-room: 0.3em;
+  // equal space above and below a centred title, and before a letter's sign-off
+  --title-space: var(--space-4);
+  --signoff-space: var(--space-5);
+  --paragraph-space: 0.85em;
+  // A letter's measure. Great Vibes' "0" (the ch unit) is 1.56 of its average letter, so 42ch holds about 65
+  // characters a line (measured at 1.25rem); a plain face would need 65ch.
+  --measure-letter: 42ch;
+  // intro, outro and tagline lines: short, centred blocks
+  --measure-text: 34rem;
+  // a caption under a photo stops after this many lines (the photo viewer shows it whole)
+  --caption-lines: 3;
+  // the same side margin left and right, phone to desktop
+  --gutter: clamp(1.25rem, 0.5rem + 3.5vw, 3.25rem);
 
   --header-h: 4rem;
   --z-decor: 0;

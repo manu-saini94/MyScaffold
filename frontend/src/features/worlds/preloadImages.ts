@@ -14,20 +14,28 @@ export const PRELOAD_CAP_MS = 2500
 
 export type Preload = (world: JourneyWorld) => Promise<void>
 
-function decode(mediaId: string): Promise<void> {
+/**
+ * Fetches and decodes one photo. With `sizes` it asks with the srcset (the journey scenes' photos); without, for the
+ * medium variant alone (what a chapter's layouts and NextChapter warm). Never rejects: a broken photo still lets the
+ * stage go on (the scene shows its quiet fallback frame).
+ */
+export function decodePhoto(mediaId: string, sizes?: string): Promise<void> {
   const img = new Image()
   img.decoding = 'async'
-  img.sizes = SCENE_PHOTO_SIZES
-  img.srcset = mediaSrcSet(mediaId)
+  if (sizes) {
+    img.sizes = sizes
+    img.srcset = mediaSrcSet(mediaId)
+  }
   img.src = mediaUrl(mediaId, 'medium')
-  // a broken photo still lets the journey go on (the scene shows its quiet fallback frame)
-  return img.decode().catch(() => undefined)
+  // no decode() (old browsers, jsdom): the photo still loads, the stage just does not wait for it
+  return typeof img.decode === 'function' ? img.decode().catch(() => undefined) : Promise.resolve()
 }
 
-function capped(work: Promise<void>, ms: number): Promise<void> {
+/** `work`, or `fallback` once `ms` have passed; the timer never outlives the race. */
+export function capped<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
-  const cap = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, ms)
+  const cap = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms)
   })
   return Promise.race([work, cap]).finally(() => clearTimeout(timer))
 }
@@ -45,11 +53,11 @@ export function makePreload(dispatch: AppDispatch, capMs = PRELOAD_CAP_MS): Prel
       try {
         const { data } = await sub
         if (!data || data.locked) return
-        await Promise.all(data.moments.slice(0, PRELOAD_COUNT).map((m) => decode(m.media.mediaId)))
+        await Promise.all(data.moments.slice(0, PRELOAD_COUNT).map((m) => decodePhoto(m.media.mediaId, SCENE_PHOTO_SIZES)))
       } finally {
         sub.unsubscribe() // the scene subscribes on mount; the entry stays cached meanwhile (keepUnusedDataFor)
       }
     })()
-    return capped(work.catch(() => undefined), capMs)
+    return capped(work.catch(() => undefined), capMs, undefined)
   }
 }

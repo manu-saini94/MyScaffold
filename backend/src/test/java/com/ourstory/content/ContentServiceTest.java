@@ -3,6 +3,9 @@ package com.ourstory.content;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.ourstory.admin.ChapterLayouts;
+import com.ourstory.admin.ChapterWallpapers;
+import com.ourstory.admin.SceneRepository;
 import com.ourstory.common.ApiException;
 import com.ourstory.content.ContentDtos.LetterRequest;
 import com.ourstory.content.ContentDtos.LetterResponse;
@@ -26,6 +29,9 @@ class ContentServiceTest extends ContentTestBase {
     @Autowired MomentService momentService;
     @Autowired LetterService letterService;
     @Autowired java.time.Clock clock;
+    @Autowired SceneRepository scenes;
+    @Autowired ChapterLayouts chapterLayouts;
+    @Autowired ChapterWallpapers chapterWallpapers;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean WorldRepository spyWorlds;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean LetterRepository spyLetters;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean MomentRepository spyMoments;
@@ -171,7 +177,8 @@ class ContentServiceTest extends ContentTestBase {
     void timestampsComeFromTheInjectedClock() {
         Instant fixed = Instant.parse("2030-05-06T07:08:09.123Z");
         java.time.Clock frozen = java.time.Clock.fixed(fixed, java.time.ZoneOffset.UTC);
-        WorldResponse created = new WorldService(worlds, moments, media, ulids, frozen).create(req("clocked"));
+        WorldResponse created = new WorldService(worlds, moments, media, scenes, chapterLayouts, chapterWallpapers, ulids,
+                frozen).create(req("clocked"));
         assertThat(created.createdAt()).isEqualTo(fixed);
         assertThat(created.updatedAt()).isEqualTo(fixed);
         LetterResponse letter = new LetterService(letters, worlds, ulids, frozen)

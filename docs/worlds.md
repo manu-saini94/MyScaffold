@@ -7,10 +7,10 @@ pick any world. Approved plan: `docs/worlds-plan.md`. Code: `frontend/src/featur
 
 `VITE_FEATURE_WORLDS` (documented in `frontend/.env.example`, default off). Only the string `true` turns it on.
 
-- Off: no `/journey` route, no `/worlds-playground`, no home link, no extra chunk (the router reads the flag inline,
+- Off: no `/journey` route, no home link, no extra chunk (the router reads the flag inline,
   so the build drops the lazy imports).
 - On: `/journey` (lazy chunk) and the small "Enter our worlds" link under "Play our story" on the home.
-- On in a dev build (`npm run dev`): also `/worlds-playground`.
+- The transition playground moved to the admin-only `/playground` (Our World Phase 6); `/worlds-playground` redirects there.
 
 To try it locally: `VITE_FEATURE_WORLDS=true npx vite`, or put `VITE_FEATURE_WORLDS=true` in
 `frontend/.env.development.local` (git-ignored). Vite reads env files only at start: restart it after a change.
@@ -26,7 +26,6 @@ To try it locally: `VITE_FEATURE_WORLDS=true npx vite`, or put `VITE_FEATURE_WOR
 | Preload | `preloadImages.ts` | Fetches the next world (the same RTK Query entry the scene reads) and decodes its first 3 photos; capped at 2.5 s. |
 | Card row | `WorldCardRow.tsx` | Netflix-style row. One tab stop; arrows / Home / End move; Enter opens; hover or focus prefetches. |
 | Route | `JourneyRoute.tsx` | `/journey`: stage + card row + home link + music. Arrows (outside the row) and sideways swipes step; Escape goes home. |
-| Playground | `Playground.tsx` | `/worlds-playground` (dev + flag): any transition between any two worlds, duration slider, reduced-motion switch, replay. |
 | Transitions | `transitions/` | `registry.ts` plus one file per effect. |
 | Ambient | `ambient/` | Canvas layers (each its own lazy chunk) plus the shared loop. |
 
@@ -58,19 +57,11 @@ scene (title and ambience only). API letters are markdown and stay on the world 
 
 ## Add a transition
 
-1. Create `transitions/<name>.ts` exporting a `TransitionEntry` (`transitions/types.ts`): `id`, `label`, default
-   `duration`, and `run(ctx)`.
-   - `ctx`: `from` and `to` (the two layers, `to` on top), `container` (the stage), `fromWorld`, `toWorld`,
-     `reducedMotion`, optional `origin` (the clicked card's rect) and `duration` (playground override).
-   - Animate only transform, opacity, clip-path, filter and CSS variables. Use `play()` from `transitions/play.ts`
-     (Web Animations, `fill: both`, never rejects, a no-op without WAAPI).
-   - Resolve when done, with `to` back in its resting style (cancel its animations); `from` may stay as it ended (the
-     stage unmounts it next). Remove anything you added to `container`.
-   - Address layer parts with `[data-part="paint" | "wash" | "ambient" | "content"]`.
-2. Add its id to `TRANSITION_IDS` (`types.ts`) and its entry to `TRANSITIONS` (`registry.ts`). Under reduced motion
-   the registry always hands out the crossfade, so the new effect never runs there.
-3. `npx vitest run src/features/worlds/transitions` checks that it resolves, settles without WAAPI and leaves no
-   element behind. Tune it in `/worlds-playground`.
+The journey and the chapters share one registry of 16 transitions. How to write and register one, the context it gets
+(`from`, `to`, `container`, `fromTheme`, `toTheme`, `reducedMotion`, `durationMs`, `easing`, `origin`, `title`,
+`signal`) and the lazy chunks: `docs/transitions.md`. In a journey world, address the layer parts with
+`[data-part="paint" | "wash" | "ambient" | "content"]`. A journey world plays its effect at the effect's own default
+length and easing.
 
 ## Add an ambient layer
 

@@ -1,0 +1,74 @@
+@use '../../../../styles/mixins' as *;
+@use '../../../../styles/typography' as *;
+@use '../shared/layout' as *;
+
+.root {
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+
+  @include up($bp-md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--layout-gap, 16px);
+}
+
+.column {
+  display: grid;
+  gap: var(--layout-gap, 16px);
+}
+
+.item {
+  position: relative;
+}
+
+.card {
+  @include photo-button;
+  @include card-shadow;
+  @include card-hover;
+  overflow: hidden;
+}
+
+.photo {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--layout-radius, 12px);
+}
+
+// captions: under the photo, beside it (as below on a column), or a chip over its foot on hover and focus
+.caption {
+  @include photo-caption;
+  padding: 0.5rem 0.75rem 0.65rem;
+
+  [data-caption='overlay'] & {
+    @include caption-chip;
+    position: absolute;
+    inset: auto 0.5rem 0.5rem;
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  [data-caption='overlay'] .card:hover &,
+  [data-caption='overlay'] .card:focus-visible & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    [data-caption='overlay'] & {
+      opacity: 1;
+    }
+  }
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

@@ -49,7 +49,9 @@ describe('WorldRoute shell states', () => {
   it('shows a loading state inside the world frame, without redirecting', () => {
     stubFetch(() => new Promise<Response>(() => {}))
     renderWorldAt('/world/our-firsts')
-    expect(screen.getByRole('status')).toBeTruthy()
+    // the loading region, not the music note's (always mounted, empty) live region
+    const loading = screen.getByRole('heading', { name: 'Opening chapter' }).closest('[role="status"]')
+    expect(loading).toBeTruthy()
     expect(screen.queryByText('launcher')).toBeNull()
     expect(screen.getByRole('link', { name: 'All chapters' }).getAttribute('href')).toBe('/')
   })

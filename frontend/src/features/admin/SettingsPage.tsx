@@ -29,6 +29,7 @@ interface Draft {
   unlockQuestion: string
   answers: string
   heroMediaIds: string[]
+  requireQuestionAfterLogin: boolean
 }
 
 function SettingsForm({ settings }: { settings: AdminSettings }) {
@@ -39,6 +40,7 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
     unlockQuestion: settings.unlockQuestion ?? '',
     answers: '',
     heroMediaIds: settings.heroMediaIds,
+    requireQuestionAfterLogin: settings.requireQuestionAfterLogin,
   })
   const [picking, setPicking] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -58,6 +60,7 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
       appTitle: draft.appTitle,
       tagline: draft.tagline,
       heroMediaIds: draft.heroMediaIds,
+      requireQuestionAfterLogin: draft.requireQuestionAfterLogin,
     }
     if (draft.specialDate) body.specialDate = draft.specialDate
     const question = draft.unlockQuestion.trim()
@@ -111,6 +114,14 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
             />
           )}
         </Field>
+        <label className={`${styles.check} ${styles.wide}`}>
+          <input
+            type="checkbox"
+            checked={draft.requireQuestionAfterLogin}
+            onChange={(e) => set('requireQuestionAfterLogin', e.target.checked)}
+          />
+          Ask the unlock question after Google sign-in (you never have to answer it)
+        </label>
         <div className={`${styles.field} ${styles.wide}`}>
           <span>
             Hero photos ({draft.heroMediaIds.length} of {MAX_HERO})
@@ -172,7 +183,11 @@ function SecurityActions() {
           Reset unlock lockouts
         </button>
       </div>
-      {signingOut.isSuccess && <p role="status" className={styles.ok}>Every viewer is signed out.</p>}
+      {signingOut.isSuccess && (
+        <p role="status" className={styles.ok}>
+          Every viewer is signed out and signs in with Google again. You stay signed in.
+        </p>
+      )}
       {resetting.isSuccess && <p role="status" className={styles.ok}>Unlock attempt counters cleared.</p>}
       <ProblemAlert error={signingOut.error ?? resetting.error} />
     </div>

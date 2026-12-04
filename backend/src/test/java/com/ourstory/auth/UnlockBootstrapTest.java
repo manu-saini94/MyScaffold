@@ -52,7 +52,9 @@ class UnlockBootstrapTest {
         clear();
         bootstrap("", List.of(), false).bootstrap();
         assertThat(settings.unlockConfigured()).isFalse();
-        assertThat(output.getAll()).contains("UNLOCK IS NOT CONFIGURED");
+        assertThat(output.getAll()).contains("UNLOCK IS NOT CONFIGURED")
+                .contains("the question gate is OFF: any allowlisted Google viewer can read the site")
+                .doesNotContain("nobody can unlock the site");
 
         // 2. Question without answers is not enough.
         bootstrap("Q?", List.of(), false).bootstrap();

@@ -1,0 +1,16 @@
+{
+  "id": "polaroid-scatter",
+  "name": "Polaroid Scatter",
+  "definition": {
+    "layout": "polaroid-scatter",
+    "params": {
+      "shadow": "soft",
+      "captionPosition": "below",
+      "captionStyle": "static",
+      "hoverEffect": "tilt",
+      "entranceAnimation": "scale",
+      "perPage": 6,
+      "tilt": 8
+    }
+  }
+}

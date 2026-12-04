@@ -167,7 +167,7 @@ The Picker guides say nothing about caching baseUrls or bytes. Conclusion: copyi
 3. APIs & Services > OAuth consent screen (Google Auth Platform > Branding/Audience):
    - User type **External**; publishing status **Testing**.
    - App name, support email, developer contact email.
-   - Audience > Test users > add `manu.dev4veritas@gmail.com` (the only account that can sign in while in Testing).
+   - Audience > Test users > add `you@example.com` (the only account that can sign in while in Testing).
    - Data access / Scopes: add `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`, and `https://www.googleapis.com/auth/photospicker.mediaitems.readonly`.
 4. Credentials > Create credentials > OAuth client ID > **Web application**. Authorized redirect URIs (exact match, scheme+host+port+path):
    - Local dev: `http://localhost:5173/login/oauth2/code/google` and `http://localhost:5173/login/oauth2/code/google-picker`

@@ -110,14 +110,14 @@
   justify-items: center;
   gap: var(--space-3);
   width: 100%;
-  margin-block: var(--space-3);
 }
 
 .outroLead {
-  font-family: 'Fraunces', var(--font-display);
+  font-family: 'Great Vibes', 'Fraunces', var(--font-display);
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: max(1.25rem, 1.05rem);
   color: var(--world-ink, var(--text));
+  @include title-block(0);
 }
 
 .outroList {
@@ -133,7 +133,9 @@
 .outroCard {
   display: grid;
   justify-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
+  // a title of about 20 letters stays on one line at 1440; two cards still sit side by side in the outro
+  max-inline-size: 22rem;
   padding: var(--space-3) var(--space-4) var(--space-3);
   border: 0;
   border-radius: var(--radius);
@@ -166,18 +168,18 @@
 }
 
 .outroTitle {
-  font-family: 'Fraunces', var(--font-display);
+  @include heading-face;
   font-style: italic;
-  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  line-height: 1.2;
+  font-size: clamp(1.4rem, 1.2rem + 0.5vw, 1.65rem);
+  line-height: 1.3;
   @include gold-text;
+  @include title-block(0);
 }
 
+// under the title: smaller and muted, so the title leads
 .outroHint {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 1.125rem;
+  line-height: 1.3;
   color: var(--world-ink-muted, var(--text-muted));
 }
 
@@ -407,7 +409,8 @@
 
 // the letter
 .paperWrap {
-  width: min(36rem, 100%);
+  // wide enough for the letter measure inside the paper's side padding
+  width: min(46rem, 100%);
   filter: drop-shadow(0 22px 30px color-mix(in srgb, var(--scrim) 28%, transparent)) drop-shadow(0 2px 3px color-mix(in srgb, var(--scrim) 20%, transparent));
 }
 
@@ -416,7 +419,7 @@
   --text: var(--paper-ink);
   --text-muted: var(--paper-ink-muted);
 
-  padding: clamp(2rem, 1.4rem + 3vw, 3.4rem) clamp(1.4rem, 0.8rem + 4vw, 3.4rem) clamp(2.2rem, 1.6rem + 3vw, 3.4rem);
+  padding: clamp(2rem, 1.4rem + 3vw, 3.4rem) clamp(1.4rem, 0.8rem + 4vw, 3.4rem);
   color: var(--text);
   background:
     radial-gradient(120% 90% at 50% 35%, var(--paper) 55%, color-mix(in srgb, var(--paper) 92%, var(--paper-ink)) 100%),
@@ -427,34 +430,33 @@
   display: block;
   width: 2.8rem;
   height: 2.8rem;
-  margin: 0 auto var(--space-3);
+  margin: 0 auto;
   filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--scrim) 40%, transparent));
 }
 
 .letterTitle {
-  margin-bottom: var(--space-4);
-  padding-bottom: 0.1em;
-  font-family: 'Fraunces', Georgia, serif;
+  @include heading-face;
   font-style: italic;
   font-weight: 400;
   font-size: clamp(1.9rem, 1.4rem + 2.4vw, 2.8rem);
-  line-height: 1.1;
-  text-align: center;
-  text-wrap: balance;
+  line-height: 1.3;
   @include gold-text;
   @include gold-shimmer(6s);
+  // the same space between the seal and the title as between the title and the letter
+  @include title-block;
+}
+
+// the letter's text and its sign-off share the face
+.letterBody,
+.signoff {
+  font-family: 'Great Vibes', 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: max(1.25rem, clamp(1.08rem, 1rem + 0.35vw, 1.24rem));
 }
 
 .letterBody {
-  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.24rem);
+  @include letter-measure;
   line-height: 1.78;
-  text-wrap: pretty;
-
-  > * + * {
-    margin-top: 0.85em;
-  }
 
   ul,
   ol {
@@ -482,7 +484,7 @@
   h3 {
     font-style: normal;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
   }
 
   h1 {
@@ -506,14 +508,21 @@
     text-decoration-color: color-mix(in srgb, var(--gold) 70%, transparent);
     text-underline-offset: 0.18em;
   }
+}
 
-  // a gold flourish to close the letter
-  &::after {
-    content: '';
-    display: block;
-    width: 6rem;
-    height: 1px;
-    margin: var(--space-5) auto 0;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  }
+// "Forever yours, / Manu / 9 November 2026": centred under the text like the title above it, each on its own line
+.signoff {
+  @include signoff;
+  max-inline-size: var(--measure-letter);
+  margin-inline: auto;
+}
+
+// a gold flourish to close the letter, after the sign-off when there is one
+.paper::after {
+  content: '';
+  display: block;
+  width: 6rem;
+  height: 1px;
+  margin: var(--space-5) auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }

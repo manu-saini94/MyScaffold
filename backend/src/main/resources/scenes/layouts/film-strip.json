@@ -1,0 +1,15 @@
+{
+  "id": "film-strip",
+  "name": "Film Strip",
+  "definition": {
+    "layout": "film-strip",
+    "params": {
+      "aspectRatio": "3/2",
+      "gap": 8,
+      "captionPosition": "below",
+      "captionStyle": "typewriter",
+      "entranceAnimation": "fade",
+      "sprockets": true
+    }
+  }
+}

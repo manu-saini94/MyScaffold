@@ -58,23 +58,22 @@
 
 .cardTitle {
   max-width: 18ch;
-  padding: 0.05em 0.1em 0.12em; // italic overhang and descenders stay inside background-clip
+  padding-inline: 0.1em; // overhang room; the block room comes with display-type
   @include display-type(clamp(2.6rem, 1.3rem + 5.2vw, 5.8rem));
 }
 
 .subtitle {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.1rem, 0.95rem + 0.7vw, 1.5rem);
+  font-size: max(1.125rem, clamp(1.1rem, 0.95rem + 0.7vw, 1.5rem));
   color: var(--text);
 }
 
 .tagline {
   max-width: 32ch;
-  padding-bottom: 0.1em;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.2rem, 1rem + 1vw, 1.9rem);
+  font-size: max(1.25rem, clamp(1.2rem, 1rem + 1vw, 1.9rem));
   line-height: 1.3;
   @include gold-text;
   @include gold-shimmer(6s, 1.2s);
@@ -88,7 +87,6 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   font-size: clamp(1.3rem, 1.1rem + 1vw, 2rem);
-  letter-spacing: 0.06em;
   @include gold-text;
 }
 
@@ -98,11 +96,11 @@
 }
 
 .forever {
-  padding: 0 0.1em 0.2em;
+  padding-inline: 0.1em;
   font-style: italic;
   @include display-type(clamp(3rem, 1.6rem + 6vw, 7rem));
   @include gold-shimmer(4.5s);
-  margin-bottom: var(--space-4, 1.5rem);
+  margin-bottom: calc(var(--space-4, 1.5rem) - 0.3em); // less the clip room of display-type
 }
 
 .curtain {
@@ -120,8 +118,10 @@
   background: var(--gold-gradient);
   background-size: 180% 100%;
   color: var(--night);
-  font: 600 1rem/1 var(--font-body);
-  letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-size: max(1.125rem, 1rem);
+  font-weight: 600;
+  line-height: 1.3;
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--night-ink) 35%, transparent) inset, 0 10px 30px -8px var(--gold-glow);
@@ -151,7 +151,10 @@
   border: 0;
   background: none;
   color: var(--text-muted);
-  font: 500 0.9rem/1.2 var(--font-body);
+  font-family: var(--font-body);
+  font-size: max(1.125rem, 0.9rem);
+  font-weight: 500;
+  line-height: 1.3;
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-color: color-mix(in srgb, var(--text-muted) 40%, transparent);
@@ -250,12 +253,11 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1.35rem, 1rem + 1.7vw, 2.3rem);
-  line-height: 1.28;
+  line-height: 1.3;
   text-wrap: balance;
 }
 
 .typed {
-  padding-bottom: 0.08em;
   @include gold-text;
   filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--night) 75%, transparent));
 }
@@ -326,10 +328,9 @@
 .chapterLabel {
   margin-bottom: 0.55rem;
   overflow: hidden;
-  font-size: 0.74rem;
+  font-size: max(1.125rem, 0.74rem);
+  line-height: 1.6; // single line, clipped: room for the script's ascenders
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-muted);
@@ -363,6 +364,14 @@
   justify-content: center;
   gap: 0.75rem;
   padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.musicUnavailable {
+  align-self: center;
+  padding: 0 0.5rem;
+  color: var(--gold-2);
+  font-size: max(1.125rem, 0.85rem);
+  opacity: 0.7;
 }
 
 .control {

@@ -1,0 +1,16 @@
+{
+  "id": "constellation",
+  "name": "Constellation",
+  "definition": {
+    "layout": "constellation",
+    "mobileFallback": "timeline",
+    "params": {
+      "shadow": "glow",
+      "captionPosition": "overlay",
+      "captionStyle": "fade",
+      "entranceAnimation": "fade",
+      "lines": true,
+      "twinkle": true
+    }
+  }
+}

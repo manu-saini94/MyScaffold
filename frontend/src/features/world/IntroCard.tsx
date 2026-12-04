@@ -3,6 +3,7 @@ import { m } from 'motion/react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { OpenWorldDetail } from '../../types/api'
 import styles from './World.module.scss'
+import { useSceneLayer } from '../scenes/sceneLayer'
 
 /** A title-only card moves on by itself after at least this long... */
 export const INTRO_MIN_MS = 2400
@@ -30,6 +31,7 @@ const isControl = (t: EventTarget | null) => t instanceof Element && !!t.closest
 
 /** Opening title card: title, subtitle, tagline and intro text. Tap anywhere, press Enter or the button to continue. */
 export function IntroCard({ world, onDone }: { world: OpenWorldDetail; onDone: () => void }) {
+  const { headingId } = useSceneLayer()
   const reduced = useReducedMotion()
   const autoMs = introAutoAdvanceMs(world, reduced)
   const done = useRef(onDone)
@@ -66,7 +68,7 @@ export function IntroCard({ world, onDone }: { world: OpenWorldDetail; onDone: (
           {world.subtitle}
         </m.p>
       )}
-      <m.h1 id="world-title" className={styles.introTitle} {...rise(0.35)}>
+      <m.h1 id={headingId} className={styles.introTitle} {...rise(0.35)}>
         {world.title}
       </m.h1>
       {world.tagline && (

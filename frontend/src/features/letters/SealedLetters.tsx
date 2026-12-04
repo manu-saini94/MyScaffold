@@ -1,13 +1,13 @@
-import { createPortal } from 'react-dom'
 import { m } from 'motion/react'
 import type { OpenWorldDetail } from '../../types/api'
+import { ScenePortal } from '../scenes/theme/ScenePortal'
 import { Envelope } from './Envelope'
 import { sealStyle, useLetterReader } from './useLetterReader'
 import styles from './Letters.module.scss'
 
 /**
  * SEALED_ICON letters: small sealed envelopes floating at the corner of the world while its layout plays.
- * Portalled to <body> so they stay pinned to the viewport whatever the world frame is doing.
+ * Portalled to <body> so they stay pinned to the viewport whatever the world frame is doing (in the chapter's look).
  */
 export function SealedLetters({ world }: { world: OpenWorldDetail }) {
   const letters = world.letters.filter((l) => l.revealTrigger === 'SEALED_ICON')
@@ -16,7 +16,7 @@ export function SealedLetters({ world }: { world: OpenWorldDetail }) {
 
   return (
     <>
-      {createPortal(
+      <ScenePortal>
         <ul className={`${styles.sealScope} ${styles.corner}`} style={sealStyle(world.themeAccent)} aria-label="Sealed letters">
           {letters.map((letter, i) => {
             const isOpen = opened.has(letter.id)
@@ -40,9 +40,8 @@ export function SealedLetters({ world }: { world: OpenWorldDetail }) {
               </m.li>
             )
           })}
-        </ul>,
-        document.body,
-      )}
+        </ul>
+      </ScenePortal>
       {dialog}
     </>
   )

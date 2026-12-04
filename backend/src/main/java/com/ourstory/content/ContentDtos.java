@@ -1,6 +1,9 @@
 package com.ourstory.content;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.ourstory.admin.SceneDefinitions.EasingId;
+import com.ourstory.admin.SceneDefinitions.TransitionId;
+import com.ourstory.admin.WallpaperRef;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,9 +25,19 @@ public final class ContentDtos {
      * nothing after it may contain those or control characters either. Bundled: exactly
      * {@code /assets/music/<kebab name>.(mp3|m4a|ogg|opus)}, so no '..', '//', query or fragment.
      */
-    static final String MUSIC_URL =
+    public static final String MUSIC_URL =
             "^(?:https://[A-Za-z0-9._:\\[\\]-]+(?:[/?#][^\\s<>\"'`\\\\\\x00-\\x1F\\x7F-\\x9F]*)?"
             + "|/assets/music/[a-z0-9][a-z0-9-]*\\.(?:mp3|m4a|ogg|opus))$";
+    /**
+     * Refuses GitHub and its file hosts (github.com, githubusercontent.com and their subdomains, any case). A
+     * github.com/.../blob/... link is an HTML page an audio element cannot play; raw.githubusercontent.com links play
+     * but leave the origin and depend on the public repo keeping the files. The same songs are bundled with the app.
+     * Mirrored by isGitHubLink in frontend/src/services/music.ts.
+     */
+    public static final String NOT_GITHUB =
+            "(?is)^(?!https://(?:[a-z0-9_-]+\\.)*(?:github\\.com|githubusercontent\\.com)\\.?(?:[:/?#]|$)).*$";
+    /** The bundled half of {@link #MUSIC_URL}: the only audio a theme may name (com.ourstory.admin.SceneDefinitions). */
+    public static final String SONG_PATH = "^/assets/music/[a-z0-9][a-z0-9-]*\\.(?:mp3|m4a|ogg|opus)$";
     static final int MAX_MOMENTS = 500;
 
     private ContentDtos() {
@@ -43,24 +56,55 @@ public final class ContentDtos {
             @Size(max = 2000) String introText,
             @Size(max = 2000) String outroText,
             @Size(max = 500) @Pattern(regexp = MUSIC_URL,
-                    message = "must be an https URL or a song path like /assets/music/your-song.mp3") String musicUrl,
-            Boolean published) {
+                    message = "must be an https URL or a song path like /assets/music/your-song.mp3")
+            @Pattern(regexp = NOT_GITHUB,
+                    message = "is a GitHub link, not a playable song: choose a bundled song (/assets/music/...)")
+            String musicUrl,
+            Boolean published,
+            // Chapter scene settings: omitted keeps the stored value, explicit null clears it (checked in WorldService)
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<String> themeId,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<String> layoutId,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<TransitionId> transitionIn,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<Integer> transitionMs,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<EasingId> transitionEasing,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<WallpaperRef> wallpaper) {
+
+        /** A request without scene settings (they all keep their stored values). */
+        public WorldRequest(String slug, String title, String subtitle, String tagline, WorldLayout layout,
+                String coverMediaId, String themeAccent, Presence<Instant> unlockAt, String introText,
+                String outroText, String musicUrl, Boolean published) {
+            this(slug, title, subtitle, tagline, layout, coverMediaId, themeAccent, unlockAt, introText, outroText,
+                    musicUrl, published, null, null, null, null, null, null);
+        }
 
         /** unlockAt as sent, or {@code fallback} when the field was omitted (explicit null yields null). */
         Instant unlockAtOr(Instant fallback) {
             return Presence.orElse(unlockAt, fallback);
+        }
+
+        /** The scene settings as sent, each omitted part taken from {@code fallback}. */
+        ChapterScene sceneOr(ChapterScene fallback) {
+            return new ChapterScene(Presence.orElse(themeId, fallback.themeId()),
+                    Presence.orElse(layoutId, fallback.layoutId()),
+                    Presence.orElse(transitionIn, fallback.transitionIn()),
+                    Presence.orElse(transitionMs, fallback.transitionMs()),
+                    Presence.orElse(transitionEasing, fallback.transitionEasing()),
+                    Presence.orElse(wallpaper, fallback.wallpaper()));
         }
     }
 
     public record WorldResponse(String id, String slug, String title, String subtitle, String tagline,
             WorldLayout layout, String coverMediaId, String themeAccent, int sortOrder, Instant unlockAt,
             String introText, String outroText, String musicUrl, boolean published, int momentCount,
-            Instant createdAt, Instant updatedAt) {
+            Instant createdAt, Instant updatedAt, String themeId, String layoutId, TransitionId transitionIn,
+            Integer transitionMs, EasingId transitionEasing, WallpaperRef wallpaper) {
 
         static WorldResponse of(World w, int momentCount) {
+            ChapterScene s = w.scene();
             return new WorldResponse(w.id(), w.slug(), w.title(), w.subtitle(), w.tagline(), w.layout(),
                     w.coverMediaId(), w.themeAccent(), w.sortOrder(), w.unlockAt(), w.introText(), w.outroText(),
-                    w.musicUrl(), w.published(), momentCount, w.createdAt(), w.updatedAt());
+                    w.musicUrl(), w.published(), momentCount, w.createdAt(), w.updatedAt(), s.themeId(),
+                    s.layoutId(), s.transitionIn(), s.transitionMs(), s.transitionEasing(), s.wallpaper());
         }
     }
 
@@ -74,7 +118,16 @@ public final class ContentDtos {
             @Size(max = 2000) String note,
             LocalDate happenedOn,
             @Size(max = 200) String place,
-            boolean favourite) {
+            boolean favourite,
+            // Map Journey coordinates (D6): omitted keeps what the same photo had in this world, null clears
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<Double> lat,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<Double> lng) {
+
+        /** A moment without coordinates in the request (it keeps any it had). */
+        public MomentInput(String mediaId, String caption, String note, LocalDate happenedOn, String place,
+                boolean favourite) {
+            this(mediaId, caption, note, happenedOn, place, favourite, null, null);
+        }
     }
 
     public record MomentsRequest(@NotNull List<@NotNull @Valid MomentInput> moments) {
@@ -82,12 +135,12 @@ public final class ContentDtos {
 
     public record MomentResponse(String id, String mediaId, String caption, String note, LocalDate happenedOn,
             String place, int sortOrder, boolean favourite, String mimeType, Integer width, Integer height,
-            String lqip, String dominantColor, Instant takenAt) {
+            String lqip, String dominantColor, Instant takenAt, Double lat, Double lng) {
 
         static MomentResponse of(MomentWithMedia m) {
             return new MomentResponse(m.id(), m.mediaId(), m.caption(), m.note(), m.happenedOn(), m.place(),
                     m.sortOrder(), m.favourite(), m.mimeType(), m.width(), m.height(), m.lqip(),
-                    m.dominantColor(), m.takenAt());
+                    m.dominantColor(), m.takenAt(), m.lat(), m.lng());
         }
     }
 

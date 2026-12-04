@@ -6,13 +6,17 @@ import {
   useUpdateWorldMutation,
 } from '../../services/adminApi'
 import type { ApiLayout } from '../../types/api'
+import { ChapterPreview } from './ChapterPreview'
 import { MediaGrid, PickTile } from './MediaGrid'
 import { MomentsEditor } from './MomentsEditor'
+import { MusicPicker } from './MusicPicker'
 import { fieldErrors } from './problem'
+import { ScenePickers } from './ScenePickers'
+import { useThemeLayers } from '../theme/useThemeLayers'
 import { ConfirmButton, Field, ProblemAlert } from './ui'
 import { mediaUrl } from '../../services/media'
-import { BUNDLED_SONGS } from '../../services/music'
 import type { AdminWorld } from './types'
+import { AdminWallpaperPicker, useAdminVideos, wallpaperLabel } from './VideoWallpapers'
 import {
   EMPTY_DRAFT,
   LAYOUTS,
@@ -32,6 +36,11 @@ export function WorldEditor({ world }: { world?: AdminWorld }) {
   const [picking, setPicking] = useState(false)
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState(false)
+  const [previewing, setPreviewing] = useState(false)
+  const [pickingWallpaper, setPickingWallpaper] = useState(false)
+  const { mode } = useThemeLayers()
+  // the uploaded videos' tones reach the chapter preview's colours too
+  const videos = useAdminVideos()
   const [create, creation] = useCreateWorldMutation()
   const [update, updating] = useUpdateWorldMutation()
   const [remove, removal] = useDeleteWorldMutation()
@@ -102,9 +111,19 @@ export function WorldEditor({ world }: { world?: AdminWorld }) {
           </Field>
           {text('subtitle', 'Subtitle')}
           {text('tagline', 'Tagline')}
-          <Field label="Layout" error={errors.layout}>
+          <Field
+            label="Layout"
+            error={errors.layout}
+            hint={draft.layoutId ? 'Set by the scene layout below. Pick "None" there to choose here.' : undefined}
+          >
             {(p) => (
-              <select {...p} value={draft.layout} onChange={(e) => set('layout', e.target.value as ApiLayout)}>
+              // a scene layout owns this field while it is set, so the two can never disagree
+              <select
+                {...p}
+                value={draft.layout}
+                disabled={draft.layoutId !== ''}
+                onChange={(e) => set('layout', e.target.value as ApiLayout)}
+              >
                 {LAYOUTS.map((l) => (
                   <option key={l.value} value={l.value}>
                     {l.label}
@@ -116,6 +135,32 @@ export function WorldEditor({ world }: { world?: AdminWorld }) {
           <p className={styles.muted} aria-live="polite" data-testid="layout-preview">
             <strong>{layout?.label}:</strong> {layout?.blurb}
           </p>
+          <ScenePickers draft={draft} errors={errors} set={set} />
+          <details className={`${styles.picker} ${styles.wide}`} onToggle={(e) => setPickingWallpaper(e.currentTarget.open)}>
+            <summary>
+              Wallpaper: {wallpaperLabel(draft.wallpaper, videos)}
+              <span className={styles.muted}> (in place of the theme's background; it works without a theme too)</span>
+            </summary>
+            {pickingWallpaper && (
+              <AdminWallpaperPicker
+                label="Wallpaper"
+                mode={mode}
+                value={draft.wallpaper}
+                noneLabel="None: the theme's background"
+                onChange={(id) => set('wallpaper', id)}
+              />
+            )}
+          </details>
+          {/* outside the picker, so a refusal shows even while it is closed */}
+          {errors.wallpaper && (
+            <p className={`${styles.fieldError} ${styles.wide}`} role="alert">
+              {errors.wallpaper}
+            </p>
+          )}
+          <details className={`${styles.picker} ${styles.wide}`} onToggle={(e) => setPreviewing(e.currentTarget.open)}>
+            <summary>Preview this chapter</summary>
+            {previewing && <ChapterPreview worldId={world?.id} draft={draft} />}
+          </details>
           <Field label="Accent colour" error={errors.themeAccent} hint="Hex like #b3122f. Empty uses the theme colour.">
             {(p) => (
               <span className={styles.row}>
@@ -132,18 +177,7 @@ export function WorldEditor({ world }: { world?: AdminWorld }) {
           <Field label="Unlocks at" error={errors.unlockAt} hint="Empty means always open. Your local time.">
             {(p) => <input {...p} type="datetime-local" value={draft.unlockAt} onChange={(e) => set('unlockAt', e.target.value)} />}
           </Field>
-          <Field label="Music" error={errors.musicUrl} hint="Paste an https:// link to an audio file (mp3, m4a, ogg).">
-            {(p) => (
-              <>
-                <input {...p} type="text" list="bundled-songs" value={draft.musicUrl} onChange={(e) => set('musicUrl', e.target.value)} />
-                <datalist id="bundled-songs">
-                  {BUNDLED_SONGS.map((song) => (
-                    <option key={song.path} value={song.path} label={song.label} />
-                  ))}
-                </datalist>
-              </>
-            )}
-          </Field>
+          <MusicPicker value={draft.musicUrl} error={errors.musicUrl} onChange={(url) => set('musicUrl', url)} />
           <Field label="Intro text" error={errors.introText} className={styles.wide}>
             {(p) => <textarea {...p} value={draft.introText} onChange={(e) => set('introText', e.target.value)} />}
           </Field>

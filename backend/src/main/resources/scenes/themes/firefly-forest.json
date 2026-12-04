@@ -1,0 +1,94 @@
+{
+  "id": "firefly-forest",
+  "name": "Firefly Forest",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f1f4ea",
+        "bgAlt": "#f1f4ea",
+        "surface": "#fbfdf6",
+        "accent": "#4f7a2f",
+        "accent2": "#9a7410",
+        "text": "#22301c",
+        "glow": "#c99a10"
+      },
+      "dark": {
+        "bg": "#0d1a10",
+        "bgAlt": "#142a18",
+        "surface": "#16281a",
+        "accent": "#9fd36a",
+        "accent2": "#ffd75e",
+        "text": "#eaf2e2",
+        "glow": "#ffe27a"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#e7efd9",
+              "at": 0
+            },
+            {
+              "color": "#f1f4ea",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#0a140c",
+              "at": 0
+            },
+            {
+              "color": "#142a18",
+              "at": 70
+            },
+            {
+              "color": "#1c3320",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "fireflies",
+      "density": 0.6,
+      "speed": 0.5,
+      "color": {
+        "light": "#c99a10",
+        "dark": "#ffe27a"
+      },
+      "params": {
+        "glowPulse": true,
+        "wind": 0.05
+      }
+    },
+    "overlays": [
+      {
+        "fx": "vignette",
+        "intensity": 0.3
+      },
+      {
+        "fx": "blur",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "particle-dissolve",
+    "defaultTransitionMs": 1000,
+    "motion": "medium"
+  }
+}

@@ -3,15 +3,15 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// Group 3 of the colour audit: world shell, letters, story and lightbox style only through theme tokens.
-const ROOTS = ['src/features/world', 'src/features/letters', 'src/features/story', 'src/components/Lightbox']
+// Group 3 of the colour audit: world shell, letters, story, lightbox and the scene layouts style only through theme tokens.
+const ROOTS = ['src/features/world', 'src/features/letters', 'src/features/story', 'src/components/Lightbox', 'src/features/scenes/layouts']
 const LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|:global\(|\[data-(?:theme|midnight|palette|mode)/
 
 function scssFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name: string) => {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) return scssFiles(path)
-    return name.endsWith('.module.scss') ? [path] : []
+    return name.endsWith('.module.scss') || /^_.*\.scss$/.test(name) ? [path] : []
   })
 }
 

@@ -60,8 +60,9 @@ public class UnlockBootstrap implements SmartInitializingSingleton {
         }
         warnAboutHashFormats();
         if (!settings.unlockConfigured()) {
-            log.warn("UNLOCK IS NOT CONFIGURED: nobody can unlock the site (fail closed). Set "
-                    + "OURSTORY_UNLOCK_QUESTION and OURSTORY_UNLOCK_ANSWERS, or use the admin settings API.");
+            log.warn("UNLOCK IS NOT CONFIGURED: the question gate is OFF: any allowlisted Google viewer can read "
+                    + "the site. Set OURSTORY_UNLOCK_QUESTION and OURSTORY_UNLOCK_ANSWERS, or use the admin settings "
+                    + "API, to ask the question after sign-in.");
         }
     }
 

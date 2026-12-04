@@ -1,0 +1,95 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+// the deck has a fixed size, so swapping cards never moves anything around it
+.deck {
+  position: relative;
+  display: grid;
+  width: min(100%, 26rem);
+  aspect-ratio: var(--layout-aspect, 4 / 5);
+  // room for the cards fanned out under the top one
+  margin-bottom: 2.5rem;
+}
+
+.card {
+  @include photo-button;
+  @include card-shadow;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+
+  &[data-top] {
+    cursor: zoom-in;
+  }
+
+  &[data-top]:active {
+    cursor: grabbing;
+  }
+
+  // the cards under the top one are only the deck's edge
+  &:not([data-top]) {
+    pointer-events: none;
+  }
+}
+
+.photo {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--layout-radius, 16px);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.caption {
+  @include caption-type;
+  margin: 0;
+  max-width: 34rem;
+  // two lines kept free, so a longer caption does not push the controls
+  min-height: calc(2 * 1.35em);
+  text-align: center;
+
+  .card & {
+    @include caption-chip;
+    position: absolute;
+    inset: auto 0.75rem 0.75rem;
+    min-height: 0;
+    text-align: start;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.control {
+  @include control-button;
+}
+
+.count {
+  @include caption-type;
+  min-width: 5.5rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty {
+  @include layout-empty;
+}

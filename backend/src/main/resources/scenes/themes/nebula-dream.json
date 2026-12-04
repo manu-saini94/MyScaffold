@@ -1,0 +1,94 @@
+{
+  "id": "nebula-dream",
+  "name": "Nebula Dream",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f4effb",
+        "bgAlt": "#f4effb",
+        "surface": "#ffffff",
+        "accent": "#7a3fc9",
+        "accent2": "#c0336c",
+        "text": "#251a3a",
+        "glow": "#7a3fc9"
+      },
+      "dark": {
+        "bg": "#0b0618",
+        "bgAlt": "#140a2c",
+        "surface": "#160e2a",
+        "accent": "#b98cff",
+        "accent2": "#ff74ad",
+        "text": "#f1eaff",
+        "glow": "#b98cff"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#ffffff",
+              "at": 0
+            },
+            {
+              "color": "#f4effb",
+              "at": 55
+            },
+            {
+              "color": "#e8dcf7",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#2a1550",
+              "at": 0
+            },
+            {
+              "color": "#140a2c",
+              "at": 55
+            },
+            {
+              "color": "#05020d",
+              "at": 100
+            }
+          ]
+        }
+      },
+      "animateGradient": true
+    },
+    "ambient": {
+      "layer": "nebula",
+      "density": 0.6,
+      "speed": 0.3,
+      "color": {
+        "light": "#7a3fc9",
+        "dark": "#b98cff"
+      },
+      "params": {
+        "twinkle": true
+      }
+    },
+    "overlays": [
+      {
+        "fx": "bloom",
+        "intensity": 0.3
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "portal",
+    "defaultTransitionMs": 1600,
+    "motion": "high"
+  }
+}

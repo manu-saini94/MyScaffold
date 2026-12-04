@@ -1,0 +1,86 @@
+{
+  "id": "winter-snowfall",
+  "name": "Winter Snowfall",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f3f7fb",
+        "bgAlt": "#f3f7fb",
+        "surface": "#ffffff",
+        "accent": "#3c72b0",
+        "accent2": "#a8323f",
+        "text": "#1c2633",
+        "glow": "#9fb6cf"
+      },
+      "dark": {
+        "bg": "#0c1420",
+        "bgAlt": "#0c1420",
+        "surface": "#15202f",
+        "accent": "#8fc1ff",
+        "accent2": "#ff8a98",
+        "text": "#eef4fb",
+        "glow": "#ffffff"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#e8f0f8",
+              "at": 0
+            },
+            {
+              "color": "#f3f7fb",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#111c2c",
+              "at": 0
+            },
+            {
+              "color": "#0c1420",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "snow",
+      "density": 0.6,
+      "speed": 0.4,
+      "color": {
+        "light": "#9fb6cf",
+        "dark": "#ffffff"
+      },
+      "params": {
+        "depthLayers": 3,
+        "wind": 0.15
+      }
+    },
+    "overlays": [
+      {
+        "fx": "vignette",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "crossfade",
+    "defaultTransitionMs": 1100,
+    "motion": "medium"
+  }
+}

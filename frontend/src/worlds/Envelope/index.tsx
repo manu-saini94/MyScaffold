@@ -1,3 +1,4 @@
+// Great Vibes comes first everywhere; this italic stays as the fallback for glyphs the script lacks.
 import '@fontsource/fraunces/latin-400-italic.css'
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 import { m } from 'motion/react'

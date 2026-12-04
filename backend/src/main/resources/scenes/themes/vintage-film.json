@@ -1,0 +1,61 @@
+{
+  "id": "vintage-film",
+  "name": "Vintage Film",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f3ede1",
+        "bgAlt": "#ebe3d2",
+        "surface": "#faf6ec",
+        "accent": "#8c5a2b",
+        "accent2": "#a63d2f",
+        "text": "#2b2620",
+        "glow": "#6b6256"
+      },
+      "dark": {
+        "bg": "#17140f",
+        "bgAlt": "#1f1b14",
+        "surface": "#221e17",
+        "accent": "#d9a066",
+        "accent2": "#e07a5f",
+        "text": "#efe7d6",
+        "glow": "#efe7d6"
+      }
+    },
+    "background": {
+      "type": "solid",
+      "value": {
+        "light": "#f3ede1",
+        "dark": "#17140f"
+      }
+    },
+    "ambient": {
+      "layer": "dust",
+      "density": 0.35,
+      "speed": 0.2,
+      "color": {
+        "light": "#6b6256",
+        "dark": "#efe7d6"
+      },
+      "params": {
+        "flicker": 0.3,
+        "scratches": true,
+        "wind": 0.05
+      }
+    },
+    "overlays": [
+      {
+        "fx": "grain",
+        "intensity": 0.5
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "none",
+    "defaultTransition": "film-burn",
+    "defaultTransitionMs": 1400,
+    "motion": "low"
+  }
+}

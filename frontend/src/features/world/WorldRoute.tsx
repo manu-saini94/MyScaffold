@@ -1,10 +1,16 @@
-import { Navigate, useParams } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { skipToken } from '@reduxjs/toolkit/query/react'
+import { useAppDispatch } from '../../app/hooks'
 import { useGetWorldQuery } from '../../services/experienceApi'
-import { LockedTeaser } from './LockedTeaser'
-import { OpenWorld } from './OpenWorld'
+import { sceneHeadingId } from '../scenes/sceneLayer'
+import { SceneStage } from '../scenes/SceneStage'
+import { resolveChapterAudio } from '../scenes/theme/audio'
+import { parseViewerTheme } from '../scenes/theme/ThemeEngine'
+import { ChapterView } from './ChapterView'
+import { makeChapterPreload } from './chapterPreload'
+import { navigationOrigin } from './navOrigin'
 import { WorldFrame } from './WorldFrame'
-import styles from './World.module.scss'
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -12,54 +18,44 @@ function errorStatus(error: unknown): unknown {
   return (error as { status?: unknown } | undefined)?.status
 }
 
+const renderChapter = (slug: string) => <ChapterView slug={slug} />
+
 /**
- * Lazy route entry for /world/:slug, driven by GET /api/worlds/{slug}.
- * Unknown slug (404/400) -> home. Other failures -> retry in place (never a redirect). Locked -> teaser with a
- * countdown that refetches at zero. Open -> intro, layout, outro. A 401 is handled globally (back to the lock screen).
+ * Lazy route entry for /world/:slug. The route stays mounted from one chapter to the next (Shell keys every
+ * /world/* path alike), so a new slug, from NextChapter or the browser's back and forward, is a transition on the
+ * chapter stage rather than a remount. Unknown slug (404/400) -> home. The frame's music and chrome follow the chapter
+ * the URL names. A 401 is handled globally (back to the lock screen).
  */
 export default function WorldRoute() {
   const { slug = '' } = useParams()
+  const location = useLocation()
+  const origin = navigationOrigin(useNavigationType(), location.state)
+  // the frame is labelled by the settled chapter's title heading (each stage layer has its own id)
+  const [titleId, setTitleId] = useState(() => sceneHeadingId(0))
+  const dispatch = useAppDispatch()
+  const load = useMemo(() => makeChapterPreload(dispatch), [dispatch])
   const valid = SLUG.test(slug) && slug.length <= 64
-  const { data, error, isError, isFetching, refetch } = useGetWorldQuery(valid ? slug : skipToken)
+  // `currentData` is this slug's own answer: never the previous chapter's while the next one loads
+  const { currentData, data, error } = useGetWorldQuery(valid ? slug : skipToken)
+  const sceneTheme = currentData?.sceneTheme
+  const theme = useMemo(() => parseViewerTheme(sceneTheme), [sceneTheme])
 
   const status = errorStatus(error)
-  if (!valid || (!data && (status === 404 || status === 400))) return <Navigate to="/" replace />
+  if (!valid || (!currentData && (status === 404 || status === 400))) return <Navigate to="/" replace />
 
-  let content
-  if (data?.locked) {
-    content = <LockedTeaser key={data.unlockAt} world={data} onUnlockDue={refetch} />
-  } else if (data) {
-    content = <OpenWorld key={data.slug} world={data} />
-  } else if (isError) {
-    content = (
-      <div role="alert" className={styles.notice}>
-        <h1 id="world-title" className={styles.noticeTitle}>
-          This chapter did not load.
-        </h1>
-        <button type="button" className={styles.cta} onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? 'Trying…' : 'Try again'}
-        </button>
-      </div>
-    )
-  } else {
-    content = (
-      <div className={styles.loading} role="status">
-        <h1 id="world-title" className={styles.srOnly}>
-          Opening chapter
-        </h1>
-        <span className={styles.loadingLine} aria-hidden="true" />
-      </div>
-    )
-  }
-
+  // a locked chapter's look carries no song; its own music is silence until it opens
+  const music = resolveChapterAudio(currentData ? (currentData.locked ? null : currentData.musicUrl) : undefined, currentData?.locked ? null : theme)
   return (
     <WorldFrame
       slug={slug}
       accent={data?.themeAccent}
-      musicUrl={data ? (data.locked ? null : data.musicUrl) : undefined}
+      musicUrl={music.url}
+      musicVolume={music.volume}
+      musicLoop={music.loop}
       worldTheme={data?.worldTheme}
+      labelledBy={titleId}
     >
-      {content}
+      <SceneStage target={slug} origin={origin} load={load} render={renderChapter} onSettle={(_, id) => setTitleId(id)} />
     </WorldFrame>
   )
 }

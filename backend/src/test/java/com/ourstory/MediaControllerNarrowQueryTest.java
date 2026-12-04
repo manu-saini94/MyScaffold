@@ -1,5 +1,6 @@
 package com.ourstory;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -7,6 +8,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ourstory.auth.ViewerSessions;
 import com.ourstory.common.UlidGenerator;
 import com.ourstory.media.MediaRecord;
 import com.ourstory.media.MediaRepository;
@@ -52,5 +54,18 @@ class MediaControllerNarrowQueryTest {
             media.deleteById(id);
             storage.deleteAll(id);
         }
+    }
+
+    @Test
+    void anIdThatIsNotAUlidIs404BeforeAnyVisibilityQuery() throws Exception {
+        mvc.perform(get("/api/media/not-a-ulid/thumb").with(request -> {
+                    ViewerSessions.stampLogin(request);
+                    return oidcLogin().idToken(t -> t.claim("email", "viewer@example.com"))
+                            .authorities(new SimpleGrantedAuthority("ROLE_VIEWER")).postProcessRequest(request);
+                }))
+                .andExpect(status().isNotFound());
+        verify(media, never()).isVisibleToViewer(anyString(), any());
+        verify(media, never()).isThemeBackgroundOfOpenChapter(anyString(), any());
+        verify(media, never()).findImportedAt(anyString());
     }
 }

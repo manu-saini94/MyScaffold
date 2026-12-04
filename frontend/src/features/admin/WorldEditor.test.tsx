@@ -1,10 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { BUNDLED_SONGS } from '../../services/music'
 import { WorldEditor } from './WorldEditor'
-import { json, renderAdmin, route, stubFetch, ULID_A } from './testSupport'
+import { GITHUB_MUSIC_ERROR } from './worldForm'
+import { json, problem, renderAdmin, route, stubFetch, ULID_A } from './testSupport'
 import type { AdminWorld } from './types'
+
+// fixed songs: these tests must not depend on which files are in frontend/mp3
+vi.mock('virtual:bundled-songs', () => ({
+  default: [
+    { path: '/assets/music/first-song.mp3', label: 'First song' },
+    { path: '/assets/music/second-song.mp3', label: 'Second song' },
+  ],
+}))
 
 afterEach(() => {
   cleanup()
@@ -31,6 +40,21 @@ const WORLD: AdminWorld = {
   updatedAt: '2026-01-01T00:00:00Z',
 }
 
+describe('WorldEditor preview', () => {
+  it('opens the chapter preview on demand, with the title as typed', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    stubFetch(route('GET', '/api/admin/themes', () => json([])), route('GET', '/api/admin/layouts', () => json([])))
+    renderAdmin(<WorldEditor world={WORLD} />)
+    expect(screen.queryByRole('region', { name: 'Chapter preview' })).toBeNull()
+    const summary = screen.getByText('Preview this chapter')
+    const details = summary.closest('details')!
+    details.open = true
+    fireEvent(details, new Event('toggle'))
+    const region = await screen.findByRole('region', { name: 'Chapter preview' })
+    expect(region.querySelectorAll('h1')[0]!.textContent).toBe('First trip')
+  })
+})
+
 describe('WorldEditor form validation', () => {
   it('shows field errors and sends nothing when required fields are missing', () => {
     const calls = stubFetch()
@@ -43,16 +67,55 @@ describe('WorldEditor form validation', () => {
     expect(calls).toHaveLength(0)
   })
 
-  it('offers exactly the bundled songs (if any) for the music field and still allows free text', () => {
-    stubFetch()
+  it('offers every bundled song by name, and sends the chosen song path', async () => {
+    const calls = stubFetch(route('POST', '/api/admin/worlds', () => json({ ...WORLD, id: ULID_A }, 201)))
     renderAdmin(<WorldEditor />)
-    const music = screen.getByLabelText('Music') as HTMLInputElement
-    expect(music.type).toBe('text')
-    const list = document.getElementById(music.getAttribute('list') ?? '')
-    const options = [...(list?.querySelectorAll('option') ?? [])]
-    expect(options.map((o) => o.value)).toEqual(BUNDLED_SONGS.map((song) => song.path))
-    fireEvent.change(music, { target: { value: 'https://music.test/a.mp3' } })
-    expect(music.value).toBe('https://music.test/a.mp3')
+    const music = screen.getByLabelText('Music') as HTMLSelectElement
+    expect(music.tagName).toBe('SELECT')
+    const options = [...music.options].map((o) => [o.value, o.textContent])
+    expect(BUNDLED_SONGS).toHaveLength(2)
+    expect(options).toEqual([
+      ['', 'No music'],
+      ...BUNDLED_SONGS.map((song) => [song.path, song.label]),
+      ['link', 'Another link (https)'],
+    ])
+    expect(screen.queryByLabelText('Music link')).toBeNull()
+
+    const song = BUNDLED_SONGS[0]!
+    fireEvent.change(music, { target: { value: song.path } })
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Trip' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create world' }))
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true))
+    expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ musicUrl: song.path })
+  })
+
+  it('takes an https link on request, warns that a GitHub page is not audio and refuses one', () => {
+    const calls = stubFetch()
+    renderAdmin(<WorldEditor />)
+    fireEvent.change(screen.getByLabelText('Music'), { target: { value: 'link' } })
+    const link = screen.getByLabelText('Music link') as HTMLInputElement
+    expect(document.getElementById(link.getAttribute('aria-describedby') ?? '')?.textContent).toMatch(/github\.com\/…\/blob\/… page is not an audio file/)
+    fireEvent.change(link, { target: { value: 'https://github.com/someone/repo/blob/main/frontend/mp3/a.mp3' } })
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Trip' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create world' }))
+    expect(screen.getByText(GITHUB_MUSIC_ERROR)).toBeTruthy()
+    expect(link.getAttribute('aria-invalid')).toBe('true')
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0)
+
+    fireEvent.change(screen.getByLabelText('Music'), { target: { value: '' } })
+    expect(screen.queryByLabelText('Music link')).toBeNull()
+  })
+
+  it('shows a stored link in the link field and a stored song in the list', () => {
+    stubFetch(route('GET', '/api/admin/themes', () => json([])), route('GET', '/api/admin/layouts', () => json([])))
+    renderAdmin(<WorldEditor world={{ ...WORLD, musicUrl: 'https://music.test/a.mp3' }} />)
+    expect((screen.getByLabelText('Music') as HTMLSelectElement).value).toBe('link')
+    expect((screen.getByLabelText('Music link') as HTMLInputElement).value).toBe('https://music.test/a.mp3')
+    cleanup()
+    const song = BUNDLED_SONGS[1]!
+    renderAdmin(<WorldEditor world={{ ...WORLD, musicUrl: song.path }} />)
+    expect((screen.getByLabelText('Music') as HTMLSelectElement).value).toBe(song.path)
+    expect(screen.queryByLabelText('Music link')).toBeNull()
   })
 
   it('derives the slug from the title until the slug is edited by hand', () => {
@@ -110,5 +173,50 @@ describe('WorldEditor form validation', () => {
       published: true,
       musicUrl: null,
     })
+  })
+})
+
+describe('WorldEditor wallpaper', () => {
+  it('names the stored wallpaper, picks another from the fifteen and sends it; "None" clears it', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const calls = stubFetch(
+      route('GET', `/api/admin/worlds/${ULID_A}/moments`, () => json([])),
+      route('PUT', `/api/admin/worlds/${ULID_A}`, () => json(WORLD)),
+    )
+    renderAdmin(<WorldEditor world={{ ...WORLD, wallpaper: 'sakura-spring' }} />)
+    const summary = screen.getByText(/^Wallpaper: Sakura spring/)
+    const details = summary.closest('details')!
+    details.open = true
+    fireEvent(details, new Event('toggle'))
+    const group = await screen.findByRole('group', { name: 'Wallpaper' })
+    expect(group.querySelectorAll('input[type="radio"]')).toHaveLength(16)
+    fireEvent.click(within(group).getByRole('radio', { name: 'Lotus pond' }))
+    expect(screen.getByText(/^Wallpaper: Lotus pond/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
+    expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({ wallpaper: 'lotus-pond' })
+
+    fireEvent.click(within(group).getByRole('radio', { name: /^None/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    await waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(2))
+    expect(calls.filter((c) => c.method === 'PUT')[1]!.body).toMatchObject({ wallpaper: null })
+    // sixteen picker tiles, each building its wallpaper: slower than most tests on a busy machine
+  }, 20_000)
+})
+
+describe('WorldEditor wallpaper refusal', () => {
+  it("shows the server's unreadable-wallpaper refusal next to the picker, even while the picker is closed", async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const message = 'no text colour of the theme reads on this wallpaper'
+    stubFetch(
+      route('GET', `/api/admin/worlds/${ULID_A}/moments`, () => json([])),
+      route('PUT', `/api/admin/worlds/${ULID_A}`, () => problem('unreadable-palette', 422, { modes: ['light'], errors: [{ field: 'wallpaper', message }] })),
+    )
+    renderAdmin(<WorldEditor world={{ ...WORLD, themeId: 'night-page', wallpaper: 'rose-garden' }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    const shown = await screen.findByText(message)
+    const details = screen.getByText(/^Wallpaper: Rose garden/).closest('details')!
+    expect(details.open).toBe(false)
+    expect(details.nextElementSibling).toBe(shown)
   })
 })

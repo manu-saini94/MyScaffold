@@ -1,0 +1,179 @@
+@use '../../../../styles/mixins' as *;
+
+// Overlay effects inside a [data-theme-scope]. Only transform and opacity animate; nothing filters the scene live
+// except the desktop blur (backdrop-filter), which phones and motion 'low' replace with a still frosted wash.
+// Colours come from the scope's --scene-* tokens; strength from --fx-i (0..1).
+
+// The wrapper is display:contents, so each effect is its own layer and its blend mode composites with the scene
+// itself (a wrapper with a stacking context of its own would blend with nothing but its siblings).
+.overlays {
+  display: contents;
+
+  > span {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  // over the chapter: fixed to the viewport, above the content
+  &[data-layer='over'] > span {
+    position: fixed;
+    z-index: 2;
+  }
+
+  // drifting discs overscan (the backdrop clips them)
+  > .bokeh {
+    inset: -6%;
+  }
+}
+
+// A static noise tile (public/assets/fx/grain.v1.png) jittered in steps, so it reads as film grain. The layer clips;
+// its ::before carries the tile, overscanned so the jitter never shows an edge.
+.grain {
+  mix-blend-mode: overlay;
+  opacity: var(--fx-i);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -64px;
+    background: url('/assets/fx/grain.v1.png') repeat;
+    background-size: 128px 128px;
+    animation: grain 0.9s steps(1) infinite;
+  }
+}
+
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-23px, 17px);
+  }
+  50% {
+    transform: translate(31px, -11px);
+  }
+  75% {
+    transform: translate(-9px, -29px);
+  }
+}
+
+// A warm leak from two corners, screen-blended; breathes on opacity only.
+.lightLeak {
+  background:
+    radial-gradient(60% 45% at 0% 0%, color-mix(in srgb, var(--scene-glow) 65%, transparent), transparent 70%),
+    radial-gradient(45% 35% at 100% 100%, color-mix(in srgb, var(--scene-accent) 45%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: min(1, calc(var(--fx-i) * 1.8));
+  animation: breathe 9s ease-in-out infinite alternate;
+}
+
+.vignette {
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 45%, rgb(0 0 0 / 0.85) 100%);
+  opacity: min(1, calc(var(--fx-i) * 1.4));
+}
+
+.scanlines {
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.38) 0 1px, transparent 1px 3px);
+  opacity: var(--fx-i);
+}
+
+// Pre-blurred discs (radial gradients), drifting on transform. The canvas bokeh is the ambient layer.
+.bokeh {
+  background:
+    radial-gradient(circle at 18% 28%, color-mix(in srgb, var(--scene-glow) 55%, transparent) 0, transparent 7%),
+    radial-gradient(circle at 72% 18%, color-mix(in srgb, var(--scene-accent) 45%, transparent) 0, transparent 9%),
+    radial-gradient(circle at 84% 66%, color-mix(in srgb, var(--scene-glow) 50%, transparent) 0, transparent 6%),
+    radial-gradient(circle at 30% 78%, color-mix(in srgb, var(--scene-accent-2) 40%, transparent) 0, transparent 8%),
+    radial-gradient(circle at 55% 48%, color-mix(in srgb, var(--scene-glow) 35%, transparent) 0, transparent 5%);
+  mix-blend-mode: screen;
+  opacity: min(1, calc(var(--fx-i) * 2));
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+// Frosted glass: a wash of the background colour, plus a real backdrop blur on desktop at medium/high motion.
+.blur {
+  background: color-mix(in srgb, var(--scene-bg) 22%, transparent);
+  opacity: min(1, calc(var(--fx-i) * 2.5));
+
+  @media (hover: hover) and (pointer: fine) {
+    -webkit-backdrop-filter: blur(calc(var(--fx-i) * 14px));
+    backdrop-filter: blur(calc(var(--fx-i) * 14px));
+  }
+}
+
+// Bloom: a pre-blurred glow (never a live filter), screen-blended, pulsing on opacity.
+.bloom {
+  background:
+    radial-gradient(55% 40% at 50% 38%, color-mix(in srgb, var(--scene-glow) 70%, transparent), transparent 72%),
+    radial-gradient(35% 30% at 20% 80%, color-mix(in srgb, var(--scene-accent) 40%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: min(1, calc(var(--fx-i) * 1.8));
+  animation: breathe 7s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: min(1, calc(var(--fx-i) * 1.1));
+  }
+  to {
+    opacity: min(1, calc(var(--fx-i) * 2));
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  to {
+    transform: translate3d(2%, -1%, 0);
+  }
+}
+
+// motion 'low' (the theme's own budget) and reduced motion: a still frame, no backdrop blur.
+:global([data-scene-motion='low']) .overlays > span,
+:global([data-scene-motion='low']) .grain::before {
+  animation: none;
+}
+
+// Full-viewport blend modes cost the most on phones: under a coarse pointer or motion 'low' the blended layers fall
+// back to plain opacity. Still to be confirmed with a trace on a real Android phone.
+// Without the overlay blend the mid-grey grain tile would read as a grey sheet, so it also fades to a third.
+@mixin plain-blend {
+  .grain,
+  .lightLeak,
+  .bokeh,
+  .bloom {
+    mix-blend-mode: normal;
+  }
+
+  .grain {
+    opacity: calc(var(--fx-i) * 0.3);
+  }
+}
+
+@media (pointer: coarse) {
+  @include plain-blend;
+}
+
+:global([data-scene-motion='low']) {
+  @include plain-blend;
+}
+
+:global([data-scene-motion='low']) .blur {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@include reduced-motion {
+  .overlays > span,
+  .grain::before {
+    animation: none;
+  }
+
+  .blur {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

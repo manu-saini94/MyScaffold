@@ -1,6 +1,12 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { AuthStatus } from '../../types/api'
 
 const PROFILE_KEY = 'our-story-profile'
+
+/** The app is open to a Google sign-in that passed the question, unless the question is off or the user is the admin. */
+export function isUnlocked(status: AuthStatus): boolean {
+  return status.signedIn && (status.admin || !status.questionRequired || status.questionPassed)
+}
 
 export type SessionStatus = 'unknown' | 'locked' | 'unlocked'
 export type ProfileId = 'her'

@@ -1,0 +1,68 @@
+@use '../../../styles/mixins' as *;
+
+// The theme scope. Its tokens (--scene-*, the site tokens that read them and the heading face) are inline on this
+// element only; here they are mapped onto the chapter's layout contract (--world-*, see worlds/types.ts), for this
+// subtree only. The site tokens outside are untouched.
+.scope {
+  --world-accent: var(--scene-accent);
+  --world-accent-soft: color-mix(in srgb, var(--scene-accent) 12%, transparent);
+  --world-accent-glow: color-mix(in srgb, var(--scene-accent) 34%, transparent);
+  --world-ink: var(--scene-text);
+  --world-ink-muted: var(--scene-text-muted);
+  --world-gold-gradient: var(--display-gradient); // the one heading gradient (cssFromTheme.ts)
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  color: var(--scene-text);
+
+  &[data-scene-weight] :is(h1, h2, h3) {
+    font-weight: var(--scene-heading-weight);
+  }
+}
+
+// Background, ambient and the under-content effects: fixed to the viewport (the world frame scrolls), behind the content.
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.paint {
+  position: absolute;
+  inset: 0;
+  background-color: var(--scene-stop-0);
+  background-image: var(--scene-background);
+  background-position: center;
+  background-size: cover;
+
+  // an animated gradient drifts on transform (the layer overscans), never on background-position
+  .scope[data-scene-drift] & {
+    inset: -8%;
+    animation: drift 40s ease-in-out infinite alternate;
+  }
+
+  .scope[data-scene-motion='low'] & {
+    animation: none;
+  }
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.06);
+  }
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}

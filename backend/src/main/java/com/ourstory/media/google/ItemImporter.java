@@ -14,6 +14,7 @@ import com.ourstory.media.MediaRecord;
 import com.ourstory.media.MediaRepository;
 import com.ourstory.media.MediaSize;
 import com.ourstory.media.MediaStorage;
+import com.ourstory.media.MetadataStripper;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
@@ -146,8 +147,9 @@ class ItemImporter {
         return Result.imported();
     }
 
+    /** Stored without its metadata (GPS, camera, times): what Google sends is not trusted to have none. */
     private void store(String mediaId, MediaSize size, DownloadedImage image) throws IOException {
-        storage.write(mediaId, size, image.bytes());
+        storage.write(mediaId, size, MetadataStripper.strip(image.bytes()));
     }
 
     /** A data: URI only for a whitelisted image type; otherwise no placeholder is stored. */
@@ -157,7 +159,7 @@ class ItemImporter {
             log.warn("Placeholder has an unexpected content type; storing no placeholder");
             return null;
         }
-        return "data:" + type + ";base64," + Base64.getEncoder().encodeToString(lqip.bytes());
+        return "data:" + type + ";base64," + Base64.getEncoder().encodeToString(MetadataStripper.strip(lqip.bytes()));
     }
 
     private static OffsetDateTime parseTime(String value) {

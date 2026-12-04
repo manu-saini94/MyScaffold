@@ -65,16 +65,16 @@ describe('CSRF header', () => {
     expect(requests[0]!.headers.get('X-XSRF-TOKEN')).toBeNull()
   })
 
-  it('fetches GET /auth/question first when the cookie is absent', async () => {
+  it('fetches GET /auth/status first when the cookie is absent', async () => {
     stubFetch((req) => {
-      if (path(req) === '/api/auth/question') {
+      if (path(req) === '/api/auth/status') {
         document.cookie = 'XSRF-TOKEN=fresh; path=/'
         return json({ question: 'q?' })
       }
       return noContent()
     })
     await unlock(makeStore())
-    expect(requests.map((r) => `${r.method} ${path(r)}`)).toEqual(['GET /api/auth/question', 'POST /api/auth/unlock'])
+    expect(requests.map((r) => `${r.method} ${path(r)}`)).toEqual(['GET /api/auth/status', 'POST /api/auth/unlock'])
     expect(requests[1]!.headers.get('X-XSRF-TOKEN')).toBe('fresh')
   })
 
@@ -163,26 +163,6 @@ describe('auth and experience endpoints', () => {
     stubFetch(() => noContent())
     const store = makeStore()
     await unlock(store)
-    expect(store.getState().session.status).toBe('unlocked')
-  })
-
-  it('lock success locks the session and drops cached api state', async () => {
-    document.cookie = 'XSRF-TOKEN=tok; path=/'
-    stubFetch((req) => (path(req) === '/api/auth/status' ? json({ unlocked: true }) : noContent()))
-    const store = makeStore()
-    store.dispatch(unlocked())
-    await store.dispatch(authApi.endpoints.getAuthStatus.initiate())
-    await store.dispatch(authApi.endpoints.lock.initiate())
-    expect(store.getState().session.status).toBe('locked')
-    expect(Object.keys(store.getState().api.queries)).toHaveLength(0)
-  })
-
-  it('a failed lock leaves the session alone', async () => {
-    document.cookie = 'XSRF-TOKEN=tok; path=/'
-    stubFetch(() => new Response(null, { status: 500 }))
-    const store = makeStore()
-    store.dispatch(unlocked())
-    await store.dispatch(authApi.endpoints.lock.initiate())
     expect(store.getState().session.status).toBe('unlocked')
   })
 

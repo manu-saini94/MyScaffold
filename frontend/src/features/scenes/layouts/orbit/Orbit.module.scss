@@ -1,0 +1,138 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3) var(--space-5);
+  overflow: hidden;
+}
+
+// a square stage; sizes and ring radii are in container units of it, so everything scales with the stage and nothing
+// shifts as photos load
+.stage {
+  position: relative;
+  width: min(100%, 40rem);
+  aspect-ratio: 1 / 1;
+  container-type: inline-size;
+}
+
+.centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.hero,
+.satellite,
+.restPhoto {
+  @include photo-button;
+  @include card-shadow;
+  @include card-hover;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--orbit-radius, 50%);
+}
+
+.hero {
+  width: 28cqw;
+  box-shadow: 0 0 0 4px var(--surface), 0 0 44px 6px var(--glow);
+}
+
+.satellite {
+  width: 12.5cqw;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  // the photo frame keeps 4rem of height for photos without dimensions; a satellite can be smaller than that
+  min-height: 0;
+}
+
+// a ring turns as a whole; each slot sits at its angle and radius; each photo turns back the other way, so it stays
+// upright. The inner ring turns one way, the outer the other.
+.ring {
+  position: absolute;
+  inset: 0;
+}
+
+.slot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  // --ring-r is set per ring (index.tsx, RING_RADIUS), in container units
+  transform: rotate(var(--angle, 0deg)) translateX(calc(var(--ring-r, 36) * 1cqw)) rotate(calc(-1 * var(--angle, 0deg)));
+}
+
+.upright {
+  translate: -50% -50%;
+  width: max-content;
+}
+
+// only while moving: reduced motion and speed 0 never set data-moving (index.tsx), so the photos sit still
+[data-moving] .ring {
+  animation: orbit-turn var(--orbit-dur, 120s) linear infinite;
+
+  .upright {
+    animation: orbit-unturn var(--orbit-dur, 120s) linear infinite;
+  }
+
+  &[data-outer] {
+    animation-name: orbit-unturn;
+
+    .upright {
+      animation-name: orbit-turn;
+    }
+  }
+}
+
+// held on hover or focus, paused by its button or behind the lightbox
+[data-playing='false'] .ring,
+[data-playing='false'] .upright {
+  animation-play-state: paused;
+}
+
+@keyframes orbit-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes orbit-unturn {
+  to {
+    rotate: -360deg;
+  }
+}
+
+.control {
+  @include control-button;
+}
+
+.rest {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 40rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.restPhoto {
+  width: 4.5rem;
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

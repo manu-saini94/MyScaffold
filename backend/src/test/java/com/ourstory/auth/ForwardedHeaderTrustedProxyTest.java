@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -17,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
         "ourstory.viewer.unlock-answers=Sample",
         "ourstory.viewer-cookie-secret=" + ForwardedHeaderTestBase.SECRET})
 @ActiveProfiles({"test", "prod"})
+@Import(TestViewerSessionConfig.class)
 class ForwardedHeaderTrustedProxyTest extends ForwardedHeaderTestBase {
 
     @Test

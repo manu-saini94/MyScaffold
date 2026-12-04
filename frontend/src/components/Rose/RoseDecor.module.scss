@@ -16,7 +16,7 @@
 .item {
   position: absolute;
   width: calc(var(--rose-unit) * var(--w));
-  line-height: 0;
+  line-height: 1.3;
 }
 
 // Stems stand on the bottom edge (their last few px tucked below it) and lean from their base.

@@ -5,7 +5,9 @@ import static com.ourstory.auth.ViewerTestSupport.admin;
 import static com.ourstory.auth.ViewerTestSupport.csrfPost;
 import static com.ourstory.auth.ViewerTestSupport.csrfPut;
 import static com.ourstory.auth.ViewerTestSupport.unlockBody;
-import static com.ourstory.auth.ViewerTestSupport.unlockedCookie;
+import static com.ourstory.auth.ViewerTestSupport.unlockPost;
+import static com.ourstory.auth.ViewerTestSupport.unlockedViewer;
+import static com.ourstory.auth.ViewerTestSupport.viewer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -15,7 +17,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ourstory.settings.SettingsService;
-import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,8 +27,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/** /api/admin/settings over the real chain: secrets stay secret and credential changes end viewer sessions. */
+/** /api/admin/settings over the real chain: secrets stay secret and credential changes void every question pass. */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:ourstory-admin-settings;DB_CLOSE_DELAY=-1",
         "ourstory.viewer.unlock-question=Test question?",
@@ -59,13 +61,13 @@ class AdminSettingsApiTest {
 
     @Test
     void requiresAdminAndCsrf() throws Exception {
-        Cookie viewer = unlockedCookie(mvc, "10.2.0.1");
+        RequestPostProcessor viewer = unlockedViewer(mvc, "10.2.0.1");
         mvc.perform(get("/api/admin/settings")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/admin/settings").cookie(viewer)).andExpect(status().isForbidden());
-        mvc.perform(csrfPut(mvc, "/api/admin/settings", "{}").cookie(viewer)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/settings").with(viewer)).andExpect(status().isForbidden());
+        mvc.perform(csrfPut(mvc, "/api/admin/settings", "{}").with(viewer)).andExpect(status().isForbidden());
         mvc.perform(put("/api/admin/settings").with(admin()).contentType("application/json").content("{}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(csrfPost(mvc, "/api/admin/settings/sign-out-everyone", "10.2.0.1", null).cookie(viewer))
+        mvc.perform(csrfPost(mvc, "/api/admin/settings/sign-out-everyone", "10.2.0.1", null).with(viewer))
                 .andExpect(status().isForbidden());
         mvc.perform(csrfPost(mvc, "/api/admin/settings/sign-out-everyone", "10.2.0.1", null))
                 .andExpect(status().isUnauthorized());
@@ -81,6 +83,7 @@ class AdminSettingsApiTest {
         assertThat(node.has("defaultTheme")).isFalse();
         assertThat(node.get("unlockQuestion").asText()).isEqualTo("Test question?");
         assertThat(node.get("unlockAnswersConfigured").asInt()).isEqualTo(2);
+        assertThat(node.get("requireQuestionAfterLogin").asBoolean()).isTrue();
         assertThat(node.get("easterEggNicknames").get(0).asText()).isEqualTo("anvi");
         assertThat(raw).doesNotContain("pbkdf2").doesNotContain("unlockAnswers\"").doesNotContain("hash")
                 .doesNotContainIgnoringCase("sample");
@@ -88,7 +91,7 @@ class AdminSettingsApiTest {
 
     @Test
     void partialUpdateChangesOnlyTheGivenKeysAndKeepsViewersSignedIn() throws Exception {
-        Cookie viewer = unlockedCookie(mvc, "10.2.1.1");
+        RequestPostProcessor viewer = unlockedViewer(mvc, "10.2.1.1");
         mvc.perform(csrfPut(mvc, "/api/admin/settings",
                         "{\"tagline\":\"Forever ❤\"}").with(admin()))
                 .andExpect(status().isOk())
@@ -96,7 +99,7 @@ class AdminSettingsApiTest {
         JsonNode now = getSettings();
         assertThat(now.get("tagline").asText()).isEqualTo("Forever ❤");
         assertThat(now.get("herName").asText()).isEqualTo("Anvi");
-        mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isNotFound()); // authorised (no such media)
+        mvc.perform(get(MEDIA).with(viewer)).andExpect(status().isNotFound()); // authorised (no such media)
     }
 
     @Test
@@ -133,17 +136,17 @@ class AdminSettingsApiTest {
 
     @Test
     void changingAnswersReplacesThemHashedAndSignsEveryoneOut() throws Exception {
-        Cookie viewer = unlockedCookie(mvc, "10.2.2.1");
-        mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isNotFound());
+        RequestPostProcessor viewer = unlockedViewer(mvc, "10.2.2.1");
+        mvc.perform(get(MEDIA).with(viewer)).andExpect(status().isNotFound());
         mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"unlockAnswers\":[\"New Answer\",\"other\"]}")
                         .with(admin()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.unlockAnswersConfigured").value(2));
         assertThat(settings.unlockAnswerHashes()).allMatch(h -> h.startsWith("pbkdf2-sha256-p1$"))
                 .noneMatch(h -> h.toLowerCase().contains("newanswer"));
-        mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isUnauthorized());
-        mvc.perform(csrfPost(mvc, "/api/auth/unlock", "10.2.2.2", unlockBody(ANSWER)))
+        mvc.perform(get(MEDIA).with(viewer)).andExpect(status().isUnauthorized()); // the viewer session was ended
+        mvc.perform(unlockPost(mvc, "10.2.2.2", unlockBody(ANSWER)))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(csrfPost(mvc, "/api/auth/unlock", "10.2.2.2", unlockBody("newanswer")))
+        mvc.perform(unlockPost(mvc, "10.2.2.2", unlockBody("newanswer")))
                 .andExpect(status().isNoContent());
         // restore for other tests
         mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"unlockAnswers\":[\"Sample\",\"test\"]}").with(admin()))
@@ -152,36 +155,36 @@ class AdminSettingsApiTest {
 
     @Test
     void changingTheQuestionSignsEveryoneOutAndShowsTheNewQuestion() throws Exception {
-        Cookie viewer = unlockedCookie(mvc, "10.2.3.1");
+        RequestPostProcessor viewer = unlockedViewer(mvc, "10.2.3.1");
         mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"unlockQuestion\":\"A new question?\"}").with(admin()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.unlockQuestion").value("A new question?"));
-        mvc.perform(get("/api/auth/question")).andExpect(jsonPath("$.question").value("A new question?"));
-        mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/question").with(viewer())).andExpect(jsonPath("$.question").value("A new question?"));
+        mvc.perform(get(MEDIA).with(viewer)).andExpect(status().isUnauthorized()); // the viewer session was ended
         mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"unlockQuestion\":\"Test question?\"}").with(admin()))
                 .andExpect(status().isOk());
     }
 
     @Test
     void signOutEveryoneBumpsTheEpoch() throws Exception {
-        Cookie viewer = unlockedCookie(mvc, "10.2.4.1");
-        mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isNotFound());
+        RequestPostProcessor viewer = unlockedViewer(mvc, "10.2.4.1");
+        mvc.perform(get(MEDIA).with(viewer)).andExpect(status().isNotFound());
         long before = settings.viewerEpoch();
         mvc.perform(csrfPost(mvc, "/api/admin/settings/sign-out-everyone", "10.2.4.1", null).with(admin()))
                 .andExpect(status().isNoContent());
         assertThat(settings.viewerEpoch()).isEqualTo(before + 1);
-        mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isUnauthorized());
+        mvc.perform(get(MEDIA).with(viewer)).andExpect(status().isUnauthorized()); // the viewer session was ended
     }
 
     @Test
     void writingTheSameQuestionOrAnswersDoesNotSignAnyoneOut() throws Exception {
-        Cookie viewer = unlockedCookie(mvc, "10.2.5.1");
+        RequestPostProcessor viewer = unlockedViewer(mvc, "10.2.5.1");
         long before = settings.viewerEpoch();
         mvc.perform(csrfPut(mvc, "/api/admin/settings",
                         "{\"unlockQuestion\":\"Test question?\",\"unlockAnswers\":[\" SAMPLE \",\"Test\"]}")
                         .with(admin()))
                 .andExpect(status().isOk());
         assertThat(settings.viewerEpoch()).isEqualTo(before);
-        mvc.perform(get(MEDIA).cookie(viewer)).andExpect(status().isNotFound()); // still authorised
+        mvc.perform(get(MEDIA).with(viewer)).andExpect(status().isNotFound()); // still authorised
         // A genuinely different answer set does bump the epoch.
         mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"unlockAnswers\":[\"Sample\"]}").with(admin()))
                 .andExpect(status().isOk());

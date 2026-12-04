@@ -1,11 +1,49 @@
+@use '../../styles/typography' as *;
+
 // yarl reads its look from --yarl__* custom properties.
 .lightbox {
   --yarl__color_backdrop: var(--scrim-strong);
   --yarl__color_button: color-mix(in srgb, var(--night-ink) 85%, transparent);
   --yarl__color_button_active: var(--night-ink);
-  --yarl__slide_title_color: var(--night-ink);
-  --yarl__slide_description_color: color-mix(in srgb, var(--night-ink) 86%, transparent);
-  --yarl__slide_title_font_size: 1.05rem;
-  --yarl__slide_title_font_weight: 500;
-  --yarl__slide_captions_container_background: linear-gradient(to top, var(--scrim), transparent);
+}
+
+// LightboxCaption: the title over the note and details, centred at the foot of the photo on a soft scrim
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  // room for the title's loops above the details line
+  gap: var(--space-2);
+  padding-block: var(--space-6) var(--space-4);
+  @include gutters;
+  // a solid foot under the text, so the page behind the viewer's scrim never shows through it
+  background: linear-gradient(to top, var(--scrim-strong) 55%, transparent);
+  color: var(--night-ink);
+  text-align: center;
+  pointer-events: none;
+}
+
+.captionTitle {
+  @include caption-text;
+  max-width: var(--measure-text);
+  font-size: max(1.25rem, clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem));
+  color: inherit;
+}
+
+.captionText {
+  max-width: var(--measure-text);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--night-ink) 86%, transparent);
+
+  // a long note stops after four lines, as yarl's captions did
+  @supports (-webkit-line-clamp: 4) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
 }

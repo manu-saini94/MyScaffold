@@ -1,0 +1,101 @@
+@use '../../../styles/mixins' as *;
+
+// The wallpaper picker: radio tiles, each a scaled-down live wallpaper and its name. The radio itself stays in the
+// tile (visually hidden), so the keyboard, the focus ring and the screen reader all see a native radio group.
+.picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.tiles {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  align-items: start;
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 2px solid var(--line);
+  border-radius: calc(var(--radius) / 2);
+  cursor: pointer;
+  transition: border-color var(--dur-fast, 150ms) ease-out;
+
+  input {
+    @include visually-hidden;
+  }
+
+  &:hover {
+    border-color: var(--line-strong);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  &:has(input:focus-visible) {
+    @include focus-ring(2px);
+  }
+}
+
+// The admin's uploaded videos, after the fifteen.
+.videos {
+  min-width: 0;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.empty {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+  color: var(--text-muted);
+}
+
+.none {
+  align-content: center;
+  min-height: 6rem;
+  text-align: center;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+// The wallpaper at four times the tile, scaled down: a transformed box also contains the wallpaper's fixed layer.
+.thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: calc(var(--radius) / 3);
+  transform: translateZ(0);
+  background: var(--bg-2);
+}
+
+.thumbInner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 400%;
+  transform: scale(0.25);
+  transform-origin: 0 0;
+  pointer-events: none;
+}

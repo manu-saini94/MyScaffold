@@ -4,7 +4,7 @@ import type { WorldLayoutProps } from './types'
 
 type LayoutModule = { default: ComponentType<WorldLayoutProps> }
 
-/** One chunk per layout. Also used to warm the next world's chunk from the outro. */
+/** One chunk per layout. The scene layout registry (features/scenes/layouts) reuses these for the legacy layouts. */
 export const LAYOUT_LOADERS: Readonly<Record<ApiLayout, () => Promise<LayoutModule>>> = {
   POLAROID_TABLE: () => import('./PolaroidTable/index'),
   FILM_STRIP: () => import('./FilmStrip/index'),
@@ -21,10 +21,4 @@ export const LAYOUTS: Readonly<Record<ApiLayout, LazyExoticComponent<ComponentTy
   MEMORY_WALL: lazy(LAYOUT_LOADERS.MEMORY_WALL),
   ENVELOPE: lazy(LAYOUT_LOADERS.ENVELOPE),
   CONSTELLATION: lazy(LAYOUT_LOADERS.CONSTELLATION),
-}
-
-/** Warm a layout chunk; failures are ignored here (the lazy component retries and surfaces them). */
-export function preloadLayout(layout: ApiLayout): void {
-  const load = LAYOUT_LOADERS[layout]
-  if (load) void load().catch(() => undefined)
 }

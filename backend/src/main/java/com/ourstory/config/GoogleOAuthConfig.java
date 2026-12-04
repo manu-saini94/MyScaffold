@@ -1,5 +1,6 @@
 package com.ourstory.config;
 
+import com.ourstory.auth.AccountSwitchAuthorizationRequestResolver;
 import com.ourstory.auth.GoogleAuthorizationRequestCustomizer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
@@ -51,7 +52,7 @@ class GoogleOAuthConfig {
         DefaultOAuth2AuthorizationRequestResolver resolver =
                 new DefaultOAuth2AuthorizationRequestResolver(repository, "/oauth2/authorization");
         resolver.setAuthorizationRequestCustomizer(new GoogleAuthorizationRequestCustomizer());
-        return resolver;
+        return new AccountSwitchAuthorizationRequestResolver(resolver);
     }
 
     /**

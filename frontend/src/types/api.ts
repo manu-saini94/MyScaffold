@@ -2,6 +2,10 @@
  * Wire shapes of the viewer API, mirrored from docs/api-contract.md (sections 2 and 3).
  * Instants are ISO-8601 UTC strings; dates are YYYY-MM-DD.
  */
+import type { SceneLayout } from '../features/scenes/layouts/schema'
+import type { EasingId, LockedSceneTheme, SceneTheme, SceneTransitionId } from '../features/scenes/theme/schema'
+import type { WallpaperId } from '../features/scenes/wallpapers/catalog'
+import type { WallpaperRef } from '../features/scenes/wallpapers/videos'
 
 export type ApiLayout = 'POLAROID_TABLE' | 'FILM_STRIP' | 'POSTCARDS' | 'MEMORY_WALL' | 'ENVELOPE' | 'CONSTELLATION'
 
@@ -36,12 +40,20 @@ export interface OpenWorldSummary extends WorldSummaryBase {
   momentCount: number
   cover: MediaRef | null
   previewMediaIds: string[]
+  /**
+   * The chapter's resolved scene theme and layout (Our World Phase 2), null when unset (then `layout` applies). The
+   * server always sends both; optional here so older fixtures stay valid.
+   */
+  sceneTheme?: SceneTheme | null
+  sceneLayout?: SceneLayout | null
 }
 
 /** Teaser only: the server sends no cover, count, preview or tagline for a locked world. */
 export interface LockedWorldSummary extends WorldSummaryBase {
   locked: true
   unlockAt: string
+  /** The look of the chapter's theme only (no name, song or photo), null when unset. Never the layout. */
+  sceneTheme?: LockedSceneTheme | null
 }
 
 export type WorldSummary = OpenWorldSummary | LockedWorldSummary
@@ -58,8 +70,13 @@ export interface Experience {
   adminPreview?: true
 }
 
+/** GET /auth/status: only what the app needs to route (never an email). `name` is the Google given name. */
 export interface AuthStatus {
-  unlocked: boolean
+  signedIn: boolean
+  name: string | null
+  admin: boolean
+  questionRequired: boolean
+  questionPassed: boolean
 }
 
 export interface AuthQuestion {
@@ -91,6 +108,9 @@ export interface Moment {
   place: string | null
   favourite: boolean
   media: MomentMedia
+  /** Where it happened (the map layout); both null when unset. Optional so older fixtures stay valid. */
+  lat?: number | null
+  lng?: number | null
 }
 
 export interface Letter {
@@ -120,6 +140,32 @@ export interface OpenWorldDetail {
   moments: Moment[]
   letters: Letter[]
   adminPreview?: true
+  /** See OpenWorldSummary.sceneTheme. */
+  sceneTheme?: SceneTheme | null
+  sceneLayout?: SceneLayout | null
+  /**
+   * The chapter's own entrance (Our World Phase 5, SceneStage), each null when unset; the client falls back to the
+   * theme's default, then the crossfade. Optional so older fixtures stay valid.
+   */
+  transitionIn?: SceneTransitionId | null
+  transitionMs?: number | null
+  transitionEasing?: EasingId | null
+  /**
+   * The chapter's live wallpaper (docs/wallpapers.md), null when unset: it overrides the theme's background. A drawn
+   * id, or `video:<id>` for an uploaded video.
+   */
+  wallpaper?: WallpaperRef | null
+  /** The uploaded videos this chapter shows (its wallpaper, its theme's live background) and their sampled tones. */
+  videos?: ChapterVideo[]
+}
+
+/** An uploaded video wallpaper of an open chapter; its bytes are /api/media/{id}/video and /api/media/{id}/poster. */
+export interface ChapterVideo {
+  id: string
+  width: number
+  height: number
+  /** Top, centre and bottom of the first frame, #rrggbb. */
+  tones: string[]
 }
 
 /** GET /api/worlds/{slug} for a locked world (viewers): teaser only. */
@@ -133,6 +179,14 @@ export interface LockedWorldDetail {
   locked: true
   unlockAt: string
   serverTime: string
+  /** See LockedWorldSummary.sceneTheme. */
+  sceneTheme?: LockedSceneTheme | null
+  /** See OpenWorldDetail.transitionIn: the teaser opens with the chapter's transition too. */
+  transitionIn?: SceneTransitionId | null
+  transitionMs?: number | null
+  transitionEasing?: EasingId | null
+  /** See OpenWorldDetail.wallpaper: the app's own drawing, so the teaser shows it too (never an uploaded video). */
+  wallpaper?: WallpaperId | null
 }
 
 export type WorldDetail = OpenWorldDetail | LockedWorldDetail

@@ -16,7 +16,8 @@ class StartupConfigValidatorTest {
         return new OurStoryProperties("./data",
                 new OurStoryProperties.Google(clientId, secret, pickerUrl, hosts, insecure),
                 viewerSecret, admin, "/admin",
-                new OurStoryProperties.ImportJob(4, 1024, 3, 1, Duration.ofHours(2), Duration.ofMinutes(2), 0));
+                new OurStoryProperties.ImportJob(4, 1024, 3, 1, Duration.ofHours(2), Duration.ofMinutes(2), 0),
+                new OurStoryProperties.Auth(List.of(), List.of()));
     }
 
     private static OurStoryProperties valid() {
@@ -34,11 +35,35 @@ class StartupConfigValidatorTest {
     }
 
     @Test
-    void clientIdRequiresSecretAndAdminEmail() {
+    void clientIdRequiresSecretAndAnAllowlist() {
         List<String> problems = StartupConfigValidator.problems(props("id", " ", null,
                 "https://photospicker.googleapis.com", false, List.of("googleusercontent.com"), null));
         assertThat(problems).anyMatch(p -> p.contains("GOOGLE_CLIENT_SECRET is blank"))
-                .anyMatch(p -> p.contains("ADMIN_EMAIL is blank"));
+                .anyMatch(p -> p.contains("ALLOWED_EMAILS and ADMIN_EMAILS are both blank"));
+    }
+
+    private static OurStoryProperties withLists(List<String> allowed, List<String> admins) {
+        return com.ourstory.TestSupport.authProps(allowed, admins, null);
+    }
+
+    @Test
+    void anEmptyAllowlistWithGoogleConfiguredFailsClosed() {
+        assertThat(StartupConfigValidator.problems(withLists(List.of(), List.of())))
+                .containsExactly("GOOGLE_CLIENT_ID is set but ALLOWED_EMAILS and ADMIN_EMAILS are both blank"
+                        + " (nobody could ever sign in)");
+        assertThat(StartupConfigValidator.problems(withLists(List.of(" ", ""), List.of("  "))))
+                .anyMatch(p -> p.contains("are both blank"));
+        assertThatThrownBy(() -> new StartupConfigValidator(withLists(List.of(), List.of())))
+                .isInstanceOf(ConfigurationProblemException.class).hasMessageContaining("ALLOWED_EMAILS");
+    }
+
+    @Test
+    void viewersWithoutAnyAdminAreRefusedButAdminsAloneAreFine() {
+        assertThat(StartupConfigValidator.problems(withLists(List.of("viewer@example.com"), List.of())))
+                .containsExactly("GOOGLE_CLIENT_ID is set but ADMIN_EMAILS is blank (nobody could ever be admin)");
+        assertThat(StartupConfigValidator.problems(withLists(List.of(), List.of("owner@example.com")))).isEmpty();
+        assertThat(StartupConfigValidator.problems(
+                withLists(List.of("viewer@example.com"), List.of("owner@example.com")))).isEmpty();
     }
 
     @Test

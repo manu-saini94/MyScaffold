@@ -1,0 +1,14 @@
+{
+  "id": "map-journey",
+  "name": "Map Journey",
+  "definition": {
+    "layout": "map-journey",
+    "mobileFallback": "timeline",
+    "params": {
+      "captionPosition": "side",
+      "entranceAnimation": "fade",
+      "zoom": 4,
+      "pathLine": true
+    }
+  }
+}

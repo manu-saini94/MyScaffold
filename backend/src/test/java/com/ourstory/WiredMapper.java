@@ -25,11 +25,16 @@ final class WiredMapper {
     }
 
     static GrantedAuthoritiesMapper from(ApplicationContext context) {
+        return mapperOf(loginFilter(context));
+    }
+
+    /** The oauth2Login filter of the real chain (its success and failure handlers are the wired ones). */
+    static OAuth2LoginAuthenticationFilter loginFilter(ApplicationContext context) {
         FilterChainProxy proxy = context.getBean("springSecurityFilterChain", FilterChainProxy.class);
         for (SecurityFilterChain chain : proxy.getFilterChains()) {
             for (Filter filter : chain.getFilters()) {
                 if (filter instanceof OAuth2LoginAuthenticationFilter login) {
-                    return mapperOf(login);
+                    return login;
                 }
             }
         }

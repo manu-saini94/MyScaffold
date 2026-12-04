@@ -1,0 +1,140 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-5);
+
+  @include up($bp-md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.controls {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.control {
+  @include control-button;
+}
+
+.lines {
+  display: grid;
+  gap: calc(var(--layout-gap, 24px) * 1.5);
+}
+
+// one string across the page; its photos hang under it (index.tsx works out each one's drop)
+.line {
+  position: relative;
+}
+
+.string {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+.photos {
+  position: relative;
+  display: grid;
+  // each photo keeps its own height under its peg (no stretching to the tallest on the string)
+  align-items: start;
+  gap: var(--layout-gap, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hang {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--drop, 0);
+}
+
+// the photo swings about its peg; the animation runs only while moving and pauses with data-playing
+.sway {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: min(100%, 15rem);
+  transform-origin: 50% 0;
+}
+
+[data-moving] .sway {
+  animation: sway var(--sway-s, 5s) ease-in-out infinite alternate;
+}
+
+[data-playing='false'] .sway {
+  animation-play-state: paused;
+}
+
+// a string off screen holds still, so a long chapter is not animating photos nobody can see
+.line:not([data-on-screen]) .sway {
+  animation-play-state: paused;
+}
+
+@keyframes sway {
+  from {
+    rotate: calc(-1 * var(--swing, 3deg));
+  }
+
+  to {
+    rotate: var(--swing, 3deg);
+  }
+}
+
+// a wooden peg clipped onto the string
+.peg {
+  position: relative;
+  z-index: 1;
+  width: 0.7rem;
+  height: 1.6rem;
+  margin-top: -0.55rem;
+  margin-bottom: -0.7rem;
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--paper-shade) 0 45%, var(--paper-line) 45% 55%, var(--paper-shade) 55%);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--scrim) 25%, transparent);
+}
+
+// a print on the theme's paper, its caption in the paper's ink
+.card {
+  @include photo-button;
+  @include card-hover;
+  @include card-shadow;
+  display: grid;
+  align-content: start;
+  padding: 0.45rem 0.45rem 0.5rem;
+  border-radius: 2px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.caption {
+  @include caption-type;
+  display: block;
+  padding: 0.4rem 0.15rem 0.1rem;
+  color: var(--paper-ink);
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

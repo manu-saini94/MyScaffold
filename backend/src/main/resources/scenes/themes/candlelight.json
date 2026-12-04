@@ -1,0 +1,94 @@
+{
+  "id": "candlelight",
+  "name": "Candlelight",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fbf2e6",
+        "bgAlt": "#fbf2e6",
+        "surface": "#fff9f0",
+        "accent": "#a85f17",
+        "accent2": "#9e2b25",
+        "text": "#33220f",
+        "glow": "#c9781f"
+      },
+      "dark": {
+        "bg": "#140c05",
+        "bgAlt": "#140c05",
+        "surface": "#1f150b",
+        "accent": "#ffb35c",
+        "accent2": "#ff7a5c",
+        "text": "#fbecd6",
+        "glow": "#ffb35c"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#fff9f0",
+              "at": 0
+            },
+            {
+              "color": "#fbf2e6",
+              "at": 60
+            },
+            {
+              "color": "#f0dfc6",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#2e1b0a",
+              "at": 0
+            },
+            {
+              "color": "#140c05",
+              "at": 60
+            },
+            {
+              "color": "#080502",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "embers",
+      "density": 0.35,
+      "speed": 0.3,
+      "color": {
+        "light": "#c9781f",
+        "dark": "#ffb35c"
+      },
+      "params": {
+        "flicker": 0.4,
+        "wind": 0.05
+      }
+    },
+    "overlays": [
+      {
+        "fx": "vignette",
+        "intensity": 0.45
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "glow",
+    "defaultTransition": "bloom",
+    "defaultTransitionMs": 1500,
+    "motion": "low"
+  }
+}

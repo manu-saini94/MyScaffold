@@ -1,0 +1,42 @@
+@use '../../styles/mixins' as *;
+
+// Same glass pill as the theme toggle, so the two read as one set of header controls.
+.pill {
+  display: flex;
+  align-items: center;
+  padding: 0.3rem;
+  border-radius: 999px;
+  @include glass;
+  box-shadow: var(--shadow);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  transition: transform var(--dur-base) var(--ease-out);
+
+  &:hover {
+    transform: translateX(-1px) scale(1.06);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.6;
+  }
+}

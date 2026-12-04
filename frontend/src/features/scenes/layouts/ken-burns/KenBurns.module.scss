@@ -1,0 +1,110 @@
+@use '../../../../styles/mixins' as *;
+@use '../../../../styles/typography' as *;
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0 auto;
+  padding-bottom: var(--space-5);
+}
+
+// a fixed stage: photos of any shape fill it, so nothing below ever moves; short enough that the controls stay on
+// screen, and on a phone no taller than a landscape photo can fill without losing most of it
+.stage {
+  position: relative;
+  height: clamp(18rem, min(62dvh, 120vw), 46rem);
+  overflow: hidden;
+  background: var(--night);
+  isolation: isolate;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -6px;
+  }
+}
+
+.pan,
+.still {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+// the slow pan and zoom: transform only, on the compositor; it holds while the slideshow is paused
+.pan {
+  animation: ken-burns var(--kb-dur, 8s) linear both;
+  will-change: transform;
+
+  &[data-paused] {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes ken-burns {
+  from {
+    transform: translate(var(--kb-x0, 0), var(--kb-y0, 0)) scale(var(--kb-s0, 1));
+  }
+
+  to {
+    transform: translate(var(--kb-x1, 0), var(--kb-y1, 0)) scale(var(--kb-s1, 1));
+  }
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+.overlayCaption {
+  @include caption-chip;
+  position: absolute;
+  inset-inline: var(--space-4) auto;
+  bottom: var(--space-4);
+  z-index: 1;
+  max-width: min(36rem, calc(100% - 2 * var(--space-4)));
+  margin: 0;
+  pointer-events: none;
+  @include centred-chip;
+}
+
+.caption {
+  @include caption-type;
+  margin: 0;
+  padding-inline: var(--space-4);
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.control {
+  @include control-button;
+}
+
+.count {
+  @include caption-type;
+  min-width: 5.5rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty {
+  @include layout-empty;
+}

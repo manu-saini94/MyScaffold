@@ -48,9 +48,9 @@ function NavigateProbe() {
   return null
 }
 
-/** Like the app's Shell: the world route is a new element per pathname, so a chapter change remounts it. */
-function KeyedWorld() {
-  return <WorldRoute key={useLocation().pathname} />
+/** Like the app's Shell: every chapter shares one world route, so a chapter change is a stage transition. */
+function SharedWorld() {
+  return <WorldRoute key={useLocation().pathname.startsWith('/world/') ? '/world' : 'home'} />
 }
 
 async function open(path: string) {
@@ -65,7 +65,7 @@ async function open(path: string) {
           <NavigateProbe />
           <Routes>
             <Route path="/" element={<p>launcher</p>} />
-            <Route path="/world/:slug" element={<KeyedWorld />} />
+            <Route path="/world/:slug" element={<SharedWorld />} />
           </Routes>
         </MemoryRouter>
       </LazyMotion>
@@ -188,7 +188,8 @@ describe('world music', () => {
 
     await go('/world/other-song')
     await vi.waitFor(() => screen.getByRole('heading', { name: 'Other Song' }))
-    const second = track(1)
+    // the stage may mount the next chapter a moment before the frame's music effect claims its song
+    const second = await vi.waitFor(() => track(1))
     expect(second.getAttribute('src')).toBe(OTHER)
     expect(second.loop).toBe(true)
     await flush(600)

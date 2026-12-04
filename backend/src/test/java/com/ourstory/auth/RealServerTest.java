@@ -13,11 +13,13 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
  * A real Tomcat on a random port: chunked bodies (no Content-Length) over the limits must be cut off by the byte
- * counting wrapper and answered with a 413 ProblemDetail.
+ * counting wrapper and answered with a 413 ProblemDetail. Unlock needs a signed-in viewer, so every POST arrives on
+ * a seeded viewer session ({@link TestViewerSessionConfig}).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.datasource.url=jdbc:h2:mem:ourstory-real-server;DB_CLOSE_DELAY=-1",
@@ -25,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
         "ourstory.viewer.unlock-answers=Sample",
         "ourstory.viewer-cookie-secret=" + ViewerTestSupport.SECRET})
 @ActiveProfiles("test")
+@Import(TestViewerSessionConfig.class)
 class RealServerTest {
 
     @LocalServerPort int port;
@@ -48,6 +51,7 @@ class RealServerTest {
         HttpRequest request = HttpRequest.newBuilder(uri(path))
                 .header("Content-Type", "application/json")
                 .header("Cookie", "XSRF-TOKEN=" + token).header("X-XSRF-TOKEN", token)
+                .header(TestViewerSessionConfig.HEADER, "1")
                 .POST(BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(body))).build();
         return http.send(request, BodyHandlers.ofString());
     }
@@ -70,7 +74,7 @@ class RealServerTest {
         assertThat(wrong.statusCode()).isEqualTo(401);
         HttpResponse<String> right = chunkedPost("/api/auth/unlock", unlockJson("Sample"));
         assertThat(right.statusCode()).isEqualTo(204);
-        assertThat(right.headers().allValues("Set-Cookie")).anyMatch(c -> c.startsWith("os_viewer="));
+        assertThat(right.headers().allValues("Set-Cookie")).noneMatch(c -> c.startsWith("os_viewer="));
     }
 
     @Test

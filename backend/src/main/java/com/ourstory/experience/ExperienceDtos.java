@@ -1,6 +1,11 @@
 package com.ourstory.experience;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.ourstory.admin.SceneDefinitions.EasingId;
+import com.ourstory.admin.SceneDefinitions.TransitionId;
+import com.ourstory.admin.SceneDtos.LockedSceneView;
+import com.ourstory.admin.SceneDtos.SceneView;
+import com.ourstory.admin.WallpaperRef;
 import com.ourstory.content.RevealTrigger;
 import com.ourstory.content.WorldLayout;
 import java.time.Instant;
@@ -27,14 +32,19 @@ public final class ExperienceDtos {
     public sealed interface WorldCard permits LockedWorldCard, OpenWorldCard {
     }
 
-    /** Teaser only: nothing beyond what the lock screen needs. */
+    /**
+     * Teaser only: nothing beyond what the lock screen needs. {@code sceneTheme} (the look of the chapter's theme,
+     * null when unset: no name, audio or photo) styles the lock screen; the layout is not needed there and is not sent.
+     */
     public record LockedWorldCard(String slug, String title, String subtitle, WorldLayout layout,
-            String themeAccent, int sortOrder, boolean locked, Instant unlockAt) implements WorldCard {
+            String themeAccent, int sortOrder, boolean locked, Instant unlockAt, LockedSceneView sceneTheme)
+            implements WorldCard {
     }
 
+    /** {@code sceneTheme}/{@code sceneLayout}: the chapter's resolved theme and layout, null when unset. */
     public record OpenWorldCard(String slug, String title, String subtitle, String tagline, WorldLayout layout,
             String themeAccent, int sortOrder, boolean locked, int momentCount, MediaRef cover,
-            List<String> previewMediaIds) implements WorldCard {
+            List<String> previewMediaIds, SceneView sceneTheme, SceneView sceneLayout) implements WorldCard {
     }
 
     public record Experience(Instant serverTime, String appTitle, String tagline,
@@ -46,18 +56,39 @@ public final class ExperienceDtos {
     public sealed interface WorldDetail permits LockedWorldDetail, OpenWorldDetail {
     }
 
+    /**
+     * Same rule as {@link LockedWorldCard}: the theme's look, never the layout. The transition fields are the look of
+     * the chapter's entrance (the teaser opens with it too), never content; so is {@code wallpaper}, the app's own
+     * drawing (never a photo, never an uploaded video: a video wallpaper is sent as null).
+     */
     public record LockedWorldDetail(String slug, String title, String subtitle, WorldLayout layout,
-            String themeAccent, boolean locked, Instant unlockAt, Instant serverTime) implements WorldDetail {
+            String themeAccent, boolean locked, Instant unlockAt, Instant serverTime, LockedSceneView sceneTheme,
+            TransitionId transitionIn, Integer transitionMs, EasingId transitionEasing, WallpaperRef wallpaper)
+            implements WorldDetail {
     }
 
+    /**
+     * {@code transitionIn}/{@code transitionMs}/{@code transitionEasing}: the chapter's OWN entrance settings, each null
+     * when unset. They are not resolved here: the client falls back to the theme's default, then the crossfade.
+     * {@code wallpaper}: the chapter's live wallpaper, null when unset; it overrides the theme's background.
+     * {@code videos}: the uploaded videos this chapter shows (its own wallpaper, its theme's live background), with
+     * the tones its text is checked against; their bytes are /api/media/{id}/video and /api/media/{id}/poster.
+     */
     public record OpenWorldDetail(String slug, String title, String subtitle, String tagline, WorldLayout layout,
             String themeAccent, boolean locked, String introText, String outroText, String musicUrl,
             String nextSlug, Instant serverTime, List<MomentView> moments, List<LetterView> letters,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean adminPreview) implements WorldDetail {
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean adminPreview, SceneView sceneTheme,
+            SceneView sceneLayout, TransitionId transitionIn, Integer transitionMs, EasingId transitionEasing,
+            WallpaperRef wallpaper, List<ChapterVideo> videos) implements WorldDetail {
     }
 
+    /** An uploaded video wallpaper of an open chapter: its size and its sampled tones (top, centre, bottom). */
+    public record ChapterVideo(String id, int width, int height, List<String> tones) {
+    }
+
+    /** {@code lat}/{@code lng}: where the moment happened (the map layout), both null when unset. */
     public record MomentView(String id, int sortOrder, String caption, String note, LocalDate happenedOn,
-            String place, boolean favourite, MomentMedia media) {
+            String place, boolean favourite, MomentMedia media, Double lat, Double lng) {
     }
 
     public record MomentMedia(String mediaId, String mimeType, Integer width, Integer height, String lqip,

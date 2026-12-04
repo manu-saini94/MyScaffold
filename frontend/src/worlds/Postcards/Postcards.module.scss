@@ -2,7 +2,7 @@
 @use '../../styles/typography' as *;
 
 // Handwriting without a webfont: the platform's script face.
-$script: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Dancing Script', cursive;
+$script: 'Great Vibes', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Dancing Script', cursive;
 // Ink with a glint of gold; --paper-ink is AA on --paper in both modes.
 $paper-gold: linear-gradient(
   100deg,
@@ -36,14 +36,13 @@ $paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--pap
 .counter {
   font-family: var(--font-display);
   font-size: 1.15rem;
-  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   @include gold-text;
 }
 
 .hint,
 .empty {
-  font-size: 0.8rem;
+  font-size: max(1.125rem, 0.8rem);
   color: var(--world-ink-muted);
   text-align: center;
 }
@@ -236,14 +235,6 @@ $paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--pap
   fill-opacity: 0.92;
 }
 
-.stampText {
-  fill: var(--text-on-accent);
-  font-family: var(--font-body);
-  font-size: 7px;
-  font-weight: 600;
-  letter-spacing: 1.4px;
-}
-
 .postmark {
   position: absolute;
   top: 18px;
@@ -265,31 +256,16 @@ $paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--pap
   fill: none;
 }
 
-.postmarkRim,
-.postmarkDate {
-  fill: color-mix(in srgb, var(--paper-ink) 72%, transparent);
+.postmarkHeart {
+  fill: color-mix(in srgb, var(--paper-ink) 55%, transparent);
   stroke: none;
-  font-family: var(--font-body);
-  font-weight: 600;
-}
-
-.postmarkRim {
-  font-size: 7.5px;
-  letter-spacing: 1.2px;
-}
-
-.postmarkDate {
-  font-size: 7px;
-  letter-spacing: 0.8px;
 }
 
 .label {
   margin-bottom: 6px;
   font-family: var(--font-body);
-  font-size: 0.62rem;
+  font-size: max(1.125rem, 0.62rem);
   font-weight: 600;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
   color: color-mix(in srgb, var(--paper-ink) 70%, transparent);
 
   @media (max-width: #{$bp-sm - 1px}) {
@@ -307,16 +283,17 @@ $paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--pap
 
 .line {
   overflow: hidden;
-  padding: 0 2px 1px;
+  padding-inline: 2px;
   border-bottom: 1px dashed color-mix(in srgb, var(--paper-ink) 35%, transparent);
   font-family: $script;
-  font-size: 1rem;
+  font-size: max(1.125rem, 1rem);
   line-height: 1.9;
   white-space: nowrap;
   text-overflow: ellipsis;
   background: $paper-gold;
   -webkit-background-clip: text;
   background-clip: text;
+  @include script-clip-room;
   -webkit-text-fill-color: transparent;
 
   &:first-child {
@@ -360,11 +337,12 @@ $paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--pap
   background: $paper-gold;
   -webkit-background-clip: text;
   background-clip: text;
+  @include script-clip-room;
   -webkit-text-fill-color: transparent;
 }
 
 .note {
-  font-size: 1rem;
+  font-size: max(1.25rem, 1rem);
   line-height: 30px;
 }
 
@@ -380,9 +358,7 @@ $paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--pap
   grid-template-rows: 1fr auto auto;
   justify-items: start;
   gap: 4px;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: max(1.125rem, 0.72rem);
   color: var(--paper-ink-muted);
 
   @include up($bp-sm) {
@@ -469,7 +445,7 @@ $paper-sheet: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--pap
 
   span {
     font-size: 1.3rem;
-    line-height: 1;
+    line-height: 1.3;
   }
 
   &:hover:not(:disabled) {

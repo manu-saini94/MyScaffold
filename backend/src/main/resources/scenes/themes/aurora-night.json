@@ -1,0 +1,90 @@
+{
+  "id": "aurora-night",
+  "name": "Aurora Night",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#eef6f5",
+        "bgAlt": "#eef0fa",
+        "surface": "#ffffff",
+        "accent": "#1a7d6b",
+        "accent2": "#6a4cb9",
+        "text": "#13302e",
+        "glow": "#1f8f7a"
+      },
+      "dark": {
+        "bg": "#050d1a",
+        "bgAlt": "#071a2a",
+        "surface": "#0e1a2c",
+        "accent": "#4fe3c1",
+        "accent2": "#b28cff",
+        "text": "#e6f7f4",
+        "glow": "#4fe3c1"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#e5f4f2",
+              "at": 0
+            },
+            {
+              "color": "#eef0fa",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#02060f",
+              "at": 0
+            },
+            {
+              "color": "#071a2a",
+              "at": 55
+            },
+            {
+              "color": "#0b2a33",
+              "at": 100
+            }
+          ]
+        }
+      },
+      "animateGradient": true
+    },
+    "ambient": {
+      "layer": "aurora",
+      "density": 0.7,
+      "speed": 0.4,
+      "color": {
+        "light": "#1f8f7a",
+        "dark": "#4fe3c1"
+      },
+      "params": {
+        "wind": 0.2
+      }
+    },
+    "overlays": [
+      {
+        "fx": "grain",
+        "intensity": 0.1
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "glow",
+    "defaultTransition": "crossfade",
+    "defaultTransitionMs": 1500,
+    "motion": "high"
+  }
+}

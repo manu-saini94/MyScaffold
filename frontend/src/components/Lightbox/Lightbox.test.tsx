@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import type { Moment } from '../../types/api'
 import { Lightbox } from './Lightbox'
+import { LightboxCaption } from './LightboxCaption'
 import { momentsToSlides } from './slides'
 
 const loaded = vi.hoisted(() => ({ count: 0 }))
@@ -64,5 +65,23 @@ describe('momentsToSlides', () => {
     })
     const slides = momentsToSlides([moment(), bare])
     expect(slides[1]).toEqual({ src: '/api/media/A/full', alt: 'Photo 2 of 2', title: undefined, description: undefined })
+  })
+})
+
+describe('LightboxCaption', () => {
+  it('keeps the title and the details together in one block, the title as the heading', () => {
+    const [slide] = momentsToSlides([moment()])
+    const { container } = render(<LightboxCaption slide={slide!} />)
+    const block = container.firstElementChild!
+    expect([...block.children].map((el) => el.textContent)).toEqual(['First coffee', 'back of the polaroid\nPune · 2019-03-02'])
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('First coffee')
+  })
+
+  it('shows the details alone, and nothing for a photo without either', () => {
+    const { container, rerender } = render(<LightboxCaption slide={{ description: 'Pune' }} />)
+    expect(screen.queryByRole('heading')).toBeNull()
+    expect(container.textContent).toBe('Pune')
+    rerender(<LightboxCaption slide={{}} />)
+    expect(container.innerHTML).toBe('')
   })
 })

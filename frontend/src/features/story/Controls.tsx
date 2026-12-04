@@ -76,6 +76,8 @@ interface BottomProps {
   playing: boolean
   ended: boolean
   music: boolean
+  /** The song failed to load: a quiet note replaces the mute switch. */
+  musicFailed: boolean
   muted: boolean
   onToggle: () => void
   onPrev: () => void
@@ -84,7 +86,7 @@ interface BottomProps {
   onMute: () => void
 }
 
-export function BottomBar({ playing, ended, music, muted, onToggle, onPrev, onNext, onSkip, onMute }: BottomProps) {
+export function BottomBar({ playing, ended, music, musicFailed, muted, onToggle, onPrev, onNext, onSkip, onMute }: BottomProps) {
   return (
     <div className={styles.bottomBar}>
       <ControlButton label="Previous photo (Left arrow)" onClick={onPrev}>
@@ -106,6 +108,12 @@ export function BottomBar({ playing, ended, music, muted, onToggle, onPrev, onNe
         </ControlButton>
       )}
       {music && (
+        // mounted before any failure so screen readers announce the text when it appears
+        <span className={musicFailed ? styles.musicUnavailable : styles.srOnly} role="status">
+          {musicFailed ? 'Song unavailable' : ''}
+        </span>
+      )}
+      {music && !musicFailed && (
         // a toggle keeps one name; aria-pressed carries the state
         <ControlButton label="Mute music" onClick={onMute} pressed={muted}>
           <Icon d={muted ? ICONS.muted : ICONS.sound} />

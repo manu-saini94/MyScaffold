@@ -43,6 +43,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,8 +51,8 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
- * Real H2 + Flyway, real file storage, real security chain (real unlock cookie, real CSRF) and a settable
- * clock. Every test starts at 2026-10-01 and leaves the six seeded worlds exactly as migrated.
+ * Real H2 + Flyway, real file storage, real security chain (real unlock on a signed-in viewer session, real
+ * CSRF) and a settable clock. Every test starts at 2026-10-01 and leaves the six seeded worlds exactly as migrated.
  */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:ourstory-experience;DB_CLOSE_DELAY=-1",
@@ -162,14 +163,25 @@ abstract class ExperienceTestBase {
 
     // --- callers --------------------------------------------------------------------------------------
 
-    /** Real unlock (GET for the XSRF token, then POST with header + cookie); returns the os_viewer cookie. */
-    Cookie viewer() throws Exception {
+    /**
+     * A signed-in Google viewer that answered the question for real (GET for the XSRF token, then POST with header +
+     * cookie); returns that viewer on that server session.
+     */
+    RequestPostProcessor viewer() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        RequestPostProcessor signedIn = request -> {
+            request.setSession(session);
+            com.ourstory.auth.ViewerSessions.stampLogin(request);
+            return oidcLogin().idToken(t -> t.claim("email", "viewer@example.com"))
+                    .authorities(new SimpleGrantedAuthority("ROLE_VIEWER")).postProcessRequest(request);
+        };
         String token = mvc.perform(get("/api/auth/status")).andReturn().getResponse().getCookie("XSRF-TOKEN")
                 .getValue();
-        return mvc.perform(post("/api/auth/unlock").cookie(new Cookie("XSRF-TOKEN", token))
+        mvc.perform(post("/api/auth/unlock").with(signedIn).cookie(new Cookie("XSRF-TOKEN", token))
                         .header("X-XSRF-TOKEN", token).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"answer\":\"Sample\"}".getBytes(StandardCharsets.UTF_8)))
-                .andExpect(status().isNoContent()).andReturn().getResponse().getCookie("os_viewer");
+                .andExpect(status().isNoContent());
+        return signedIn;
     }
 
     static RequestPostProcessor admin() {

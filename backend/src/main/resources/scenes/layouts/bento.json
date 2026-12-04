@@ -1,0 +1,17 @@
+{
+  "id": "bento",
+  "name": "Bento",
+  "definition": {
+    "layout": "bento",
+    "mobileFallback": "masonry",
+    "params": {
+      "gap": 12,
+      "cardRadius": 18,
+      "captionPosition": "overlay",
+      "hoverEffect": "zoom",
+      "entranceAnimation": "stagger",
+      "pattern": "feature-first",
+      "columns": 4
+    }
+  }
+}

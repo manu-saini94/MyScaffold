@@ -25,6 +25,7 @@ const transitionFor = (id: string, reducedMotion: boolean): TransitionEntry => {
     id: 'portal',
     label: 'test',
     duration: 1,
+    easing: 'linear',
     run: (ctx) => {
       const done = deferred()
       runs.push({ ctx, done })
@@ -55,6 +56,23 @@ afterEach(cleanup)
 describe('WorldStage', () => {
   beforeEach(() => setupDom())
 
+  it('waits for a lazy effect’s chunk before it mounts the next world', async () => {
+    const chunk = deferred()
+    const lazyFor = (id: string, reducedMotion: boolean): TransitionEntry => ({ ...transitionFor(id, reducedMotion), preload: () => chunk.promise })
+    const handle = createRef<StageHandle>()
+    const view = renderWithStore(<WorldStage initial={A} handle={handle} preload={preload} transitionFor={lazyFor} />)
+    act(() => {
+      void handle.current!.go(B)
+    })
+    await act(async () => preloads[0]!.resolve())
+    // the world's photos are in, the chunk is not: nothing mounted, nothing running
+    expect(mountedWorlds(view.container)).toEqual(['a'])
+    expect(runs).toHaveLength(0)
+    await act(async () => chunk.resolve())
+    await waitFor(() => expect(runs).toHaveLength(1))
+    expect(mountedWorlds(view.container)).toEqual(['a', 'b'])
+  })
+
   it('preloads the next world, mounts it over the current one, and unmounts the old one only after the transition', async () => {
     const { handle, onChange, container } = setup()
     expect(mountedWorlds(container)).toEqual(['a'])
@@ -75,7 +93,8 @@ describe('WorldStage', () => {
     expect(ctx.from.dataset.world).toBe('a')
     expect(ctx.to.dataset.world).toBe('b')
     expect(ctx.container.contains(ctx.to)).toBe(true)
-    expect(ctx.toWorld).toBe(B)
+    expect([ctx.fromTheme, ctx.toTheme, ctx.title]).toEqual([null, null, 'World b'])
+    expect([ctx.durationMs, ctx.easing]).toEqual([1, 'linear'])
     expect(asked).toEqual([['portal', false]])
     // both layers are inert while the transition runs
     expect([ctx.from, ctx.to].map((el) => el.hasAttribute('inert'))).toEqual([true, true])

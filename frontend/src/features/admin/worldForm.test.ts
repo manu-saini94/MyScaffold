@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AdminWorld } from './types'
-import { EMPTY_DRAFT, draftFromWorld, fromLocalInput, slugify, toLocalInput, toWorldRequest, validateDraft } from './worldForm'
+import { EMPTY_DRAFT, GITHUB_MUSIC_ERROR, draftFromWorld, fromLocalInput, slugify, toLocalInput, toWorldRequest, validateDraft } from './worldForm'
 
 describe('slugify', () => {
   it('makes kebab-case slugs', () => {
@@ -34,6 +34,14 @@ describe('validateDraft', () => {
       )
     }
   })
+
+  it('refuses a GitHub link with a hint to pick a bundled song', () => {
+    const base = { ...EMPTY_DRAFT, title: 'T', slug: 's' }
+    for (const link of ['https://github.com/u/r/blob/main/frontend/mp3/a.mp3', 'https://raw.githubusercontent.com/u/r/main/a.mp3']) {
+      expect(validateDraft({ ...base, musicUrl: link }).musicUrl, link).toBe(GITHUB_MUSIC_ERROR)
+      expect(GITHUB_MUSIC_ERROR).toMatch(/GitHub/)
+    }
+  })
 })
 
 describe('toWorldRequest', () => {
@@ -62,5 +70,45 @@ describe('unlockAt with seconds', () => {
     const draft = draftFromWorld(world)
     expect(toWorldRequest({ ...draft, unlockAt: '2027-03-01T09:15' }).unlockAt).toBe(fromLocalInput('2027-03-01T09:15'))
     expect(toWorldRequest({ ...draft, unlockAt: '' }).unlockAt).toBeNull()
+  })
+})
+
+describe('chapter scene settings', () => {
+  const base = { ...EMPTY_DRAFT, title: 'T', slug: 's' }
+
+  it('sends every scene field, null for none, so a PUT clears what was stored', () => {
+    expect(toWorldRequest(base)).toMatchObject({
+      themeId: null,
+      layoutId: null,
+      transitionIn: null,
+      transitionMs: null,
+      transitionEasing: null,
+    })
+    const picked = { ...base, themeId: 'love-letter', layoutId: 'film-strip', transitionIn: 'portal', transitionMs: '1500', transitionEasing: 'ease-out' } as const
+    expect(toWorldRequest(picked)).toMatchObject({
+      themeId: 'love-letter',
+      layoutId: 'film-strip',
+      transitionIn: 'portal',
+      transitionMs: 1500,
+      transitionEasing: 'ease-out',
+    })
+  })
+
+  it('loads the stored settings into the draft', () => {
+    const world = { slug: 's', title: 'T', layout: 'FILM_STRIP', published: true, unlockAt: null, themeId: 'aurora-night', transitionMs: 900 } as AdminWorld
+    expect(draftFromWorld(world)).toMatchObject({ themeId: 'aurora-night', layoutId: '', transitionMs: '900', transitionEasing: '' })
+  })
+
+  it('sends the wallpaper, null for none (the theme background or the plain look), and loads it back', () => {
+    expect(toWorldRequest(base).wallpaper).toBeNull()
+    expect(toWorldRequest({ ...base, wallpaper: 'lotus-pond' }).wallpaper).toBe('lotus-pond')
+    const world = { slug: 's', title: 'T', layout: 'FILM_STRIP', published: true, unlockAt: null, wallpaper: 'sakura-spring' } as AdminWorld
+    expect(draftFromWorld(world).wallpaper).toBe('sakura-spring')
+    expect(draftFromWorld({ ...world, wallpaper: null }).wallpaper).toBe('')
+  })
+
+  it('accepts a duration within the engine bounds only', () => {
+    expect(validateDraft({ ...base, transitionMs: '1200' })).toEqual({})
+    for (const bad of ['50', '7000', '1.5', 'fast']) expect(validateDraft({ ...base, transitionMs: bad }).transitionMs, bad).toBeDefined()
   })
 })

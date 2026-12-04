@@ -32,7 +32,7 @@ function problem(code: string, status: number, extra: object = {}) {
 
 function unlockResolves(unlocked = true) {
   mocks.unlock.mockReturnValue({ unwrap: () => Promise.resolve(undefined) })
-  mocks.checkStatus.mockReturnValue({ unwrap: () => Promise.resolve({ unlocked }) })
+  mocks.checkStatus.mockReturnValue({ unwrap: () => Promise.resolve({ questionPassed: unlocked }) })
 }
 
 function unlockRejects(error: unknown) {
@@ -86,7 +86,7 @@ describe('UnlockScreen', () => {
     expect((screen.getByRole('button', { name: 'Unlock' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('happy path: sends the answer, blooms, then navigates to /who', async () => {
+  it('happy path: sends the answer, blooms, then navigates home', async () => {
     unlockResolves()
     renderScreen()
     await answer('Sample')
@@ -95,7 +95,7 @@ describe('UnlockScreen', () => {
     expect(screen.getByTestId('bloom')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toMatch(/Unlocked/)
     expect(mocks.navigate).not.toHaveBeenCalled()
-    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/who'), { timeout: 2000 })
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/'), { timeout: 2000 })
   })
 
   it('with reduced motion it still blooms (as a fade) and navigates', async () => {
@@ -104,7 +104,7 @@ describe('UnlockScreen', () => {
     renderScreen()
     await answer()
     expect(screen.getByTestId('bloom')).toBeTruthy()
-    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/who'), { timeout: 2000 })
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/'), { timeout: 2000 })
   })
 
   it('204 but the cookie did not stick: no bloom, a kind cookies message, form stays usable', async () => {

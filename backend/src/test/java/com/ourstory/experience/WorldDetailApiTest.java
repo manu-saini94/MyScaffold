@@ -6,27 +6,30 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** GET /api/worlds/{slug}: open, locked teaser, 404 without existence leak, 400 on bad slugs, admin preview. */
 class WorldDetailApiTest extends ExperienceTestBase {
 
     private static final java.util.Set<String> OPEN = set("slug", "title", "subtitle", "tagline", "layout",
             "themeAccent", "locked", "introText", "outroText", "musicUrl", "nextSlug", "serverTime", "moments",
-            "letters");
+            "letters", "sceneTheme", "sceneLayout", "transitionIn", "transitionMs", "transitionEasing", "wallpaper",
+            "videos");
     private static final java.util.Set<String> LOCKED = set("slug", "title", "subtitle", "layout", "themeAccent",
-            "locked", "unlockAt", "serverTime");
+            "locked", "unlockAt", "serverTime", "sceneTheme", "transitionIn", "transitionMs", "transitionEasing",
+            "wallpaper");
+    // lat and lng (the map layout) are always sent, null when the moment has no coordinates
     private static final java.util.Set<String> MOMENT = set("id", "sortOrder", "caption", "note", "happenedOn",
-            "place", "favourite", "media");
+            "place", "favourite", "media", "lat", "lng");
     private static final java.util.Set<String> MOMENT_MEDIA = set("mediaId", "mimeType", "width", "height",
             "lqip", "dominantColor", "takenAt");
 
-    private MvcResult world(String slug, Cookie cookie) throws Exception {
-        return mvc.perform(get("/api/worlds/" + slug).cookie(cookie)).andReturn();
+    private MvcResult world(String slug, RequestPostProcessor cookie) throws Exception {
+        return mvc.perform(get("/api/worlds/" + slug).with(cookie)).andReturn();
     }
 
     @Test
@@ -110,7 +113,7 @@ class WorldDetailApiTest extends ExperienceTestBase {
     @Test
     void lockedWorldOpensAtTheExactInstantButNotOneSecondBefore() throws Exception {
         place(FOREVER, newMedia());
-        Cookie before;
+        RequestPostProcessor before;
         clock.set(FOREVER_UNLOCK.minusSeconds(1));
         before = viewer();
         assertThat(fields(body(world("our-forever", before)))).isEqualTo(LOCKED);
@@ -125,7 +128,7 @@ class WorldDetailApiTest extends ExperienceTestBase {
     @Test
     void unknownAndUnpublishedWorldsAreIndistinguishable404s() throws Exception {
         newWorld("secret-draft", 30, false, null, null);
-        Cookie cookie = viewer();
+        RequestPostProcessor cookie = viewer();
 
         MvcResult unknown = world("no-such-world", cookie);
         MvcResult unpublished = world("secret-draft", cookie);
@@ -141,7 +144,7 @@ class WorldDetailApiTest extends ExperienceTestBase {
 
     @Test
     void malformedSlugsAre400WithoutInternals() throws Exception {
-        Cookie cookie = viewer();
+        RequestPostProcessor cookie = viewer();
         List<String> bad = List.of("Upper", "a--b", "-lead", "trail-", "under_score", "x".repeat(65), "a.b");
         for (String slug : bad) {
             MvcResult result = world(slug, cookie);

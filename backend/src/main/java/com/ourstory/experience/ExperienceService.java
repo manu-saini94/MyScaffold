@@ -1,5 +1,8 @@
 package com.ourstory.experience;
 
+import com.ourstory.admin.SceneDtos.SceneView;
+import com.ourstory.admin.SceneKind;
+import com.ourstory.admin.SceneService;
 import com.ourstory.content.MomentRepository;
 import com.ourstory.content.World;
 import com.ourstory.content.WorldRepository;
@@ -36,14 +39,16 @@ public class ExperienceService {
     private final MomentRepository moments;
     private final MediaRepository media;
     private final SettingsService settings;
+    private final SceneService scenes;
     private final Clock clock;
 
     public ExperienceService(WorldRepository worlds, MomentRepository moments, MediaRepository media,
-            SettingsService settings, Clock clock) {
+            SettingsService settings, SceneService scenes, Clock clock) {
         this.worlds = worlds;
         this.moments = moments;
         this.media = media;
         this.settings = settings;
+        this.scenes = scenes;
         this.clock = clock;
     }
 
@@ -61,8 +66,11 @@ public class ExperienceService {
         Map<String, MediaCard> cards = media.findCards(cardIds);
 
         Map<String, Integer> counts = moments.countsByWorld();
+        Scenes resolved = new Scenes(
+                scenes.views(SceneKind.THEME, all.stream().map(w -> w.scene().themeId()).toList()),
+                scenes.views(SceneKind.LAYOUT, all.stream().map(w -> w.scene().layoutId()).toList()));
         List<WorldCard> cardsOut = all.stream()
-                .map(w -> card(w, admin, now, cards, counts, previews)).toList();
+                .map(w -> card(w, admin, now, cards, counts, previews, resolved)).toList();
         return new Experience(now, settings.appTitle(), settings.tagline(),
                 settings.specialDate(), settings.easterEggNicknames(),
                 List.of(new Profile("her", settings.herName(), "viewer"),
@@ -70,16 +78,27 @@ public class ExperienceService {
                 hero(configuredHero, fallbackHero, cards), cardsOut, admin ? Boolean.TRUE : null);
     }
 
+    /** The resolved themes and layouts the cards point at, by id (one query each, none when nothing is set). */
+    private record Scenes(Map<String, SceneView> themes, Map<String, SceneView> layouts) {
+        SceneView theme(World w) {
+            return w.scene().themeId() == null ? null : themes.get(w.scene().themeId());
+        }
+
+        SceneView layout(World w) {
+            return w.scene().layoutId() == null ? null : layouts.get(w.scene().layoutId());
+        }
+    }
+
     private WorldCard card(World w, boolean admin, Instant now, Map<String, MediaCard> cards,
-            Map<String, Integer> counts, Map<String, List<String>> previews) {
+            Map<String, Integer> counts, Map<String, List<String>> previews, Scenes resolved) {
         if (!admin && WorldAccess.isTimeLocked(w, now)) {
             return new LockedWorldCard(w.slug(), w.title(), w.subtitle(), w.layout(), w.themeAccent(),
-                    w.sortOrder(), true, w.unlockAt());
+                    w.sortOrder(), true, w.unlockAt(), SceneService.teaser(resolved.theme(w)));
         }
         MediaCard cover = w.coverMediaId() == null ? null : cards.get(w.coverMediaId());
         return new OpenWorldCard(w.slug(), w.title(), w.subtitle(), w.tagline(), w.layout(), w.themeAccent(),
                 w.sortOrder(), false, counts.getOrDefault(w.id(), 0), cover == null ? null : ref(cover),
-                previews.getOrDefault(w.id(), List.of()));
+                previews.getOrDefault(w.id(), List.of()), resolved.theme(w), resolved.layout(w));
     }
 
     /** Hero ids from settings that a viewer may see (admin: all); stale or foreign ids simply fall away. */

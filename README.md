@@ -14,7 +14,7 @@ Status: **Phase 8 (ship)**. See `docs/decisions.md` for choices and open decisio
 ```
 backend/    Spring Boot app
 frontend/   React app
-docs/       decisions, Google Photos Picker notes
+docs/       decisions, sign-in (auth.md), themes.md, layouts.md, transitions.md, Google Photos Picker notes
 .env.example
 ```
 
@@ -29,7 +29,7 @@ cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 # Windows PowerShell: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
 # http://localhost:8080/actuator/health -> {"status":"UP"}
-# http://localhost:8080/api/auth/question -> your question (503 means .env or the dev profile is missing)
+# http://localhost:8080/api/auth/status -> {"signedIn":false,...} (sign in on :5173/login; see docs/auth.md)
 
 # terminal 2
 cd frontend
@@ -50,18 +50,21 @@ Copy `.env.example` to `.env` and fill in the values. Secrets come only from env
 
 | Variable | Purpose |
 |---|---|
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client (admin login, Photos Picker) |
-| `ADMIN_EMAIL` | The only account allowed into `/admin` |
-| `VIEWER_COOKIE_SECRET` | Key used to sign the viewer cookie |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client (sign-in for everyone, Photos Picker) |
+| `ALLOWED_EMAILS` | Comma-separated Google accounts that may sign in as viewers (see [docs/auth.md](docs/auth.md)) |
+| `ADMIN_EMAILS` | Comma-separated Google accounts that may sign in as admin (`/admin`); admins are viewers too |
+| `ADMIN_EMAIL` | Older single-admin form, used only when `ADMIN_EMAILS` is empty |
+| `VIEWER_COOKIE_SECRET` | Peppers the stored unlock answers (it signed the retired viewer cookie) |
 | `OURSTORY_DATA_DIR` | Folder for the database and cached photos (persistent volume in production) |
 
-The backend starts without the Google variables; the admin login is simply disabled.
+The backend starts without the Google variables; sign-in is simply disabled. With them, an empty `ALLOWED_EMAILS`
+plus `ADMIN_EMAILS` refuses to start. Google setup, step by step: [docs/auth.md](docs/auth.md).
 
 ## Deploy
 
-One process, one origin: the jar serves the React app and the API on `:8080`. Client routes (`/unlock`, `/who`,
+One process, one origin: the jar serves the React app and the API on `:8080`. Client routes (`/login`, `/private`,
 `/admin/**`, `/world/**`, `/story`, any extension-less non-API GET) answer `index.html`; `/api/**`, `/oauth2/**`,
-`/login/**`, `/logout`, `/actuator/**` and real files behave as before. `index.html` is `no-cache`, `/assets/**` is
+`/login/oauth2/**`, `/logout`, `/actuator/**` and real files behave as before. `index.html` is `no-cache`, `/assets/**` is
 `immutable` for a year.
 
 **Fat JAR (one command; needs Java 21 only, Node is downloaded into `backend/target/node`):**
@@ -92,7 +95,7 @@ The image runs as a non-root user (uid 10001) with `SPRING_PROFILES_ACTIVE=prod`
 |---|---|
 | `VIEWER_COOKIE_SECRET` | 32+ characters, not a placeholder (`change-me`, `changeme`, `secret`, `password`). Generate with `openssl rand -base64 48` |
 | `OURSTORY_UNLOCK_QUESTION`, `OURSTORY_UNLOCK_ANSWERS` | Seed the lock screen on first start (answers 4+ characters each); without them unlock answers 503 |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAIL` | All three together, or none (admin login off). A half-set Google config fails startup |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS` (or `ADMIN_EMAIL`), `ALLOWED_EMAILS` | The client id and secret together with at least one admin, or none (sign-in off). A half-set Google config, or one with both lists empty, fails startup |
 | `OURSTORY_DATA_DIR` | Persistent volume (`/data` in the image) |
 | `OURSTORY_TRUSTED_PROXIES` | Only when the proxy is not on loopback: regex of the proxy's address, for example `172\.18\.0\.\d{1,3}` |
 
@@ -112,7 +115,8 @@ answers lock everyone out of unlocking.
 `docker run --rm -v our-story-data:/data -v "$PWD":/backup alpine tar czf /backup/our-story-data.tgz -C /data .`
 A copy of a running H2 file can be inconsistent. Photos can be re-imported from Google Photos; the database cannot.
 
-**Rotating `VIEWER_COOKIE_SECRET`:** signs every viewer out AND invalidates the stored (peppered) unlock answers.
+**Rotating `VIEWER_COOKIE_SECRET`:** invalidates the stored (peppered) unlock answers, so nobody can pass the
+question until they are re-set (viewer sessions themselves are ended with "Sign out everyone").
 Start once with `OURSTORY_UNLOCK_FORCE_RESET=true` plus the question and answers (or re-set them in the admin
 settings), then remove the flag.
 

@@ -15,6 +15,12 @@ function Frozen({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+/**
+ * Every chapter shares one key: moving from one chapter to the next keeps the world route mounted, and its chapter
+ * stage runs the transition (features/scenes/SceneStage.tsx) instead of a remount.
+ */
+const outletKey = (pathname: string) => (pathname.startsWith('/world/') ? '/world' : pathname)
+
 /** App chrome. The launcher stays mounted under the world overlay so the shared-element transition can run both ways. */
 export function Shell() {
   const { kind, tone } = useParticleKind()
@@ -42,7 +48,7 @@ export function Shell() {
       <EasterEggs nicknames={nicknames ?? []} />
       <Header />
       <Launcher active={!covered} />
-      <AnimatePresence>{outlet && <Frozen key={location.pathname}>{outlet}</Frozen>}</AnimatePresence>
+      <AnimatePresence>{outlet && <Frozen key={outletKey(location.pathname)}>{outlet}</Frozen>}</AnimatePresence>
     </>
   )
 }

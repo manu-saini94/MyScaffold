@@ -5,6 +5,7 @@ import com.ourstory.common.UlidGenerator;
 import com.ourstory.settings.SettingsService;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -54,13 +55,20 @@ class AdminMediaController {
 
     /**
      * Removes the DB row and the files and drops the photo from the hero list (moments and world covers are
-     * handled by the foreign keys: moments cascade, covers become NULL). Never calls Google.
+     * handled by the foreign keys: moments cascade, covers become NULL). Never calls Google. A photo that is a
+     * theme's background is refused (409 {@code media-in-use} with {@code themes}): clearing it would leave the
+     * theme without the image its type requires, so the admin changes the theme first.
      */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable String id) {
         if (!UlidGenerator.isValid(id)) {
             throw ApiException.badRequest("Invalid media id");
+        }
+        List<String> themes = repository.findThemesWithBackground(id);
+        if (!themes.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "media-in-use", "This photo is the background of "
+                    + themes.size() + " theme(s). Change their background first.", Map.of("themes", themes));
         }
         if (!repository.deleteById(id)) {
             throw ApiException.notFound("Media");

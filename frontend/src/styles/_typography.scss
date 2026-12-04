@@ -1,11 +1,22 @@
 // Gradient fill for text: $gradient (default var(--gold-gradient)) clipped to the glyphs, solid var(--text) where
 // background-clip:text is unsupported. `-webkit-text-fill-color` (not `color`) carries the transparency, so a
 // module that sets `color: var(--text)` after the include keeps the gradient and still owns currentColor for icons.
+// Room for the script's tall ascenders (about 1.6em above the baseline) and descenders on glyphs painted by
+// background-clip: text, which shows nothing outside the box. The padding widens the painted box; the matching negative
+// margin keeps the layout where it was.
+@mixin script-clip-room {
+  padding-block: var(--script-room);
+  margin-block: calc(-1 * var(--script-room));
+}
+
+$clip-text: '(-webkit-background-clip: text) or (background-clip: text)';
+
 @mixin gold-text($gradient: var(--gold-gradient)) {
   color: var(--text);
 
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  @supports #{$clip-text} {
     background-image: $gradient;
+    @include script-clip-room;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -33,12 +44,21 @@
   }
 }
 
+// The heading face. Alex Brush's x-height is 0.320em against Great Vibes' 0.328em, and its capitals are 0.70em
+// against 0.75em: under the global `ex-height 0.5` its capitals would stand 4% shorter than the text's. 0.52 scales
+// it by 1.625, so its capitals (1.14em) match the Great Vibes ones (1.14em) and its x-height sits 4% above the text's:
+// the "slightly bolder, different hand" the owner asked for.
+@mixin heading-face {
+  font-family: var(--font-heading);
+  font-size-adjust: ex-height 0.52;
+}
+
 @mixin display-type($size: clamp(2rem, 1.2rem + 3.2vw, 3.6rem)) {
-  font-family: var(--font-display);
+  @include heading-face;
   font-weight: var(--display-weight);
   letter-spacing: var(--display-tracking);
-  font-size: $size;
-  line-height: 1.08;
+  font-size: max(1.125rem, $size);
+  line-height: 1.3;
   text-wrap: balance;
   // headings follow the theme (navy/teal by day, gold in midnight); gold-text alone stays explicitly gold
   @include gold-text(var(--display-gradient));
@@ -47,9 +67,108 @@
 
 @mixin eyebrow {
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: max(1.125rem, 0.72rem);
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   color: var(--text-muted);
+}
+
+// ---------- text alignment (docs/wallpapers-plan.md, Phase 3; tokens in _tokens.scss) ----------
+
+// A centred title: balanced lines and the same space above and below, with room for the swashes. Include it AFTER a
+// gradient fill (gold-text, display-type). Their clip room is set inside @supports, which comes later in the
+// cascade than plain declarations, so the block spacing is repeated there; otherwise it would be silently cancelled.
+@mixin title-spacing($space) {
+  // calc(0 - 0.3em) is invalid CSS (a bare 0 is not a length), so a zero space is written 0px
+  @if $space == 0 {
+    $space: 0px;
+  }
+  padding-block: var(--script-room);
+  margin-block: calc(#{$space} - var(--script-room));
+}
+
+@mixin title-block($space: var(--title-space)) {
+  text-align: center;
+  text-wrap: balance;
+  margin-inline: auto;
+  @include title-spacing($space);
+
+  @supports #{$clip-text} {
+    @include title-spacing($space);
+  }
+}
+
+// Running text: never justified (a script justifies badly), no orphaned last words.
+@mixin running-text {
+  text-align: start;
+  text-wrap: pretty;
+}
+
+// A letter's body: left-aligned at the letter measure, centred in its column, one paragraph rhythm.
+@mixin letter-measure {
+  @include running-text;
+  max-inline-size: var(--measure-letter);
+  margin-inline: auto;
+
+  > * + * {
+    margin-block-start: var(--paragraph-space);
+  }
+}
+
+// A letter's closing (valediction, name, date): centred like the title, on its own lines, set apart from the text.
+@mixin signoff {
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  line-height: 1.5;
+  margin-block-start: var(--signoff-space);
+}
+
+// The type of a caption: the script text face, never below 1.25rem. 1.6 lines (the body's) keep a deep "J" or "y"
+// off the tall capital under it (1.35 let them touch), and keep the line after a clamp clear of the last one shown.
+@mixin caption-text {
+  font-family: var(--font-body);
+  font-size: max(1.25rem, clamp(1rem, 0.9rem + 0.4vw, 1.35rem));
+  line-height: 1.6;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+// A caption under a photo: centred, never wider than the photo it sits with, stopped after --caption-lines lines.
+// Without line-clamp the caption shows whole (the readable fallback); the photo viewer always shows it whole.
+@mixin photo-caption($lines: var(--caption-lines)) {
+  @include caption-text;
+  display: block;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  text-align: center;
+
+  @supports (-webkit-line-clamp: 2) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: $lines;
+    overflow: hidden;
+    // The lines after the clamp are still painted, into the bottom padding (Edge 157): show the content box only,
+    // with 1em of swash room above and at the sides. At 1.7 lines the next line's tall loops start below the box
+    // and the last line's descenders end inside it (measured on Great Vibes in the masonry and the wall).
+    line-height: 1.7;
+    mask-image: linear-gradient(#000 0 0);
+    mask-repeat: no-repeat;
+    mask-origin: content-box;
+    mask-position: 50% -1em;
+    mask-size: calc(100% + 2em) calc(100% + 1em);
+  }
+}
+
+// A caption chip laid over a photo (absolutely placed): centred on the photo's axis, as wide as its text. Include it
+// last; it overrides a chip's start/end offsets.
+@mixin centred-chip {
+  inset-inline: 0;
+  inline-size: fit-content;
+  margin-inline: auto;
+  text-align: center;
+}
+
+// The same side margin left and right, and never less than a notch on either side.
+@mixin gutters {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
 }

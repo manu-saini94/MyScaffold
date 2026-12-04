@@ -49,8 +49,8 @@ function QuestionError({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-/** First screen: one question, one answer. A correct answer blooms the screen open and moves on to /who. */
-export function UnlockScreen() {
+/** The question step of /login: one question, one answer. A correct answer blooms the screen open and goes home. */
+export function UnlockScreen({ eyebrow = 'Just one question' }: { eyebrow?: string }) {
   const navigate = useNavigate()
   const reduced = useReducedMotion()
   const { data, error, isLoading, isError, refetch } = useGetQuestionQuery()
@@ -58,7 +58,7 @@ export function UnlockScreen() {
 
   useEffect(() => {
     if (phase !== 'bloom') return
-    const id = window.setTimeout(() => void navigate('/who'), BLOOM_MS)
+    const id = window.setTimeout(() => void navigate('/'), BLOOM_MS)
     return () => window.clearTimeout(id)
   }, [phase, navigate])
 
@@ -71,7 +71,7 @@ export function UnlockScreen() {
     if (isError || !data) return <QuestionError onRetry={() => void refetch()} />
     return (
       <div className={styles.block}>
-        <p className={styles.eyebrow}>Just one question</p>
+        <p className={styles.eyebrow}>{eyebrow}</p>
         <h1 className={`${styles.question} ${styles.heartbeat}`}>{data.question}</h1>
         <AnswerForm reduced={reduced} onUnlocked={() => setPhase('bloom')} onNotConfigured={() => setPhase('notConfigured')} />
       </div>

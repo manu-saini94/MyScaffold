@@ -1,7 +1,8 @@
 @use '../../styles/mixins' as *;
+@use '../../styles/typography' as *;
 
 // Handwriting without a webfont: the platform's script face, else the display serif in italic.
-$script: 'Segoe Print', 'Bradley Hand', 'Snell Roundhand', 'Dancing Script', 'Comic Neue', cursive;
+$script: 'Great Vibes', 'Segoe Print', 'Bradley Hand', 'Snell Roundhand', 'Dancing Script', 'Comic Neue', cursive;
 $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
 .layout {
@@ -16,8 +17,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 
 .hint {
   margin: 0 0 var(--space-3);
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
+  font-size: max(1.125rem, 0.8rem);
   color: var(--world-ink-muted);
   text-align: center;
 }
@@ -142,7 +142,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   padding: 0 30px; // clear of the lens button
   overflow: hidden;
   font-family: $script;
-  font-size: 0.98rem;
+  font-size: max(1.125rem, 0.98rem);
   line-height: 37px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -191,10 +191,11 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 }
 
 .backCaption {
-  font-size: 1.2rem;
-  line-height: 1.25;
+  font-size: max(1.25rem, 1.2rem);
+  line-height: 1.3;
   -webkit-background-clip: text;
   background-clip: text;
+  @include script-clip-room;
   color: transparent;
   // ink with a glint of gold, always legible on the paper
   background-image: linear-gradient(
@@ -209,7 +210,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  font-size: 0.92rem;
+  font-size: max(1.25rem, 0.92rem);
   line-height: 26px;
 }
 
@@ -217,9 +218,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   margin-top: auto;
   padding-right: 28px; // clear of the lens button
   font-family: var(--font-body);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: max(1.125rem, 0.7rem);
   color: var(--paper-ink-muted);
 }
 
@@ -271,7 +270,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 
 .tally {
   font-family: $script;
-  font-size: 1.05rem;
+  font-size: max(1.125rem, 1.05rem);
   color: var(--world-ink);
 }
 

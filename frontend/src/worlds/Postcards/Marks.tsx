@@ -15,7 +15,10 @@ const HOLES: [number, number][] = [
 ]
 const PERFORATED = `M0 0H${W}V${H}H0Z${HOLES.map(([cx, cy]) => `M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0`).join('')}`
 
-/** A perforated stamp in the world's accent colour. */
+/**
+ * A perforated stamp in the world's accent colour. It carries no lettering: at stamp size the script could never reach
+ * the legible 18px floor, so the heart says it alone.
+ */
 export function Stamp() {
   const clip = useId()
   return (
@@ -33,48 +36,23 @@ export function Stamp() {
           d="M30 50c-9-6.5-14-11-14-17.2 0-4.1 3.1-7 6.7-7 3 0 5.6 1.8 7.3 4.4 1.7-2.6 4.3-4.4 7.3-4.4 3.6 0 6.7 2.9 6.7 7C44 39 39 43.5 30 50z"
           className={styles.stampHeart}
         />
-        <text x="30" y="20" textAnchor="middle" className={styles.stampText}>
-          LOVE
-        </text>
-        <text x="30" y="61" textAnchor="middle" className={styles.stampText}>
-          ∞
-        </text>
       </g>
     </svg>
   )
 }
 
-/** A round postmark with the place on its rim, the date (`02 MAR 2019`) in two lines in the middle and wavy cancellation lines. */
-export function Postmark({ place, date }: { place: string | null; date: string | null }) {
-  const arc = useId()
-  const rim = (place ?? 'With love').toUpperCase().slice(0, 22)
+/**
+ * A round postmark with wavy cancellation lines and a heart in the middle. It carries no lettering: the place and date
+ * would need about 24 user units to reach the 18px floor on a 28-unit rim, so they show on the card itself instead
+ * (the address line and the back).
+ */
+export function Postmark() {
   return (
     <svg className={styles.postmark} viewBox="0 0 168 84" aria-hidden="true">
-      <defs>
-        <path id={arc} d="M14 42a28 28 0 0 1 56 0" />
-      </defs>
       <g className={styles.postmarkInk}>
         <circle cx="42" cy="42" r="35" fill="none" strokeWidth="1.6" />
         <circle cx="42" cy="42" r="23" fill="none" strokeWidth="0.9" />
-        <text className={styles.postmarkRim}>
-          <textPath href={`#${arc}`} startOffset="50%" textAnchor="middle">
-            {rim}
-          </textPath>
-        </text>
-        {date ? (
-          <text textAnchor="middle" className={styles.postmarkDate}>
-            <tspan x="42" y="41">
-              {date.slice(0, 6)}
-            </tspan>
-            <tspan x="42" y="50">
-              {date.slice(7)}
-            </tspan>
-          </text>
-        ) : (
-          <text x="42" y="46" textAnchor="middle" className={styles.postmarkDate}>
-            ♥
-          </text>
-        )}
+        <path className={styles.postmarkHeart} d="M42 52c-6-4.3-9.3-7.3-9.3-11.5 0-2.7 2-4.7 4.4-4.7 2 0 3.8 1.2 4.9 2.9 1.1-1.7 2.9-2.9 4.9-2.9 2.4 0 4.4 2 4.4 4.7 0 4.2-3.3 7.2-9.3 11.5z" />
         {[24, 34, 44, 54, 64].map((y) => (
           <path key={y} d={`M80 ${y}q8-6 16 0t16 0t16 0t16 0t16 0`} fill="none" strokeWidth="1.3" />
         ))}

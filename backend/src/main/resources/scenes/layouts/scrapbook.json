@@ -1,0 +1,18 @@
+{
+  "id": "scrapbook",
+  "name": "Scrapbook",
+  "definition": {
+    "layout": "scrapbook",
+    "mobileFallback": "masonry",
+    "params": {
+      "shadow": "soft",
+      "captionPosition": "below",
+      "captionStyle": "static",
+      "hoverEffect": "tilt",
+      "entranceAnimation": "stagger",
+      "tape": true,
+      "tilt": 6,
+      "doodles": true
+    }
+  }
+}

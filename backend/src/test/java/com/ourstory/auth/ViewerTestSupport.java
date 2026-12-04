@@ -3,6 +3,7 @@ package com.ourstory.auth;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
@@ -10,12 +11,17 @@ import java.time.Instant;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.OidcLoginRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/** Shared helpers for the real-cookie, real-CSRF viewer tests (no csrf() shortcut). */
+/**
+ * Shared helpers for the real-CSRF viewer tests (no csrf() shortcut). A viewer is a Google (OIDC) session with
+ * ROLE_VIEWER; "unlocked" means that session also passed the shared question.
+ */
 final class ViewerTestSupport {
 
     static final String ANSWER = "Sample";
@@ -35,6 +41,30 @@ final class ViewerTestSupport {
     static OidcLoginRequestPostProcessor admin() {
         return oidcLogin().idToken(t -> t.claim("email", "me@example.com"))
                 .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+    }
+
+    /** A signed-in Google viewer (allowlisted email, ROLE_VIEWER): the login stamp, but no question pass. */
+    static RequestPostProcessor viewer() {
+        OidcLoginRequestPostProcessor login = oidcLogin()
+                .idToken(t -> t.claim("email", "viewer@example.com").claim("given_name", "Sample"))
+                .authorities(new SimpleGrantedAuthority("ROLE_VIEWER"));
+        return request -> {
+            ViewerSessions.stampLogin(request);
+            return login.postProcessRequest(request);
+        };
+    }
+
+    /** The signed-in viewer on a given server session (where the question pass lives). */
+    static RequestPostProcessor signedIn(MockHttpSession session) {
+        return request -> {
+            request.setSession(session);
+            return viewer().postProcessRequest(request);
+        };
+    }
+
+    /** POST /api/auth/unlock as a signed-in viewer on a fresh session, with real CSRF and a given client IP. */
+    static MockHttpServletRequestBuilder unlockPost(MockMvc mvc, String ip, String body) throws Exception {
+        return csrfPost(mvc, "/api/auth/unlock", ip, body).with(signedIn(new MockHttpSession()));
     }
 
     static String xsrf(MockMvc mvc) throws Exception {
@@ -68,9 +98,11 @@ final class ViewerTestSupport {
         return "{\"answer\":\"" + answer + "\"}";
     }
 
-    /** Unlocks for real and returns the os_viewer cookie. */
-    static Cookie unlockedCookie(MockMvc mvc, String ip) throws Exception {
-        return mvc.perform(csrfPost(mvc, "/api/auth/unlock", ip, unlockBody(ANSWER))).andReturn().getResponse()
-                .getCookie(ViewerCookies.NAME);
+    /** Signs a viewer in, answers the question for real, and returns that viewer on that session. */
+    static RequestPostProcessor unlockedViewer(MockMvc mvc, String ip) throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mvc.perform(csrfPost(mvc, "/api/auth/unlock", ip, unlockBody(ANSWER)).with(signedIn(session)))
+                .andExpect(status().isNoContent());
+        return signedIn(session);
     }
 }

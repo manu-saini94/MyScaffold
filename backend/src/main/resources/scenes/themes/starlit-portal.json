@@ -1,0 +1,93 @@
+{
+  "id": "starlit-portal",
+  "name": "Starlit Portal",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#eef1fb",
+        "bgAlt": "#e4e8fa",
+        "surface": "#ffffff",
+        "accent": "#0e7490",
+        "accent2": "#9a7a1f",
+        "text": "#1d2240",
+        "glow": "#22b8cf"
+      },
+      "dark": {
+        "bg": "#0a0d24",
+        "bgAlt": "#0f1438",
+        "surface": "#141a3a",
+        "accent": "#5ee7ff",
+        "accent2": "#ffd86b",
+        "text": "#eef1ff",
+        "glow": "#7df3ff"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#ffffff",
+              "at": 0
+            },
+            {
+              "color": "#e4e8fa",
+              "at": 60
+            },
+            {
+              "color": "#d5dbf5",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#1d2457",
+              "at": 0
+            },
+            {
+              "color": "#0f1438",
+              "at": 55
+            },
+            {
+              "color": "#05071a",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "starfield",
+      "density": 0.8,
+      "speed": 0.5,
+      "color": {
+        "light": "#0e7490",
+        "dark": "#a5f3ff"
+      },
+      "params": {
+        "runeRing": true
+      }
+    },
+    "overlays": [
+      {
+        "fx": "bloom",
+        "intensity": 0.3
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "portal",
+    "defaultTransitionMs": 1400,
+    "motion": "high"
+  }
+}

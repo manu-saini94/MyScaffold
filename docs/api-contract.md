@@ -22,6 +22,7 @@ is no CORS configuration and cookies are same-site.
 | `GET /api/auth/question`, `GET /api/auth/status`, `POST /api/auth/unlock`, `POST /api/auth/lock` | allowed | allowed | allowed |
 | `/api/experience`, `/api/worlds/**`, `/api/media/**` | 401 | allowed | allowed |
 | `/api/admin/**` | 401 | 403 | allowed |
+| `GET`/`HEAD` `/playground`, `/playground/**` (the admin's transition playground, in any letter case; its data is `/api/admin/**`) | 401 | 403 | `200 index.html` |
 | `/actuator/health`, `/oauth2/**`, `/login/**`, `/error`, static assets | allowed | allowed | allowed |
 | `GET`/`HEAD` of an SPA route: extension-less path whose first segment is not `api`, `oauth2`, `login`, `logout`, `actuator`, `assets` or `error` (`/unlock`, `/who`, `/admin/**`, `/world/**`, `/story`, ...) | `200 index.html` (`no-cache`) | same | same |
 | anything else | 401 (anonymous) / 403 | 403 | 403 |
@@ -64,7 +65,7 @@ response bodies or rejected input values. Extra members by case:
 | Unknown or hidden resource | 404 `not-found` | none |
 | Duplicate world slug | 409 `slug-conflict` | none |
 | Google must be (re)connected | 409 `google-reconnect-required` | `authorizeUrl` |
-| Semantic problems (bad order list, unknown media, duplicate media, too many moments, unknown letter world) | 422 `invalid-order`, `unknown-media`, `duplicate-media`, `too-many-moments`, `unknown-world` | moments: `missingMediaIds` for `unknown-media` |
+| Semantic problems (bad order list, unknown media, duplicate media, too many moments, unknown letter world, unreadable theme palette) | 422 `invalid-order`, `unknown-media`, `duplicate-media`, `too-many-moments`, `unknown-world`, `unreadable-palette` | moments: `missingMediaIds` for `unknown-media` |
 | The world or photos changed while saving moments | 409 `moments-conflict` | none |
 | Unlock wrong answer | 401 `unlock-failed` | `attemptsRemaining` |
 | Unlock rate limited | 429 `too-many-attempts` | `retryAfterSeconds` (and `Retry-After` header) |
@@ -195,7 +196,14 @@ Rules:
 
 - Unknown slug, and (for viewers) an unpublished world: `404` with an IDENTICAL body (no existence leak).
 - LOCKED world (viewers): `200`, teaser only:
-  `{"slug","title","subtitle","layout","themeAccent","locked":true,"unlockAt","serverTime"}`.
+  `{"slug","title","subtitle","layout","themeAccent","locked":true,"unlockAt","serverTime","sceneTheme","transitionIn","transitionMs","transitionEasing","wallpaper"}`.
+  Field set (locked): `slug, title, subtitle, layout, themeAccent, locked, unlockAt, serverTime, sceneTheme,
+  transitionIn, transitionMs, transitionEasing, wallpaper`. `sceneTheme` is the LOOK of the chapter's theme only
+  (`{"definition": {...}}`: no id, name, song or photo background; a `live` background of drawn wallpapers stays, it
+  is the app's own drawing, while a `live` background with an uploaded video in either mode becomes `solid` in the
+  palette's `bg` of each mode), or `null` when the chapter has none. A drawn `wallpaper` shows on the teaser too, for
+  the same reason; an uploaded video (`video:<id>`) is sent as `null`. A locked teaser never carries `sceneLayout` or
+  `videos`.
 - Open world: `200`
 
 ```json
@@ -210,23 +218,44 @@ Rules:
       "id": "01K...", "sortOrder": 1, "caption": "First coffee", "note": "back of the polaroid",
       "happenedOn": "2019-03-02", "place": "Pune", "favourite": true,
       "media": {"mediaId": "01K...", "mimeType": "image/jpeg", "width": 4000, "height": 3000,
-                "lqip": "data:image/jpeg;base64,...", "dominantColor": "#a1b2c3", "takenAt": "2019-03-02T10:15:00Z"}
+                "lqip": "data:image/jpeg;base64,...", "dominantColor": "#a1b2c3", "takenAt": "2019-03-02T10:15:00Z"},
+      "lat": 18.52, "lng": 73.86
     }
   ],
   "letters": [
     {"id": "01K...", "title": "For you", "body": "# raw **markdown**", "revealTrigger": "WORLD_OUTRO"}
-  ]
+  ],
+  "sceneTheme": {"id": "twilight-blend", "name": "Twilight Blend", "definition": {}},
+  "sceneLayout": {"id": "masonry", "name": "Masonry", "definition": {"layout": "masonry"}},
+  "transitionIn": "shutter", "transitionMs": 1800, "transitionEasing": "back-out",
+  "wallpaper": "lotus-pond"
 }
 ```
 
-Field set (open): `slug, title, subtitle, tagline, layout, themeAccent, locked, introText, outroText, musicUrl, nextSlug, serverTime, moments, letters` (+ `adminPreview` for admins only when the world is locked or unpublished).
+Field set (open): `slug, title, subtitle, tagline, layout, themeAccent, locked, introText, outroText, musicUrl, nextSlug, serverTime, moments, letters, sceneTheme, sceneLayout, transitionIn, transitionMs, transitionEasing, wallpaper, videos` (+ `adminPreview` for admins only when the world is locked or unpublished).
+
+- `sceneTheme` / `sceneLayout`: the chapter's RESOLVED scene theme and layout (`{id, name, definition}`), each `null`
+  when the chapter has none (then `layout` applies, and the chapter looks as before).
+- `transitionIn` (a transition id), `transitionMs` (100..6000) and `transitionEasing` (an easing id): the chapter's OWN
+  entrance settings, each `null` when unset, on the open AND the locked shape. They are UNRESOLVED: the client falls
+  back to the theme's `defaultTransition` / `defaultTransitionMs`, then the effect's own length and easing; with no id
+  anywhere it plays the crossfade (`docs/transitions.md`).
+- `wallpaper`: the chapter's live wallpaper (one of the 15 ids in `docs/wallpapers.md`, or `video:<id>` for an
+  uploaded video), `null` when unset. It is UNRESOLVED like the transition: the client draws the theme with its
+  background replaced by the wallpaper in both modes, or, with no theme, the plain look over the wallpaper.
+- `videos`: the uploaded videos the chapter shows (its own wallpaper and its theme's live background), each
+  `{"id","width","height","tones":["#rrggbb","#rrggbb","#rrggbb"]}` (top, centre and bottom of the first frame, which
+  the client counts in the contrast check through the veil). Empty when there are none.
 
 - `moments` and `letters` are ordered by `sortOrder`. `letters` are those of this world only.
+- A moment's `lat` and `lng` (the map layout) are both `null` when it has no coordinates. **For a viewer they are
+  rounded to 2 decimals** (about 1.1 km), so a precise spot such as a home never leaves the server; the admin's
+  preview here, and the admin moments API, return the precise values.
 - `nextSlug` is the next PUBLISHED world in display order (it may be locked; show it as a teaser) or `null` for the last.
 - `revealTrigger`: `WORLD_OUTRO` (reveal after the outro) or `SEALED_ICON` (reveal by opening a sealed icon).
 - **Letter bodies are RAW markdown.** The server never renders HTML. The client MUST render it with a safe renderer
   (no raw HTML, no `innerHTML`/`dangerouslySetInnerHTML` with unsanitised output).
-- `musicUrl` is an `https` URL, a same-origin bundled song path (`/assets/music/<name>.mp3`, see 4.4), or `null`. Nullable fields: `subtitle, tagline, themeAccent, introText, outroText, musicUrl, nextSlug, caption, note, happenedOn, place, takenAt`.
+- `musicUrl` is an `https` URL, a same-origin bundled song path (`/assets/music/<name>.mp3`, see 4.4), or `null`. Nullable fields: `subtitle, tagline, themeAccent, introText, outroText, musicUrl, nextSlug, caption, note, happenedOn, place, takenAt, lat, lng, sceneTheme, sceneLayout, transitionIn, transitionMs, transitionEasing, wallpaper`.
 - ADMIN: locked or unpublished worlds come back in the open shape with `"adminPreview": true`; `locked` is `false`.
 
 ### 3.3 `GET /api/media/{id}/{size}`
@@ -248,6 +277,18 @@ Use `<img src="/api/media/{id}/thumb">` (cookie authenticated). Use `lqip` as th
 
 ## 4. Admin API (`/api/admin/**`: admin session; viewers get 403, anonymous 401; mutating calls need CSRF)
 
+### 3.4 `GET /api/media/{id}/video` and `GET /api/media/{id}/poster`
+
+An uploaded video wallpaper and its poster (`docs/wallpapers.md`, "Your own videos").
+- Who: an admin always; a viewer only while a PUBLISHED chapter that is open now shows the video (as its own
+  wallpaper, or through its theme's `live` background when the chapter has no wallpaper of its own). Anything else, a locked chapter included, is `404` exactly
+  like an unknown id. Anonymous: `401`.
+- `/video`: `Content-Type: video/mp4` (fixed by the server), `X-Content-Type-Options: nosniff`, `Accept-Ranges: bytes`,
+  `Cache-Control: private, max-age=31536000, immutable`. One byte range (`bytes=a-b`, `bytes=a-`, `bytes=-n`): `206`
+  with `Content-Range`, the end clamped to the file. A range starting at or past the end, or `bytes=-0`: `416` with
+  `Content-Range: bytes */<size>`. Several ranges, another unit or a malformed header: the whole file, `200`.
+- `/poster`: the stored JPEG or PNG (its checked type), `nosniff`, `Cache-Control: private, max-age=300`.
+
 ### 4.1 Session
 - `GET /api/admin/me` -> `{"email","name","admin":true,"pickerConnected":false}`
 - Login: browser navigation to `/oauth2/authorization/google`. Non-admin Google accounts are signed out at once (403 page).
@@ -267,7 +308,7 @@ Use `<img src="/api/media/{id}/thumb">` (cookie authenticated). Use `lqip` as th
 - `DELETE /api/admin/media/{id}` -> `204` (row and files; its moments go with it; a cover is cleared; the id is also removed from the `heroMediaIds` setting). `404` unknown.
 
 ### 4.4 Worlds
-World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, coverMediaId, themeAccent, sortOrder, unlockAt, introText, outroText, musicUrl, published, momentCount, createdAt, updatedAt`.
+World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, coverMediaId, themeAccent, sortOrder, unlockAt, introText, outroText, musicUrl, published, momentCount, createdAt, updatedAt, themeId, layoutId, transitionIn, transitionMs, transitionEasing, wallpaper` (the scene settings are `null` when unset).
 
 - `GET /api/admin/worlds` -> list (all worlds, published or not, by sort order).
 - `GET /api/admin/worlds/{id}` -> one. `404` unknown.
@@ -275,8 +316,11 @@ World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, cov
   `{"slug","title","subtitle","tagline","layout","coverMediaId","themeAccent","unlockAt","introText","outroText","musicUrl","published"}`.
   Required: `slug` (kebab, <=64), `title` (<=120), `layout`. `subtitle/tagline` <=200, `introText/outroText` <=2000,
   `themeAccent` `#rrggbb`, `musicUrl` <=500, EITHER https (no userinfo `user@`, spaces, quotes, `<`, `>`, backslashes or
-  control characters) OR a bundled song path matching exactly `^/assets/music/[a-z0-9][a-z0-9-]*\.(mp3|m4a|ogg|opus)$`
-  (no `..`, `//`, query or fragment; the files live in `frontend/public/assets/music/`), `unlockAt` ISO instant or `null` (open), `published` defaults to true on create.
+  control characters; not GitHub: `github.com`, `githubusercontent.com` or a subdomain, any case, is refused because a
+  `/blob/` link is an HTML page and raw links leave the origin) OR a bundled song path matching exactly
+  `^/assets/music/[a-z0-9][a-z0-9-]*\.(mp3|m4a|ogg|opus)$` (no `..`, `//`, query or fragment; the source files live in
+  `frontend/mp3/` under their own names and the build serves them as `/assets/music/<slug>`, see
+  `frontend/plugins/bundledSongs.ts`; V12 rewrote stored GitHub links), `unlockAt` ISO instant or `null` (open), `published` defaults to true on create.
   `409` duplicate slug; `422 unknown-media` for a missing cover.
 - `PUT /api/admin/worlds/{id}` -> update (same body; sort order unchanged). Presence matters for two fields:
 
@@ -284,8 +328,16 @@ World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, cov
   |---|---|---|---|
   | `published` | keeps the stored value | same as omitted (keeps) | sets it |
   | `unlockAt` | keeps the stored value | CLEARS it (always open) | sets it |
+  | `themeId`, `layoutId`, `transitionIn`, `transitionMs`, `transitionEasing`, `wallpaper` | keeps the stored value | CLEARS it | sets it |
 
-  Every other field is replaced by what is sent (omitted = cleared). `404` when the world does not exist.
+  Every other field is replaced by what is sent (omitted = cleared). The scene settings are accepted on `POST` too.
+  `wallpaper` is one of the 15 wallpaper ids (`docs/wallpapers.md`), by its exact name, or `video:<id>` with an
+  upper-case ULID; anything else (another string, an ordinal such as `0` or `"14"`, the constant name, padding or
+  stray characters) is `400 validation-failed` with `field: "wallpaper"` (the database CHECK, V14, says the same). A
+  video that is not uploaded here, or has no poster yet, is `422 unknown-video` with `errors: [{"field":
+  "wallpaper", ...}]`. A chapter whose theme cannot be read on its wallpaper's wash (a video: its tones through the
+  veil), not even in black or white, is refused: `422 unreadable-palette` with `modes` and
+  `errors: [{"field": "wallpaper", ...}]`. `404` when the world does not exist.
 - `DELETE /api/admin/worlds/{id}?confirm=true` -> `204`. Removes the world and its moments; its letters are KEPT with
   `worldId: null` (and are not shown to viewers). Without `confirm=true`: `400 confirmation-required`
   (`momentCount`, and a `detail` saying moments will be removed and letters kept). Unknown id `404`.
@@ -310,6 +362,62 @@ Letter: `{id, worldId (nullable), title (<=160), body (<=20000, raw markdown), r
 - `PUT /api/admin/settings` partial update of any of `appTitle, tagline, specialDate (YYYY-MM-DD), herName, myName, easterEggNicknames (<=10), heroMediaIds (<=10 ULIDs), unlockQuestion`, plus write-only `unlockAnswers` (1 to 10 strings; replaces all). Returns the same view as GET. Changing the question or answers to DIFFERENT values signs every viewer out; sending the same ones again changes nothing. `unlockAnswers` entries need at least 4 characters once case and spaces are ignored (max 100). `heroMediaIds` must be unique ids of existing photos. Unknown keys (including the removed `defaultTheme` and `defaultPalette`) and invalid values: `400` with the `errors` array (`field` is the setting name).
 - `POST /api/admin/settings/sign-out-everyone` -> `204`; every viewer cookie stops working (this is the revoke).
 - `POST /api/admin/auth/reset-rate-limits` -> `204`. Clears the per-client and global unlock failure counters (use after a lockout; otherwise it clears when the window slides).
+
+### 4.8 Themes and layouts (`/api/admin/themes`, `/api/admin/layouts`)
+Scene object: `{id, name, builtIn, basedOn, definition, usedBy, createdAt, updatedAt}` plus, for THEMES only,
+`contrastWarnings: [{mode, role, change, own, used}]` (`role`: `text`, `muted`, `link`, `button`, `heading1`,
+`heading2`; `change`: `nudged` or `replaced`): the text colours the engine adjusts so they read (WCAG AA). Layout
+responses have no `contrastWarnings` member.
+
+- `GET` list / `GET /{id}`; `POST /{id}/duplicate` (body optional `{id, name}`) -> `201` + `Location`;
+  `PUT /{id}` `{name, definition}` (custom only, else `409 built-in-read-only`); `DELETE /{id}` -> `204`
+  (custom only; `409 scene-in-use` with `usedBy` while a chapter uses it); `POST /{id}/reset` (a copy back to its
+  built-in; `409 no-preset` when it has none).
+- Definitions are parsed strictly (`400 validation-failed`, full paths such as `definition.palette.dark.accent`).
+- A theme background is `solid`, `gradient`, `image` or `live`. `live`: `{"type":"live","value":{"light":"<id>",
+  "dark":"<id>"}}`, each one of the 15 wallpaper ids (`docs/wallpapers.md`) or `video:<id>`, never animated; its wash
+  counts as background tones in the contrast check (tone names `wallpaper 1..3`; a video's three sampled tones at 45%
+  over `bg`, as the veil shows them). A video that is not uploaded here, or has no poster yet, is `400
+  validation-failed` at `definition.background.value.<mode>`.
+- Theme audio `src` is a bundled song only: exactly `^/assets/music/[a-z0-9][a-z0-9-]*\.(mp3|m4a|ogg|opus)$`. Unlike
+  a chapter's `musicUrl`, an https URL is refused (no viewer request may reach a third party). V11 dropped such songs
+  from themes stored before the rule.
+- A theme whose body text reads on every tone in neither colour, not even black or white, in some mode is refused:
+  `422 unreadable-palette` with `modes: ["dark"]`. So is a theme save or reset that would leave a chapter on it
+  unreadable over that chapter's own wallpaper: `422 unreadable-palette` with `modes` and `usedBy` (the chapters'
+  slugs). Everything else the engine fixes is a warning, never a refusal.
+  `POST /api/admin/config/import` refuses the same palettes as `400 validation-failed` at
+  `themes[i].definition.palette.<mode>`.
+- Config export/import (`/api/admin/config/export`, `/api/admin/config/import`): each `chapters[]` entry carries
+  `slug, themeId, layoutId, transitionIn, transitionMs, transitionEasing, wallpaper`; an import refuses a chapter whose
+  theme (from the file or stored) cannot be read on its wallpaper at `chapters[i].wallpaper`, and an imported theme
+  that would leave a stored chapter (one the file does not list) unreadable over its wallpaper at
+  `themes[i].definition`. A file exported before wallpapers has no `wallpaper` key: importing it clears the
+  wallpaper of every chapter it lists. Videos are files and are NOT in the export: a `video:<id>` travels as that
+  reference only, and an import refuses one this server does not have (`chapters[i].wallpaper`,
+  `themes[i].definition.background.value.<mode>`).
+
+### 4.9 Video wallpapers (`/api/admin/videos`)
+
+- `GET /api/admin/videos` -> the videos, newest first: `{"id","name","width","height","durationMs","hasAudio",
+  "sizeBytes","ready","tones","createdAt","usedBy":{"themes":[...],"chapters":[...]}}`. `ready`: the poster and tones
+  are set, so it can be chosen.
+- `POST /api/admin/videos?name=<label>` with the raw MP4 (or iPhone QuickTime .MOV, brand `qt  `) as the body
+  (`Content-Type: video/mp4`; anything else `415`) -> `201` and the video. This route alone takes up to 50 MiB (counted while the body is read: `413` past it,
+  and nothing is kept); every other admin route keeps 1 MiB. The file is checked and cleaned before it is kept
+  (`docs/wallpapers.md`); a file that is not kept is `422 unsupported-video` with `reason`: `not-mp4`, `malformed`,
+  `fragmented`, `hevc` (the detail says to set the iPhone camera, or export, to "Most Compatible"), `codec` (also a sound format other than AAC or PCM), `tracks` (no
+  picture track, or two), `too-long` (over 60 s),
+  `too-large` (over 1920x1080) or `metadata`. `name`: 1 to 80 characters, no control characters (`400` otherwise); it
+  is only a label, the file is stored under the server's id. `507 disk-full` when the data volume is nearly full;
+  `409 upload-in-progress` while another upload runs (one at a time).
+- `POST /api/admin/videos/{id}/poster?top=#rrggbb&centre=#rrggbb&bottom=#rrggbb` with a raw JPEG or PNG
+  (`Content-Type: image/jpeg|image/png`, at most 1 MiB, no larger than the video) -> `200` and the video, now
+  `ready`. The type is read from the bytes; the image is stripped of its metadata like a photo. `400` for tones that
+  are not lower-case `#rrggbb` or an image that is not a JPEG or PNG; `404` for an unknown video.
+- `PATCH /api/admin/videos/{id}` `{"name"}` -> `200`.
+- `DELETE /api/admin/videos/{id}` -> `204`, the files go too. `409 video-in-use` with
+  `usedBy: {"themes": [...], "chapters": [...]}` while a theme or a chapter shows it; `404` when unknown.
 
 ---
 

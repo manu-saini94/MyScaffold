@@ -1,13 +1,15 @@
 /** Music shared by the worlds, story mode and the admin: the URL rule, bundled songs, volume ramps and the mute switch. */
+import bundledSongs from 'virtual:bundled-songs'
 
 export const MUTE_KEY = 'our-story-music-muted'
 export const MUSIC_VOLUME = 0.7
 const MAX_LENGTH = 500
 
-/** Songs shipped in frontend/public/assets/music/ (served same-origin from /assets/music/). */
-// Songs served from frontend/public/assets/music/ (copied into the jar). None are bundled right now: the owner keeps
-// the source files in frontend/mp3/, which the app does not serve. Add an entry here when a file lands in public.
-export const BUNDLED_SONGS: readonly { path: string; label: string }[] = []
+/**
+ * The songs in frontend/mp3/, served same-origin at /assets/music/<slug> in dev and copied into the jar by the build
+ * (plugins/bundledSongs.ts). Sorted by label.
+ */
+export const BUNDLED_SONGS: readonly { path: string; label: string }[] = bundledSongs
 
 // Mirrors ContentDtos.MUSIC_URL on the server (which stays the authority).
 const SONG_PATH = /^\/assets\/music\/[a-z0-9][a-z0-9-]*\.(?:mp3|m4a|ogg|opus)$/
@@ -21,10 +23,33 @@ function hasControlCharacter(value: string): boolean {
   return false
 }
 
-/** An https URL (no userinfo, spaces, quotes, brackets, backslashes, control characters) or a bundled song path. */
+/**
+ * A song bundled with the app, served same-origin: the only audio a theme may name (ContentDtos.SONG_PATH), since no
+ * viewer request may reach a third party.
+ */
+export function isSongPath(raw: string): boolean {
+  return SONG_PATH.test(raw)
+}
+
+// Mirrors ContentDtos.NOT_GITHUB: GitHub (and its file hosts) never serve a song the app may play.
+const GITHUB_HOST = /^https:\/\/(?:[a-z0-9_-]+\.)*(?:github\.com|githubusercontent\.com)\.?(?:[:/?#]|$)/i
+
+/**
+ * A link to GitHub or one of its file hosts. A github.com/.../blob/... link is a web page, not audio, so the player
+ * cannot play it; a raw.githubusercontent.com link would play, but it leaves our origin and depends on the public repo
+ * keeping the files. The same songs are bundled (BUNDLED_SONGS), so both are refused.
+ */
+export function isGitHubLink(raw: string): boolean {
+  return GITHUB_HOST.test(raw)
+}
+
+/**
+ * An https URL (no userinfo, spaces, quotes, brackets, backslashes, control characters; not GitHub) or a bundled song
+ * path.
+ */
 export function isMusicUrl(raw: string): boolean {
   if (raw.length > MAX_LENGTH || hasControlCharacter(raw)) return false
-  return SONG_PATH.test(raw) || HTTPS.test(raw)
+  return SONG_PATH.test(raw) || (HTTPS.test(raw) && !isGitHubLink(raw))
 }
 
 /** The world's music URL when it passes the rule (contract 3.2), else null. */

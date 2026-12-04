@@ -1,0 +1,94 @@
+{
+  "id": "floating-isles",
+  "name": "Floating Isles",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#eef7f6",
+        "bgAlt": "#eef7f6",
+        "surface": "#ffffff",
+        "accent": "#2f8f83",
+        "accent2": "#b07a2a",
+        "text": "#1e3330",
+        "glow": "#ffffff"
+      },
+      "dark": {
+        "bg": "#0f1f24",
+        "bgAlt": "#13303a",
+        "surface": "#183038",
+        "accent": "#6fd4c4",
+        "accent2": "#f2c27a",
+        "text": "#e6f4f1",
+        "glow": "#a8e6dc"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#dff2f5",
+              "at": 0
+            },
+            {
+              "color": "#eef7f6",
+              "at": 60
+            },
+            {
+              "color": "#f7f1e3",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#0b1a26",
+              "at": 0
+            },
+            {
+              "color": "#13303a",
+              "at": 60
+            },
+            {
+              "color": "#1d2a2a",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "isles",
+      "density": 0.5,
+      "speed": 0.4,
+      "color": {
+        "light": "#ffffff",
+        "dark": "#a8e6dc"
+      },
+      "params": {
+        "mist": 0.6,
+        "wind": 0.2
+      }
+    },
+    "overlays": [
+      {
+        "fx": "lightLeak",
+        "intensity": 0.3
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "glow",
+    "defaultTransition": "camera-parallax",
+    "defaultTransitionMs": 1300,
+    "motion": "medium"
+  }
+}

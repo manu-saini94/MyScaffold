@@ -1,0 +1,97 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-5);
+}
+
+// the screen: squarer on a phone so the bars hold two lines of subtitle, 16:9 on a wide screen, never taller than the
+// view; the bars are the theme's night, a touch lighter at the edges like a lit auditorium
+.screen {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: min(100%, 64rem, calc((100dvh - 14rem) * 16 / 9));
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, var(--night-2), var(--night) 22%, var(--night) 78%, var(--night-2)),
+    var(--night);
+  box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--scrim) 70%, transparent);
+
+  @include up($bp-sm) {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.picture {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--layout-aspect, 21 / 9);
+  overflow: hidden;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--night-ink);
+    outline-offset: -6px;
+  }
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+// the subtitle, centred in the lower bar, in the script face on the night tokens (an AA pair the engine keeps)
+.subtitle {
+  position: absolute;
+  inset-inline: 6%;
+  bottom: clamp(0.4rem, 1.5vw, 1.4rem);
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: max(1.25rem, clamp(1rem, 0.85rem + 0.9vw, 1.9rem));
+  line-height: 1.3;
+  color: var(--night-ink);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.untyped {
+  visibility: hidden;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.control {
+  @include control-button;
+}
+
+.count {
+  @include caption-type;
+  min-width: 5.5rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty {
+  @include layout-empty;
+}

@@ -4,6 +4,7 @@ import { m } from 'motion/react'
 import type { LockedWorldDetail } from '../../types/api'
 import { useUnlockCountdown } from './useUnlockCountdown'
 import styles from './World.module.scss'
+import { useSceneLayer } from '../scenes/sceneLayer'
 
 /** While the server still says "locked" after the countdown ends (clock skew), ask again at this pace. */
 export const RELOCK_RETRY_MS = 5000
@@ -22,6 +23,7 @@ const UNITS = [
 
 /** Teaser for a world that is not open yet: frosted title and a live countdown on the server clock. */
 export function LockedTeaser({ world, onUnlockDue }: LockedTeaserProps) {
+  const { headingId } = useSceneLayer()
   const r = useUnlockCountdown(world.unlockAt)
   const due = useRef(onUnlockDue)
   useEffect(() => {
@@ -49,7 +51,7 @@ export function LockedTeaser({ world, onUnlockDue }: LockedTeaserProps) {
     >
       <div className={styles.frost}>
         <p className={styles.eyebrow}>A chapter still sealed</p>
-        <h1 id="world-title" className={styles.teaserTitle}>
+        <h1 id={headingId} className={styles.teaserTitle}>
           {world.title}
         </h1>
         {world.subtitle && <p className={styles.sub}>{world.subtitle}</p>}

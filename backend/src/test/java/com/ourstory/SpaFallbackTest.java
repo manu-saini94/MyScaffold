@@ -30,8 +30,8 @@ class SpaFallbackTest {
     @Autowired MockMvc mvc;
 
     @ParameterizedTest
-    @ValueSource(strings = {"/index.html", "/unlock", "/who", "/admin", "/admin/", "/admin/worlds/abc",
-            "/world/our-first-date", "/world/a/b", "/story", "/some/unknown/route"})
+    @ValueSource(strings = {"/index.html", "/unlock", "/who", "/login", "/private", "/admin", "/admin/",
+            "/admin/worlds/abc", "/world/our-first-date", "/world/a/b", "/story", "/some/unknown/route"})
     void clientRoutesServeIndexHtmlWithNoCache(String path) throws Exception {
         mvc.perform(get(path))
             .andExpect(status().isOk())
@@ -92,7 +92,11 @@ class SpaFallbackTest {
         assertFalse(SpaRoutes.isClientRoute("/api/x"));
         assertFalse(SpaRoutes.isClientRoute("/API/x"));
         assertFalse(SpaRoutes.isClientRoute("/oauth2/authorization/google"));
+        assertTrue(SpaRoutes.isClientRoute("/login"));
+        assertTrue(SpaRoutes.isClientRoute("/private"));
+        assertTrue(SpaRoutes.isClientRoute("/playground"));
         assertFalse(SpaRoutes.isClientRoute("/login/oauth2/code/google"));
+        assertFalse(SpaRoutes.isClientRoute("/login/x"));
         assertFalse(SpaRoutes.isClientRoute("/logout"));
         assertFalse(SpaRoutes.isClientRoute("/actuator/health"));
         assertFalse(SpaRoutes.isClientRoute("/assets/x"));

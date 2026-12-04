@@ -1,3 +1,4 @@
+import { localDay } from '../scenes/layouts/shared/localDay'
 import type { AdminMedia, AdminMoment, MomentInput } from './types'
 
 /** A moment as edited on screen. `key` is stable across reorders (dnd-kit needs it); texts are never null. */
@@ -24,7 +25,8 @@ export function fromServer(moment: AdminMoment): EditableMoment {
 }
 
 export function fromMedia(media: AdminMedia): EditableMoment {
-  const date = media.takenAt ? media.takenAt.slice(0, 10) : ''
+  // the day on the owner's clock, the one every layout shows; never the UTC day of the instant
+  const date = localDay(media.takenAt) ?? ''
   return {
     key: `new-${media.id}`,
     mediaId: media.id,

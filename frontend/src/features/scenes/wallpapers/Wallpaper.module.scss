@@ -1,0 +1,326 @@
+// A live wallpaper: fixed behind the content, never interactive. The wash is three colours from the catalogue
+// (--wp-wash-*); the border art is drawn once as SVG in the mode's inks and shown as data: images (Frame.tsx); only
+// `transform` animates. `data-still` (reduced motion, a preview waiting for a live slot) removes every animation;
+// `data-paused` (a hidden tab, a scroll, the old chapter of a transition) holds them where they are. The corner sway
+// is attached only when allowed (see "corners"), so no later rule can switch it back on.
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background:
+    radial-gradient(70% 55% at 50% 45%, var(--wp-wash-centre) 0%, transparent 100%),
+    linear-gradient(180deg, var(--wp-wash-top) 0%, var(--wp-wash-centre) 50%, var(--wp-wash-bottom) 100%);
+
+  // desktop sizes: the corners, the bands' thickness (40 pattern units at 0.85), the side sprays and the hangs
+  --wp-corner: clamp(150px, 19vw, 290px);
+  --wp-band: 34px;
+  --wp-vine: 12px;
+  --wp-spray: clamp(84px, 8vw, 128px);
+  --wp-hang: clamp(54px, 4.4vw, 78px);
+  // the content column the falling layer keeps clear of (the chapter's own width is 72rem, plus a little air)
+  --wp-column: min(100vw, 76rem);
+
+  &[data-still] * {
+    animation: none;
+  }
+
+  &[data-paused] * {
+    animation-play-state: paused;
+  }
+}
+
+// A new wallpaper (another chapter, the other mode) fades in over the one before: the crossfade of the layer.
+.root {
+  animation: wp-enter 700ms ease-out both;
+}
+
+@keyframes wp-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+// A plain chapter with a wallpaper (WallpaperScope): the wallpaper behind, the content in its own layer above.
+.scope {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+// While the wallpaper's own chunk loads: the wash (on .root) and a soft tint of its inks in the corners.
+.still {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--wp-bloom) 22%, transparent), transparent var(--wp-corner)),
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--wp-bloom) 22%, transparent), transparent var(--wp-corner)),
+    radial-gradient(circle at 0 100%, color-mix(in srgb, var(--wp-leaf) 22%, transparent), transparent var(--wp-corner)),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--wp-leaf) 22%, transparent), transparent var(--wp-corner));
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+
+// Particles fall at full strength beside the content and only as a faint trace across it: a near-white snowflake or
+// star never sits on the words (the contrast check counts the wash, not what falls over it). The frame is untouched.
+.falling {
+  position: absolute;
+  inset: 0;
+  --wp-edge: calc(50% - var(--wp-column) / 2);
+  mask-image: linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(var(--wp-edge) - 2rem),
+    rgb(0 0 0 / 0.12) calc(var(--wp-edge) + 3rem),
+    rgb(0 0 0 / 0.12) calc(100% - var(--wp-edge) - 3rem),
+    #000 calc(100% - var(--wp-edge) + 2rem),
+    #000 100%
+  );
+}
+
+// ---------- an uploaded video (VideoWallpaper.tsx) ----------
+
+// The page colour shows until the poster arrives; no wash variables are set for a video.
+.videoRoot {
+  background: var(--wp-veil);
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+
+// The soft veil: the page colour at --wp-veil-strength across the content column, always (the contrast check counts
+// the video through it), fading out over the column's outer 2rem; beside the column the video shows in full.
+.veil {
+  position: absolute;
+  inset: 0 auto;
+  left: 50%;
+  width: var(--wp-column);
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--wp-veil) var(--wp-veil-strength), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 2rem, #000 calc(100% - 2rem), transparent 100%);
+}
+
+// Where the column is the whole width, the text reaches the edges: the veil does too.
+@media (max-width: 76rem) {
+  .veil {
+    mask-image: none;
+  }
+}
+
+// ---------- corners ----------
+
+.corner {
+  position: absolute;
+  width: var(--wp-corner);
+  height: var(--wp-corner);
+
+  .art {
+    // the piece's own (0, 0) inside its padded image
+    transform-origin: var(--wp-pad-at) var(--wp-pad-at);
+  }
+}
+
+// The sway, only on a layer that may move; held (not removed, so it does not jump) while the layer is paused.
+.root:not([data-still]) .corner .art {
+  animation: wp-sway var(--dur, 11s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+.root:not([data-still])[data-paused] .corner .art {
+  animation-play-state: paused;
+}
+
+// A drawn piece (Frame.tsx): its image carries a 12% margin round the piece's box on every side.
+.art {
+  --wp-pad-at: calc(12% / 1.24);
+
+  position: absolute;
+  top: -12%;
+  left: -12%;
+  display: block;
+  width: 124%;
+  height: 124%;
+  max-width: none;
+  user-select: none;
+}
+
+.tl {
+  top: 0;
+  left: 0;
+}
+
+.tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.bl {
+  bottom: 0;
+  left: 0;
+}
+
+.br {
+  right: 0;
+  bottom: 0;
+  transform: scaleX(-1);
+}
+
+// a corner without its own bottom art is the top one turned upside down
+.flipped {
+  transform: scaleY(-1);
+
+  &.br {
+    transform: scale(-1, -1);
+  }
+}
+
+// ---------- edges ----------
+
+.edge {
+  position: absolute;
+}
+
+.top,
+.bottom {
+  left: calc(var(--wp-corner) * 0.4);
+  right: calc(var(--wp-corner) * 0.4);
+  height: var(--wp-band);
+}
+
+.top {
+  top: 0;
+}
+
+.bottom {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+
+.left,
+.right {
+  top: calc(var(--wp-corner) * 0.4);
+  bottom: calc(var(--wp-corner) * 0.4);
+  width: var(--wp-band);
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+// the full art (desktop and tablet) and the thin phone vine; one shows at a time
+.full,
+.slim {
+  position: absolute;
+  inset: 0;
+}
+
+.slim {
+  display: none;
+}
+
+.band {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+// A spray reaching in from a side, rooted at the edge. It holds still: only the corners sway (each moving layer is
+// composited on every frame, and the sprays and bands are many). Wide screens only: narrower, it reaches under the
+// chapter's words.
+.spray {
+  position: absolute;
+  display: none;
+  top: var(--at);
+  left: 0;
+  width: calc(var(--wp-spray) * var(--s, 1));
+  height: calc(var(--wp-spray) * var(--s, 1));
+  translate: 0 -50%;
+}
+
+// A piece hanging from the top edge, between the corners and the clear middle; only on wide screens. Still too.
+.hang {
+  position: absolute;
+  top: 0;
+  left: var(--at);
+  display: none;
+  width: calc(var(--wp-hang) * var(--s, 1));
+  height: calc(var(--wp-hang) * var(--s, 1) * 2);
+  translate: -50% 0;
+}
+
+@media (min-width: 1100px) {
+  .hang,
+  .spray {
+    display: block;
+  }
+}
+
+// Phones: the side borders become thin vines, the top and bottom bands thinner and the corners smaller, so the
+// photos are never crowded.
+@media (max-width: 600px) {
+  .root {
+    --wp-corner: clamp(84px, 26vw, 124px);
+    --wp-band: 20px;
+  }
+
+  .left,
+  .right {
+    width: var(--wp-vine);
+  }
+
+  .edge [data-full] {
+    display: none;
+  }
+
+  .edge [data-slim] {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    animation: none;
+  }
+
+  // as specific as the sway rule above, and later: it wins even before the layer marks itself still
+  .root:not([data-still]) .corner .art {
+    animation: none;
+  }
+}
+
+@keyframes wp-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+

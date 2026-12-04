@@ -18,7 +18,7 @@ import org.springframework.security.oauth2.core.user.OAuth2UserAuthority;
 class AdminGuardTest {
 
     private static AdminGuard guard(String adminEmail) {
-        return new AdminGuard(TestSupport.props("./data", adminEmail, List.of("x"), 1024, 1));
+        return new AdminGuard(new AllowlistGuard(TestSupport.props("./data", adminEmail, List.of("x"), 1024, 1)));
     }
 
     private static Map<String, Object> claims(Object email, Object verified) {
@@ -61,7 +61,8 @@ class AdminGuardTest {
 
     @Test
     void mapperAddsAdminRoleOnlyForAcceptedOidcUsers() {
-        AdminAuthoritiesMapper mapper = new AdminAuthoritiesMapper(guard("me@example.com"));
+        AdminAuthoritiesMapper mapper = new AdminAuthoritiesMapper(
+                new AllowlistGuard(TestSupport.props("./data", "me@example.com", List.of("x"), 1024, 1)));
         assertThat(names(mapper.mapAuthorities(List.of(oidc("me@example.com", true)))))
                 .contains(AdminGuard.ROLE_ADMIN, "OIDC_USER");
         assertThat(names(mapper.mapAuthorities(List.of(oidc("me@example.com", false)))))

@@ -14,6 +14,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Turns a valid viewer cookie into a stateless ROLE_VIEWER authentication for this request only. It never
  * touches the HttpSession, never overrides a real (admin) login, and ignores bad cookies silently.
+ *
+ * <p>DISABLED: not registered in the security chain since Google sign-in became the only way in (the cookie alone
+ * must grant nothing). Kept until its removal is decided.
  */
 public final class ViewerAuthenticationFilter extends OncePerRequestFilter {
 

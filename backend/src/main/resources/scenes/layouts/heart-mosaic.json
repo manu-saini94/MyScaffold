@@ -1,0 +1,16 @@
+{
+  "id": "heart-mosaic",
+  "name": "Heart Mosaic",
+  "definition": {
+    "layout": "heart-mosaic",
+    "mobileFallback": "masonry",
+    "params": {
+      "gap": 4,
+      "cardRadius": 4,
+      "captionPosition": "hidden",
+      "hoverEffect": "zoom",
+      "entranceAnimation": "stagger",
+      "minPhotos": 8
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "letterbox",
+  "name": "Letterbox",
+  "definition": {
+    "layout": "letterbox",
+    "params": {
+      "aspectRatio": "21/9",
+      "captionPosition": "below",
+      "captionStyle": "typewriter",
+      "entranceAnimation": "fade",
+      "autoplay": true,
+      "intervalMs": 6000
+    }
+  }
+}

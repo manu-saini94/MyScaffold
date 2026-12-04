@@ -1,0 +1,60 @@
+{
+  "id": "paper-hearts",
+  "name": "Paper Hearts",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#d9b98c",
+        "bgAlt": "#cfa978",
+        "surface": "#e6cba3",
+        "accent": "#a3112b",
+        "accent2": "#b8396a",
+        "text": "#3a2410",
+        "glow": "#c93a52"
+      },
+      "dark": {
+        "bg": "#2a1d12",
+        "bgAlt": "#33241a",
+        "surface": "#3b2a1d",
+        "accent": "#ff6b7d",
+        "accent2": "#ff9ab5",
+        "text": "#f5e6d0",
+        "glow": "#ff9aa9"
+      }
+    },
+    "background": {
+      "type": "solid",
+      "value": {
+        "light": "#d9b98c",
+        "dark": "#2a1d12"
+      }
+    },
+    "ambient": {
+      "layer": "hearts",
+      "density": 0.4,
+      "speed": 0.5,
+      "color": {
+        "light": "#a3112b",
+        "dark": "#ff9aa9"
+      },
+      "params": {
+        "origami": true,
+        "wind": 0.1
+      }
+    },
+    "overlays": [
+      {
+        "fx": "grain",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-hearts",
+    "defaultTransition": "page-turn",
+    "defaultTransitionMs": 1400,
+    "motion": "medium"
+  }
+}

@@ -3,6 +3,11 @@ package com.ourstory.content;
 import static com.ourstory.content.ContentSupport.blankToNull;
 import static com.ourstory.content.ContentSupport.unprocessable;
 
+import com.ourstory.admin.ChapterLayouts;
+import com.ourstory.admin.ChapterWallpapers;
+import com.ourstory.admin.SceneDefinitions;
+import com.ourstory.admin.SceneKind;
+import com.ourstory.admin.SceneRepository;
 import com.ourstory.common.ApiException;
 import com.ourstory.common.UlidGenerator;
 import com.ourstory.content.ContentDtos.ReorderRequest;
@@ -11,9 +16,12 @@ import com.ourstory.content.ContentDtos.WorldResponse;
 import com.ourstory.media.MediaRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,18 +30,27 @@ import org.springframework.stereotype.Service;
 @Service
 public class WorldService {
 
+    private static final Pattern SCENE_ID = Pattern.compile(SceneDefinitions.SLUG);
+
     private final WorldRepository worlds;
     private final MomentRepository moments;
     private final MediaRepository media;
+    private final SceneRepository scenes;
+    private final ChapterLayouts chapterLayouts;
+    private final ChapterWallpapers chapterWallpapers;
     private final UlidGenerator ulids;
     private final Clock clock;
 
     public WorldService(WorldRepository worlds, MomentRepository moments, MediaRepository media,
+            SceneRepository scenes, ChapterLayouts chapterLayouts, ChapterWallpapers chapterWallpapers,
             UlidGenerator ulids, Clock clock) {
         this.clock = clock;
+        this.chapterLayouts = chapterLayouts;
+        this.chapterWallpapers = chapterWallpapers;
         this.worlds = worlds;
         this.moments = moments;
         this.media = media;
+        this.scenes = scenes;
         this.ulids = ulids;
     }
 
@@ -49,12 +66,17 @@ public class WorldService {
     public WorldResponse create(WorldRequest req) {
         requireSlugFree(req.slug(), null);
         requireCoverExists(req.coverMediaId());
+        ChapterScene scene = req.sceneOr(ChapterScene.NONE);
+        requireSceneValid(scene);
         Instant now = ContentSupport.now(clock);
-        World world = build(ulids.next(), req, worlds.nextSortOrder(), now, now, null);
+        World world = build(ulids.next(), req, scene, chapterLayouts.legacyFor(scene.layoutId(), req.layout()),
+                worlds.nextSortOrder(), now, now, null);
         try {
             worlds.insert(world);
         } catch (DuplicateKeyException race) {
             throw slugConflict(req.slug());
+        } catch (DataIntegrityViolationException raced) {
+            throw sceneRaced();
         }
         return WorldResponse.of(world, 0);
     }
@@ -63,14 +85,18 @@ public class WorldService {
         World existing = require(id);
         requireSlugFree(req.slug(), id);
         requireCoverExists(req.coverMediaId());
-        World updated = build(id, req, existing.sortOrder(), existing.createdAt(), ContentSupport.now(clock),
-                existing);
+        ChapterScene scene = req.sceneOr(existing.scene());
+        requireSceneValid(scene);
+        World updated = build(id, req, scene, chapterLayouts.legacyFor(scene.layoutId(), req.layout()),
+                existing.sortOrder(), existing.createdAt(), ContentSupport.now(clock), existing);
         try {
             if (!worlds.update(updated)) {
                 throw ApiException.notFound("World");
             }
         } catch (DuplicateKeyException race) {
             throw slugConflict(req.slug());
+        } catch (DataIntegrityViolationException raced) {
+            throw sceneRaced();
         }
         return WorldResponse.of(updated, moments.countsByWorld().getOrDefault(id, 0));
     }
@@ -120,20 +146,64 @@ public class WorldService {
         }
     }
 
+    /**
+     * Shape (ids are kebab-case, the duration in range) as a 400 like bean validation, then existence as 422 like a
+     * missing cover. Unchanged stored values pass trivially: they were checked when they were set.
+     */
+    private void requireSceneValid(ChapterScene scene) {
+        List<Map<String, String>> errors = new ArrayList<>();
+        if (scene.themeId() != null && !isSceneId(scene.themeId())) {
+            errors.add(Map.of("field", "themeId", "message", "must be a theme id"));
+        }
+        if (scene.layoutId() != null && !isSceneId(scene.layoutId())) {
+            errors.add(Map.of("field", "layoutId", "message", "must be a layout id"));
+        }
+        Integer ms = scene.transitionMs();
+        if (ms != null && (ms < SceneDefinitions.TRANSITION_MS_MIN || ms > SceneDefinitions.TRANSITION_MS_MAX)) {
+            errors.add(Map.of("field", "transitionMs", "message", "must be between "
+                    + SceneDefinitions.TRANSITION_MS_MIN + " and " + SceneDefinitions.TRANSITION_MS_MAX));
+        }
+        if (!errors.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
+                    Map.of("errors", List.copyOf(errors)));
+        }
+        if (scene.themeId() != null && !scenes.existsById(SceneKind.THEME, scene.themeId())) {
+            throw unprocessable("unknown-theme", "Theme '" + scene.themeId() + "' does not exist");
+        }
+        if (scene.layoutId() != null && !scenes.existsById(SceneKind.LAYOUT, scene.layoutId())) {
+            throw unprocessable("unknown-layout", "Layout '" + scene.layoutId() + "' does not exist");
+        }
+        chapterWallpapers.requireVideoReady(scene.wallpaper());
+        chapterWallpapers.requireReadable(scene.themeId(), scene.wallpaper());
+    }
+
+    private static boolean isSceneId(String id) {
+        return id.length() <= SceneDefinitions.ID_MAX && SCENE_ID.matcher(id).matches();
+    }
+
+    /** The chosen theme or layout was deleted between the check and the write. */
+    private static ApiException sceneRaced() {
+        return new ApiException(HttpStatus.CONFLICT, "scene-conflict",
+                "The theme or layout changed while saving. Reload and try again.");
+    }
+
     private static ApiException slugConflict(String slug) {
         return new ApiException(HttpStatus.CONFLICT, "slug-conflict", "A world with slug '" + slug + "' exists");
     }
 
     /**
-     * @param existing the stored world on update (omitted {@code published} and {@code unlockAt} keep its
-     *                 values), or null on create (published defaults to true, unlockAt to open)
+     * @param scene    the scene settings to store (the request's; omitted ones kept from the stored world)
+     * @param layout   the legacy layout to store: the scene layout's twin when it has one, else the request's
+     * @param existing the stored world on update (omitted {@code published} and {@code unlockAt} keep its values), or
+     *                 null on create (published defaults to true, unlockAt to open)
      */
-    private static World build(String id, WorldRequest r, int sortOrder, Instant created, Instant updated,
-            World existing) {
+    private static World build(String id, WorldRequest r, ChapterScene scene, WorldLayout layout, int sortOrder,
+            Instant created, Instant updated, World existing) {
         boolean published = r.published() != null ? r.published() : existing == null || existing.published();
         Instant unlockAt = r.unlockAtOr(existing == null ? null : existing.unlockAt());
         return new World(id, r.slug(), r.title().strip(), blankToNull(r.subtitle()), blankToNull(r.tagline()),
-                r.layout(), r.coverMediaId(), r.themeAccent(), sortOrder, unlockAt,
-                blankToNull(r.introText()), blankToNull(r.outroText()), r.musicUrl(), published, created, updated);
+                layout, r.coverMediaId(), r.themeAccent(), sortOrder, unlockAt,
+                blankToNull(r.introText()), blankToNull(r.outroText()), r.musicUrl(), published, created, updated,
+                scene);
     }
 }

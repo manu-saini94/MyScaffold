@@ -1,10 +1,11 @@
 import type { TokenSet } from './tokens'
 
 /**
- * Tokens derived from each set's own tokens, so every set and mode gets them consistently (they resolve per
- * element at runtime). Asked for by the Phase B colour audit.
+ * Tokens derived from each set's own tokens, so every set and mode gets them consistently. Asked for by the Phase B
+ * colour audit. A custom property resolves its var()s where it is declared, so a scope that redefines the tokens these
+ * read must redeclare these too (features/scenes/theme/cssFromTheme.ts does).
  */
-const DERIVED = {
+export const DERIVED_TOKENS = {
   // muted text on paper (notes, dates on polaroids/postcards/letters)
   'paper-ink-muted': 'color-mix(in srgb, var(--paper-ink) 72%, var(--paper))',
   // a warm shaded paper (envelope pocket, folded edges)
@@ -24,7 +25,7 @@ const DERIVED = {
 const SITE_LIGHT: TokenSet = {
   scheme: 'light',
   tokens: {
-    ...DERIVED,
+    ...DERIVED_TOKENS,
     bg: '#fbf8f1',
     'bg-2': '#f3eee3',
     'bg-wash':
@@ -73,7 +74,7 @@ const SITE_LIGHT: TokenSet = {
 const SITE_DARK: TokenSet = {
   scheme: 'dark',
   tokens: {
-    ...DERIVED,
+    ...DERIVED_TOKENS,
     bg: '#0a1228',
     'bg-2': '#070d1e',
     'bg-wash':
@@ -124,7 +125,7 @@ const SITE_DARK: TokenSet = {
 const MIDNIGHT_NIGHT: TokenSet = {
   scheme: 'dark',
   tokens: {
-    ...DERIVED,
+    ...DERIVED_TOKENS,
     bg: '#0c0e2a',
     'bg-2': '#080a1f',
     'bg-wash': [

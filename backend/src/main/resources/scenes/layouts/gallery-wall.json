@@ -1,0 +1,16 @@
+{
+  "id": "gallery-wall",
+  "name": "Gallery Wall",
+  "definition": {
+    "layout": "gallery-wall",
+    "mobileFallback": "masonry",
+    "params": {
+      "gap": 24,
+      "shadow": "soft",
+      "captionPosition": "below",
+      "hoverEffect": "lift",
+      "entranceAnimation": "rise",
+      "frames": true
+    }
+  }
+}

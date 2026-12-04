@@ -26,3 +26,9 @@ Thumbs.db
 # graphify output (local knowledge graph)
 graphify-out/
 .graphify_*
+
+# Local tooling and notes, never published
+.clawness/
+.enola/
+docs/fellowship/
+manu-anvi-update-prompt.md

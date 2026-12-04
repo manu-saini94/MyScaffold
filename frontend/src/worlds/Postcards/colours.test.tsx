@@ -8,7 +8,7 @@ describe('postcard marks', () => {
     const { container } = render(
       <>
         <Stamp />
-        <Postmark place="Paris" date="02 MAR 2019" />
+        <Postmark />
       </>,
     )
     const allowed = /^(none|currentColor|url\(.*\)|var\(.*\))$/

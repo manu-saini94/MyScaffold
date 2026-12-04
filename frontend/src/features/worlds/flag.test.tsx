@@ -4,7 +4,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Hero } from '../launcher/Hero'
 
-// VITE_FEATURE_WORLDS gates the journey: off means no /journey, no playground and no home link.
+// VITE_FEATURE_WORLDS gates the journey: off means no /journey and no home link. The admin playground (/playground)
+// is routed either way, and the old /worlds-playground only redirects to it.
 
 afterEach(() => {
   cleanup()
@@ -26,7 +27,7 @@ async function routePaths(): Promise<(string | undefined)[]> {
 }
 
 describe('VITE_FEATURE_WORLDS', () => {
-  it('off: the home has no worlds link and the router has no journey or playground', async () => {
+  it('off: the home has no worlds link and the router has no journey, but the admin playground', async () => {
     vi.stubEnv('VITE_FEATURE_WORLDS', 'false')
     hero()
     expect(screen.queryByRole('link', { name: /enter our worlds/i })).toBeNull()
@@ -34,20 +35,21 @@ describe('VITE_FEATURE_WORLDS', () => {
     const paths = await routePaths()
     expect(paths).toContain('/story')
     expect(paths).not.toContain('/journey')
-    expect(paths).not.toContain('/worlds-playground')
+    expect(paths).toEqual(expect.arrayContaining(['/playground', '/worlds-playground']))
+    // matched in exact case only, like the server's admin gate: /Playground never reaches the playground
+    const { router } = await import('../../app/router')
+    expect(router.routes.find((r) => r.path === '/playground')?.caseSensitive).toBe(true)
   })
 
-  it('on: one link to /journey on the home; /journey routed, the playground only in dev', async () => {
+  it('on: one link to /journey on the home; /journey routed in dev and prod', async () => {
     vi.stubEnv('VITE_FEATURE_WORLDS', 'true')
     hero()
     expect(screen.getByRole('link', { name: /enter our worlds/i }).getAttribute('href')).toBe('/journey')
 
     vi.stubEnv('DEV', true)
-    expect(await routePaths()).toEqual(expect.arrayContaining(['/journey', '/worlds-playground']))
+    expect(await routePaths()).toEqual(expect.arrayContaining(['/journey', '/playground']))
 
     vi.stubEnv('DEV', false)
-    const prod = await routePaths()
-    expect(prod).toContain('/journey')
-    expect(prod).not.toContain('/worlds-playground')
+    expect(await routePaths()).toEqual(expect.arrayContaining(['/journey', '/playground']))
   })
 })

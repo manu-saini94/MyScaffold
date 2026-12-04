@@ -1,0 +1,182 @@
+@use '../../../styles/tokens';
+@use '../../../styles/mixins' as *;
+
+// A preview of a chapter inside the admin. The admin resets the font tokens to its plain faces
+// ([data-font-scope='plain']); a preview shows the chapter as the viewer sees it, so the site's script tokens come back
+// here (the static tokens, plus the display and quote faces the site writes at runtime).
+.site {
+  @include tokens.static-tokens;
+  --font-display: var(--font-script);
+  --font-quote: var(--font-script);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  font-size-adjust: ex-height 0.5;
+  font-synthesis: none;
+}
+
+// The chapter's fixed backdrop (SceneScope) stays inside the frame: a transformed box contains fixed descendants.
+.frame {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.viewport {
+  height: clamp(22rem, 60vh, 34rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+// Without a theme a chapter shows the site's own look (its tokens for the pane's mode are written inline by
+// ChapterSample's PlainScope), with the world frame's layout contract (World.module.scss .frame).
+.plain {
+  --world-accent: var(--accent);
+  --world-accent-soft: color-mix(in srgb, var(--world-accent) 12%, transparent);
+  --world-accent-glow: color-mix(in srgb, var(--world-accent) 34%, transparent);
+  --world-ink: var(--text);
+  --world-ink-muted: var(--text-muted);
+  --world-gold-gradient: var(--display-gradient);
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--world-ink);
+}
+
+.sample {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) 0 var(--space-6);
+}
+
+.lead {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  color: var(--text);
+
+  a {
+    color: var(--accent);
+  }
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  padding: var(--space-3);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--bg-2);
+}
+
+.card {
+  padding: var(--space-3);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.noPhotos {
+  padding: var(--space-4);
+  color: var(--text-muted);
+}
+
+// A card's miniatures, side by side (one per mode).
+.thumbs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+// A thumbnail: the sample at four times the card's size, scaled down, inert.
+.thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  transform: translateZ(0);
+  background: var(--bg-2);
+}
+
+.thumbInner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 400%;
+  transform: scale(0.25);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+
+// The split view's controls keep the admin's plain face (they sit outside .site).
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+
+  button {
+    font: inherit;
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) / 2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    &:focus-visible {
+      @include focus-ring(2px);
+    }
+  }
+
+  .play {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--text-on-accent);
+  }
+}
+
+// The split view: toolbar, then one pane per mode (side by side on wide screens).
+.preview {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.panes {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+
+  &[data-split] {
+    @include up($bp-md) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+
+.paneLabel {
+  margin-bottom: var(--space-1);
+}

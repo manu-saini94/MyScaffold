@@ -1,0 +1,94 @@
+{
+  "id": "ocean-sunset",
+  "name": "Ocean Sunset",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fdf1ea",
+        "bgAlt": "#f9b5a4",
+        "surface": "#ffffff",
+        "accent": "#c44e28",
+        "accent2": "#2a6f94",
+        "text": "#2a1f2e",
+        "glow": "#2f7fa8"
+      },
+      "dark": {
+        "bg": "#160f1f",
+        "bgAlt": "#24163a",
+        "surface": "#221831",
+        "accent": "#ff8a5c",
+        "accent2": "#5fc0e8",
+        "text": "#fcefe8",
+        "glow": "#ff8a5c"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#ffd6b8",
+              "at": 0
+            },
+            {
+              "color": "#f9b5a4",
+              "at": 45
+            },
+            {
+              "color": "#b9d7ea",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#3b1d2e",
+              "at": 0
+            },
+            {
+              "color": "#24163a",
+              "at": 55
+            },
+            {
+              "color": "#0d2236",
+              "at": 100
+            }
+          ]
+        }
+      },
+      "animateGradient": true
+    },
+    "ambient": {
+      "layer": "waves",
+      "density": 0.45,
+      "speed": 0.35,
+      "color": {
+        "light": "#2f7fa8",
+        "dark": "#ff8a5c"
+      },
+      "params": {
+        "wind": 0.1
+      }
+    },
+    "overlays": [
+      {
+        "fx": "lightLeak",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "glow",
+    "defaultTransition": "camera-parallax",
+    "defaultTransitionMs": 1300,
+    "motion": "medium"
+  }
+}

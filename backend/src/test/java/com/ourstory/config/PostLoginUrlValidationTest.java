@@ -12,7 +12,8 @@ class PostLoginUrlValidationTest {
     private static int violations(String url) {
         var props = new OurStoryProperties("./data",
                 new OurStoryProperties.Google("", "", "https://p.example", List.of("x"), false), null, null, url,
-                new OurStoryProperties.ImportJob(4, 1024, 3, 1, Duration.ofHours(1), Duration.ofMinutes(1), 0));
+                new OurStoryProperties.ImportJob(4, 1024, 3, 1, Duration.ofHours(1), Duration.ofMinutes(1), 0),
+                new OurStoryProperties.Auth(List.of(), List.of()));
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             return factory.getValidator().validate(props).size();
         }

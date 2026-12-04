@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as *;
+@use '../../styles/typography' as *;
 
 $w: min(84vw, 25rem);
 
@@ -83,28 +84,26 @@ $w: min(84vw, 25rem);
 }
 
 .letterEyebrow {
-  font-size: 0.62rem;
+  font-size: max(1.25rem, 0.62rem);
   font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
   color: var(--paper-ink-muted);
 }
 
 .script {
   margin: 0;
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Great Vibes', 'Fraunces', Georgia, serif;
   font-style: italic;
   font-weight: 400;
   font-size: clamp(1.25rem, 0.9rem + 1.6vw, 1.75rem);
-  line-height: 1.15;
+  line-height: 1.3;
   text-wrap: balance;
   // sparkly gold on paper: deep gold on the cream paper, bright gold on the dim night paper
   background: var(--gold-gradient);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
+  @include script-clip-room;
   -webkit-text-fill-color: transparent;
-  padding-bottom: 0.06em;
   animation: script-glint 6s ease-in-out infinite;
 }
 
@@ -120,7 +119,7 @@ $w: min(84vw, 25rem);
 
 .letterSub {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: max(1.25rem, 0.8rem);
   color: var(--paper-ink-muted);
 }
 
@@ -309,9 +308,9 @@ $w: min(84vw, 25rem);
 
 .hint {
   margin: 0;
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Great Vibes', 'Fraunces', Georgia, serif;
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: max(1.125rem, 1.05rem);
   color: var(--text);
   text-align: center;
 }
@@ -411,9 +410,9 @@ $w: min(84vw, 25rem);
 .caption {
   min-height: 1.6em;
   max-width: min(78vw, 22rem);
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Great Vibes', 'Fraunces', Georgia, serif;
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: max(1.25rem, 1.1rem);
   text-align: center;
   color: var(--text);
 }
@@ -427,9 +426,8 @@ $w: min(84vw, 25rem);
 
 .counter {
   min-width: 3.5rem;
-  font-size: 0.8rem;
+  font-size: max(1.125rem, 0.8rem);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
   color: var(--text-muted);
   text-align: right;
 }

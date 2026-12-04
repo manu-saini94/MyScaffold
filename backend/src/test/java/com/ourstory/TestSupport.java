@@ -32,7 +32,16 @@ public final class TestSupport {
                         allowInsecureHttp),
                 null, adminEmail, "/admin",
                 new OurStoryProperties.ImportJob(4, maxBytes, attempts, 10, jobTimeout, downloadTimeout,
-                        minFreeBytes));
+                        minFreeBytes),
+                new OurStoryProperties.Auth(List.of(), List.of()));
+    }
+
+    /** Google configured with the given allowlists and legacy ADMIN_EMAIL (may be null). */
+    public static OurStoryProperties authProps(List<String> allowedEmails, List<String> adminEmails,
+            String legacyAdminEmail) {
+        OurStoryProperties base = props("./data", legacyAdminEmail, List.of("x"), 1024, 1);
+        return new OurStoryProperties(base.dataDir(), base.google(), null, legacyAdminEmail, base.postLoginUrl(),
+                base.importJob(), new OurStoryProperties.Auth(allowedEmails, adminEmails));
     }
 
     public static byte[] jpeg(Color color, int width, int height) {

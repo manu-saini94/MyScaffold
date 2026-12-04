@@ -14,6 +14,8 @@ public final class SettingKeys {
     public static final String EASTER_EGG_NICKNAMES = "easter_egg_nicknames";
     public static final String HERO_MEDIA_IDS = "hero_media_ids";
     public static final String VIEWER_EPOCH = "viewer_epoch";
+    /** "true"/"false": ask the shared question after Google sign-in. Absent means true. */
+    public static final String REQUIRE_QUESTION_AFTER_LOGIN = "require_question_after_login";
 
     /** SECRET-ish: never returned by any API. */
     public static final String UNLOCK_QUESTION = "unlock_question";
@@ -28,7 +30,8 @@ public final class SettingKeys {
             "herName", HER_NAME,
             "myName", MY_NAME,
             "easterEggNicknames", EASTER_EGG_NICKNAMES,
-            "heroMediaIds", HERO_MEDIA_IDS);
+            "heroMediaIds", HERO_MEDIA_IDS,
+            "requireQuestionAfterLogin", REQUIRE_QUESTION_AFTER_LOGIN);
 
     /** Keys that must never leave the server through the generic read path. */
     static final Set<String> SECRET = Set.of(UNLOCK_QUESTION, UNLOCK_ANSWER_HASHES);

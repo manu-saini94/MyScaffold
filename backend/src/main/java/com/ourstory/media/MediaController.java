@@ -1,6 +1,7 @@
 package com.ourstory.media;
 
 import com.ourstory.common.ApiException;
+import com.ourstory.common.UlidGenerator;
 import com.ourstory.media.MediaStorage.StoredFile;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -48,8 +49,9 @@ class MediaController {
             throw new AccessDeniedException("Media access denied");
         }
         Optional<MediaSize> mediaSize = MediaSize.fromPath(size);
-        // Not-visible media answers exactly like a missing id (404, never 403): no existence leak.
-        boolean readable = mediaSize.isPresent() && policy.canRead(authentication, id);
+        // Not-visible media answers exactly like a missing id (404, never 403): no existence leak. An id that is not a
+        // ULID cannot exist, so it is a 404 before the policy runs any query.
+        boolean readable = mediaSize.isPresent() && UlidGenerator.isValid(id) && policy.canRead(authentication, id);
         Optional<OffsetDateTime> importedAt = readable ? repository.findImportedAt(id) : Optional.empty();
         Optional<StoredFile> file = importedAt.isEmpty() ? Optional.empty() : storage.find(id, mediaSize.get());
         if (file.isEmpty()) {

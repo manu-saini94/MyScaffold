@@ -93,6 +93,7 @@ public class SettingsValidator {
             case SettingKeys.SPECIAL_DATE -> date(node);
             case SettingKeys.EASTER_EGG_NICKNAMES -> list(node, 1, MAX_NICKNAME, false);
             case SettingKeys.HERO_MEDIA_IDS -> list(node, 26, 26, true);
+            case SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN -> bool(node);
             default -> throw new IllegalArgumentException("Unknown setting");
         };
     }
@@ -110,6 +111,13 @@ public class SettingsValidator {
             throw new IllegalArgumentException("Must not contain control characters");
         }
         return value;
+    }
+
+    private static String bool(JsonNode node) {
+        if (node == null || !node.isBoolean()) {
+            throw new IllegalArgumentException("Must be true or false");
+        }
+        return Boolean.toString(node.booleanValue());
     }
 
     private static String date(JsonNode node) {

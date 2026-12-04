@@ -59,16 +59,6 @@ export function tiltFor(id: string): number {
   return Math.round((((h >>> 0) % 801) / 100 - 4) * 10) / 10
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-
-/** "02 MAR 2019" for a postmark, or null when the day is missing or malformed. */
-export function postmarkDate(day: string | null | undefined): string | null {
-  const parts = day?.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  if (!parts) return null
-  const month = MONTHS[Number(parts[2]) - 1]
-  return month ? `${parts[3]} ${month} ${parts[1]}` : null
-}
-
 /** "2 March 2019" from an ISO day, or null. */
 export function longDate(day: string | null | undefined): string | null {
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null

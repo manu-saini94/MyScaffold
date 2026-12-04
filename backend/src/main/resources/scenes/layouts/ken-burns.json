@@ -1,0 +1,15 @@
+{
+  "id": "ken-burns",
+  "name": "Ken Burns",
+  "definition": {
+    "layout": "ken-burns",
+    "params": {
+      "autoplay": true,
+      "intervalMs": 7000,
+      "captionPosition": "overlay",
+      "captionStyle": "fade",
+      "entranceAnimation": "fade",
+      "zoom": 1.15
+    }
+  }
+}

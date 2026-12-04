@@ -80,7 +80,20 @@ describe('AdminApp sign-in states', () => {
     stubFetch(route('GET', '/api/admin/me', () => json(ME)))
     renderAdmin(mounted)
     expect(await screen.findByRole('heading', { name: 'Import from Google Photos' })).toBeTruthy()
-    for (const name of ['Import', 'Library', 'Worlds', 'Letters', 'Settings'])
+    for (const name of ['Import', 'Library', 'Chapters', 'Themes', 'Layouts', 'Letters', 'Settings', 'Playground'])
       expect(screen.getByRole('link', { name })).toBeTruthy()
+    // "Chapters" is the label only: the address stays /admin/worlds
+    expect(screen.getByRole('link', { name: 'Chapters' }).getAttribute('href')).toBe('/admin/worlds')
+    expect(screen.getByRole('link', { name: 'Playground' }).getAttribute('href')).toBe('/playground')
+    expect(screen.queryByRole('link', { name: 'Worlds' })).toBeNull()
+    // the admin keeps the plain faces (Admin.module.scss resets the font tokens under this scope)
+    expect(screen.getByRole('navigation', { name: 'Admin sections' }).closest('[data-font-scope="plain"]')).not.toBeNull()
+  })
+
+  it('the sign-in state is in the plain font scope too', async () => {
+    stubFetch(route('GET', '/api/admin/me', () => problem('unauthorized', 401)))
+    renderAdmin(mounted)
+    const link = await screen.findByRole('link', { name: 'Sign in with Google' })
+    expect(link.closest('[data-font-scope="plain"]')).not.toBeNull()
   })
 })

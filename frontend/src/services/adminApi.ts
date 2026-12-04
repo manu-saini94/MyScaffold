@@ -3,6 +3,7 @@ import type {
   AdminMe,
   AdminMoment,
   AdminSettings,
+  AdminVideo,
   AdminWorld,
   ImportJob,
   LetterRequest,
@@ -16,11 +17,16 @@ import type {
 import { api } from './api'
 
 const tagged = api.enhanceEndpoints({
-  addTagTypes: ['AdminMe', 'AdminMedia', 'AdminWorlds', 'AdminMoments', 'AdminLetters', 'AdminSettings', 'ImportJob'],
+  addTagTypes: [
+    'AdminMe', 'AdminMedia', 'AdminWorlds', 'AdminMoments', 'AdminLetters', 'AdminSettings', 'ImportJob', 'Theme', 'Layout',
+    'AdminVideos',
+  ],
 })
 
 /** What the viewer sees changes when the admin edits content. */
 const VIEWER_TAGS = ['Experience', 'World'] as const
+/** A chapter's theme, layout and wallpaper picks change their `usedBy` (scenesApi.ts, the video list). */
+const SCENE_TAGS = ['Theme', 'Layout', 'AdminVideos'] as const
 
 export const adminApi = tagged.injectEndpoints({
   endpoints: (build) => ({
@@ -55,6 +61,30 @@ export const adminApi = tagged.injectEndpoints({
       invalidatesTags: ['AdminMedia', 'AdminWorlds', 'AdminMoments', 'AdminSettings', ...VIEWER_TAGS],
     }),
 
+    // Video wallpapers (the upload itself is videoUpload.ts: it needs progress events)
+    listVideos: build.query<AdminVideo[], void>({
+      query: () => '/admin/videos',
+      providesTags: ['AdminVideos'],
+    }),
+    setVideoPoster: build.mutation<AdminVideo, { id: string; poster: Blob; tones: readonly [string, string, string] }>({
+      query: ({ id, poster, tones: [top, centre, bottom] }) => ({
+        url: `/admin/videos/${encodeURIComponent(id)}/poster`,
+        method: 'POST',
+        params: { top, centre, bottom },
+        body: poster,
+        headers: { 'Content-Type': poster.type },
+      }),
+      invalidatesTags: ['AdminVideos'],
+    }),
+    renameVideo: build.mutation<AdminVideo, { id: string; name: string }>({
+      query: ({ id, name }) => ({ url: `/admin/videos/${encodeURIComponent(id)}`, method: 'PATCH', body: { name } }),
+      invalidatesTags: ['AdminVideos'],
+    }),
+    deleteVideo: build.mutation<void, string>({
+      query: (id) => ({ url: `/admin/videos/${encodeURIComponent(id)}`, method: 'DELETE' }),
+      invalidatesTags: ['AdminVideos'],
+    }),
+
     // Worlds
     listWorlds: build.query<AdminWorld[], void>({
       query: () => '/admin/worlds',
@@ -62,16 +92,16 @@ export const adminApi = tagged.injectEndpoints({
     }),
     createWorld: build.mutation<AdminWorld, WorldRequest>({
       query: (body) => ({ url: '/admin/worlds', method: 'POST', body }),
-      invalidatesTags: ['AdminWorlds', ...VIEWER_TAGS],
+      invalidatesTags: ['AdminWorlds', ...VIEWER_TAGS, ...SCENE_TAGS],
     }),
     updateWorld: build.mutation<AdminWorld, { id: string; body: WorldRequest }>({
       query: ({ id, body }) => ({ url: `/admin/worlds/${encodeURIComponent(id)}`, method: 'PUT', body }),
-      invalidatesTags: ['AdminWorlds', ...VIEWER_TAGS],
+      invalidatesTags: ['AdminWorlds', ...VIEWER_TAGS, ...SCENE_TAGS],
     }),
     deleteWorld: build.mutation<void, string>({
       query: (id) => ({ url: `/admin/worlds/${encodeURIComponent(id)}?confirm=true`, method: 'DELETE' }),
       // letters are kept with worldId null
-      invalidatesTags: ['AdminWorlds', 'AdminMoments', 'AdminLetters', ...VIEWER_TAGS],
+      invalidatesTags: ['AdminWorlds', 'AdminMoments', 'AdminLetters', ...VIEWER_TAGS, ...SCENE_TAGS],
     }),
     reorderWorlds: build.mutation<AdminWorld[], string[]>({
       query: (orderedIds) => ({ url: '/admin/worlds/reorder', method: 'PUT', body: { orderedIds } }),
@@ -151,4 +181,8 @@ export const {
   useUpdateSettingsMutation,
   useSignOutEveryoneMutation,
   useResetRateLimitsMutation,
+  useListVideosQuery,
+  useSetVideoPosterMutation,
+  useRenameVideoMutation,
+  useDeleteVideoMutation,
 } = adminApi

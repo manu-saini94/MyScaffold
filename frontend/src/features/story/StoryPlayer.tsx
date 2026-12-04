@@ -118,7 +118,7 @@ export function StoryPlayer({ chapters, appTitle, clock = defaultClock }: Props)
   }, [started, preloadId])
 
   const musicUrl = !ended && content.kind === 'open' ? safeMusicUrl(content.world.musicUrl) : null
-  useStoryMusic({ url: musicUrl, enabled: started, playing, muted })
+  const musicFailed = useStoryMusic({ url: musicUrl, enabled: started, playing, muted })
 
   const begin = useCallback(() => {
     const t = clock()
@@ -247,6 +247,7 @@ export function StoryPlayer({ chapters, appTitle, clock = defaultClock }: Props)
             playing={playing}
             ended={ended}
             music={musicUrl !== null}
+            musicFailed={musicFailed}
             muted={muted}
             onToggle={toggle}
             onPrev={goPrev}

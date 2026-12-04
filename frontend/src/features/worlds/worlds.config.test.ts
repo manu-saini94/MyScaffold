@@ -13,9 +13,11 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const SEEDED = ['where-it-all-began', 'our-firsts', 'adventures-together', 'little-everyday-moments', 'the-question', 'our-forever']
 
 describe('worlds.config', () => {
-  it('has Manu, Anvi, Our World and four chapters, in order, with unique ids and orders', () => {
-    expect(JOURNEY_WORLDS.map((w) => w.title).slice(0, 3)).toEqual(["Manu's World", "Anvi's World", 'Our World'])
-    expect(JOURNEY_WORLDS).toHaveLength(7)
+  it('opens on Our World, then four chapters, in order, with unique ids and orders; no per-person worlds', () => {
+    expect(JOURNEY_WORLDS[0]!.title).toBe('Our World')
+    expect(JOURNEY_WORLDS.map((w) => w.id)).not.toEqual(expect.arrayContaining(['manu']))
+    expect(JOURNEY_WORLDS.map((w) => w.id)).not.toEqual(expect.arrayContaining(['anvi']))
+    expect(JOURNEY_WORLDS).toHaveLength(5)
     expect(new Set(JOURNEY_WORLDS.map((w) => w.id)).size).toBe(JOURNEY_WORLDS.length)
     expect(new Set(JOURNEY_WORLDS.map((w) => w.order)).size).toBe(JOURNEY_WORLDS.length)
     const orders = JOURNEY_WORLDS.map((w) => w.order)

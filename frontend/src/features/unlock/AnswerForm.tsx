@@ -89,7 +89,7 @@ export function AnswerForm({ reduced, onUnlocked, onNotConfigured }: AnswerFormP
     setStatus({ kind: 'error', message: outcome.message })
   }
 
-  /** Unlocks, then confirms with a fresh status read that the session cookie actually stuck. null = unlocked. */
+  /** Unlocks, then confirms with a fresh status read that the session kept the pass. null = unlocked. */
   const attemptUnlock = async (): Promise<UnlockOutcome | null> => {
     try {
       await unlock({ answer }).unwrap()
@@ -98,7 +98,7 @@ export function AnswerForm({ reduced, onUnlocked, onNotConfigured }: AnswerFormP
     }
     try {
       const auth = await checkStatus(undefined, false).unwrap()
-      return auth?.unlocked === true ? null : { kind: 'error', message: COOKIE_ERROR }
+      return auth?.questionPassed === true ? null : { kind: 'error', message: COOKIE_ERROR }
     } catch (err) {
       return classifyUnlockError(err)
     }

@@ -14,8 +14,13 @@ interface WorldFrameProps {
   accent: string | null | undefined
   /** musicUrl of the world on screen: undefined while unknown (loading), null for none (or locked). */
   musicUrl: string | null | undefined
-  /** worldTheme from the API; unknown or absent means the site background (no ThemeScope). */
+  /** A chapter theme's song level and loop (features/scenes/theme/audio.ts); a world's own song uses the defaults. */
+  musicVolume?: number
+  musicLoop?: boolean
+  /** worldTheme from the API; unknown or absent means the site background (a ThemeScope without a wallpaper). */
   worldTheme?: string | null
+  /** The id of the heading that names the frame: the settled chapter's title. */
+  labelledBy?: string
   children: ReactNode
 }
 
@@ -23,10 +28,13 @@ interface WorldFrameProps {
  * Full-screen world surface. It carries the shared layoutId with the home orb, so it is rendered from the first
  * frame (even while loading) and the orb can expand into it. Escape and the back control return home.
  * Closing a deep-linked world fades it out instead (no shared element was set up).
+ * The frame stays mounted while the chapter stage moves from one chapter to the next. The shared surface is an empty
+ * plate keyed by the chapter on screen (motion registers a shared element once, at mount), and the wallpaper wrapper
+ * is always the same element, so a chapter without a world theme never remounts the frame.
  */
-export function WorldFrame({ slug, accent, musicUrl, worldTheme, children }: WorldFrameProps) {
+export function WorldFrame({ slug, accent, musicUrl, musicVolume, musicLoop, worldTheme, labelledBy = 'world-title', children }: WorldFrameProps) {
   const navigate = useNavigate()
-  useWorldMusic(musicUrl)
+  useWorldMusic(musicUrl, musicVolume, musicLoop)
   const frameRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -55,14 +63,22 @@ export function WorldFrame({ slug, accent, musicUrl, worldTheme, children }: Wor
     <m.section
       ref={frameRef}
       tabIndex={-1}
-      layoutId={firstEntry ? undefined : `world-${slug}`}
       className={styles.frame}
       style={style}
-      aria-labelledby="world-title"
+      aria-labelledby={labelledBy}
       initial={firstEntry ? { opacity: 0 } : undefined}
       animate={firstEntry ? { opacity: 1 } : undefined}
       exit={{ opacity: firstEntry ? 0 : 1 }}
     >
+      {/* The shared surface with the orb, keyed by the chapter on screen: when the chapter stage moves on, only this
+          empty plate remounts under the new chapter's layoutId, so closing shrinks into THAT chapter's orb. */}
+      <m.div
+        key={slug}
+        className={styles.plate}
+        layoutId={firstEntry ? undefined : `world-${slug}`}
+        style={{ borderRadius: 0 }}
+        aria-hidden="true"
+      />
       <m.div
         className={styles.inner}
         initial={{ opacity: 0 }}
@@ -82,5 +98,5 @@ export function WorldFrame({ slug, accent, musicUrl, worldTheme, children }: Wor
       </m.div>
     </m.section>
   )
-  return isWorldThemeId(worldTheme) ? <ThemeScope worldTheme={worldTheme}>{frame}</ThemeScope> : frame
+  return <ThemeScope worldTheme={isWorldThemeId(worldTheme) ? worldTheme : null}>{frame}</ThemeScope>
 }

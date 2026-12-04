@@ -1,0 +1,119 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) var(--space-5);
+
+  @include up($bp-md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+// the strips stand side by side and wrap, centred: two on a phone, five on a wide screen. A short last strip keeps its
+// own height (flex-start), like a print with fewer photos.
+.strips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: min(var(--layout-gap, 32px), 5vw);
+  margin: 0;
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  width: clamp(8.5rem, 40vw, 12rem);
+}
+
+// one strip print: the theme's paper, the frames stacked with a thin paper gap, a little lean
+.print {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  border-radius: 3px;
+  background: var(--paper);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 420ms var(--ease-out), box-shadow 420ms ease;
+  @include card-shadow;
+
+  // on hover or focus the strip straightens and lifts a little, unless the hover effect is none
+  &:hover,
+  &:focus-within {
+    transform: rotate(0deg) translateY(-4px);
+  }
+
+  [data-hover='none'] &:hover,
+  [data-hover='none'] &:focus-within {
+    transform: rotate(var(--tilt, 0deg));
+  }
+
+  @include reduced-motion {
+    transition: none;
+
+    &:hover,
+    &:focus-within {
+      transform: rotate(var(--tilt, 0deg));
+    }
+  }
+}
+
+.frames {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frame {
+  @include photo-button;
+  border-radius: 1px;
+  background: none;
+  text-align: center;
+}
+
+// a booth frame: the same landscape box for every photo, so the strip is even before the photos load
+.photo {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: var(--layout-aspect, 4 / 3);
+  border-radius: 1px;
+  background: var(--paper-shade);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+.caption {
+  @include caption-type;
+  display: block;
+  padding: 0.3rem 0.1rem 0;
+  color: var(--paper-ink);
+}
+
+// the date printed under the strip, like the booth stamps it: one short line, so every footer is the same height
+.footer {
+  @include caption-type;
+  // the floor size: a short date fits a phone strip (40vw) on one line
+  font-size: 1.125rem;
+  overflow: hidden;
+  margin: 0.1rem 0 0;
+  color: var(--paper-ink);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

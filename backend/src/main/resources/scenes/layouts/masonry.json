@@ -1,0 +1,16 @@
+{
+  "id": "masonry",
+  "name": "Masonry",
+  "definition": {
+    "layout": "masonry",
+    "params": {
+      "columns": 3,
+      "gap": 16,
+      "cardRadius": 10,
+      "shadow": "soft",
+      "captionPosition": "hidden",
+      "hoverEffect": "lift",
+      "entranceAnimation": "rise"
+    }
+  }
+}

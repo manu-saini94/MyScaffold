@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { initStack, isDone, longDate, position, postmarkDate, stackReducer, swipeDecision, tiltFor } from './stack'
+import { initStack, isDone, longDate, position, stackReducer, swipeDecision, tiltFor } from './stack'
 
 describe('stackReducer', () => {
   it('sends cards away one by one until the deck is done', () => {
@@ -59,10 +59,7 @@ describe('tiltFor', () => {
 })
 
 describe('dates', () => {
-  it('formats postmark and long dates, rejecting junk', () => {
-    expect(postmarkDate('2019-03-02')).toBe('02 MAR 2019')
-    expect(postmarkDate('2019-13-02')).toBeNull()
-    expect(postmarkDate(null)).toBeNull()
+  it('formats long dates, rejecting junk', () => {
     expect(longDate('2019-03-02')).toBe('2 March 2019')
     expect(longDate('soon')).toBeNull()
   })

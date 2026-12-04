@@ -35,8 +35,12 @@ public class StartupConfigValidator {
             if (isBlank(google.clientSecret())) {
                 problems.add("GOOGLE_CLIENT_ID is set but GOOGLE_CLIENT_SECRET is blank");
             }
-            if (isBlank(props.adminEmail())) {
-                problems.add("GOOGLE_CLIENT_ID is set but ADMIN_EMAIL is blank (nobody could ever be admin)");
+            boolean noAdmins = allBlank(props.effectiveAdminEmails());
+            if (noAdmins && allBlank(props.auth().allowedEmails())) {
+                problems.add("GOOGLE_CLIENT_ID is set but ALLOWED_EMAILS and ADMIN_EMAILS are both blank"
+                        + " (nobody could ever sign in)");
+            } else if (noAdmins) {
+                problems.add("GOOGLE_CLIENT_ID is set but ADMIN_EMAILS is blank (nobody could ever be admin)");
             }
         }
         checkPickerUrl(google, problems);
@@ -74,6 +78,10 @@ public class StartupConfigValidator {
 
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private static boolean allBlank(List<String> values) {
+        return values == null || values.stream().allMatch(StartupConfigValidator::isBlank);
     }
 
     /** True when the secret is only digits, separators and placeholder words such as "change-me" or "secret". */

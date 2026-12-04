@@ -91,6 +91,22 @@ class ItemImporterTest {
         assertThat(importer.importItem(photo(), () -> "tok").reason()).isEqualTo("storage_error");
     }
 
+    /** GPS privacy must not depend on Google: whatever it sends, no stored variant or placeholder keeps its Exif. */
+    @Test
+    void noStoredVariantOrPlaceholderKeepsItsExif() throws IOException {
+        byte[] dirty = com.ourstory.media.MetadataStripperTest.jpegWithMetadata();
+        when(downloader.download(anyString(), anyString(), any(ImageVariant.class)))
+                .thenAnswer(inv -> new DownloadedImage(dirty, "image/jpeg"));
+        importer.importItem(photo(), () -> "tok");
+        ArgumentCaptor<byte[]> written = ArgumentCaptor.forClass(byte[].class);
+        verify(storage, org.mockito.Mockito.times(3)).write(anyString(), any(), written.capture());
+        byte[] exif = "Exif\0\0".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertThat(written.getAllValues()).allSatisfy(bytes -> assertThat(com.ourstory.media.MetadataStripperTest.contains(bytes, exif)).isFalse());
+        String lqip = insertedRecord().lqip();
+        byte[] placeholder = java.util.Base64.getDecoder().decode(lqip.substring(lqip.indexOf(',') + 1));
+        assertThat(com.ourstory.media.MetadataStripperTest.contains(placeholder, exif)).isFalse();
+    }
+
     @Test
     void onlyJpegPngAndWebpPlaceholdersBecomeDataUris() {
         for (String type : new String[] {"image/jpeg", "image/png", "image/webp"}) {

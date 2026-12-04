@@ -2,6 +2,9 @@ import type { AuthQuestion, AuthStatus } from '../types/api'
 import { sessionLost, unlocked } from '../features/session/sessionSlice'
 import { api } from './api'
 
+// Absolute: the shared base query is rooted at /api, but Spring Security's logout lives at /logout.
+const LOGOUT_URL = `${typeof location === 'undefined' ? '' : location.origin}/logout`
+
 // Errors surface as FetchBaseQueryError; `error.data` is a Problem (types/api.ts).
 export const authApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -24,19 +27,26 @@ export const authApi = api.injectEndpoints({
         }
       },
     }),
-    lock: build.mutation<void, void>({
-      query: () => ({ url: '/auth/lock', method: 'POST' }),
+    /** Ends this browser's Google session (204 or a redirect both count). Then locks and drops every cached response. */
+    signOut: build.mutation<void, void>({
+      query: () => ({
+        url: LOGOUT_URL,
+        method: 'POST',
+        responseHandler: (response) => response.text(),
+        validateStatus: (response) => response.status < 400,
+      }),
+      transformResponse: () => undefined,
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {
           await queryFulfilled
           dispatch(sessionLost())
           dispatch(api.util.resetApiState())
         } catch {
-          /* still unlocked server-side; nothing to reset */
+          /* the button stays; the caller can retry */
         }
       },
     }),
   }),
 })
 
-export const { useGetAuthStatusQuery, useGetQuestionQuery, useUnlockMutation, useLockMutation } = authApi
+export const { useGetAuthStatusQuery, useGetQuestionQuery, useUnlockMutation, useSignOutMutation } = authApi

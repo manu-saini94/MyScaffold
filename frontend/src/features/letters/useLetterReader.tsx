@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useState, type CSSProperties, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { AnimatePresence } from 'motion/react'
 import { safeHex } from '../../services/media'
 import type { Letter } from '../../types/api'
+import { ScenePortal } from '../scenes/theme/ScenePortal'
 import { markOpened, readOpened } from './openedStore'
 
 // react-markdown and the seal-break scene load only when a letter is opened
@@ -38,15 +38,16 @@ export function useLetterReader(accent: string | null | undefined): {
   )
   const close = useCallback(() => setReading(null), [])
 
-  const dialog = createPortal(
-    <AnimatePresence>
-      {reading && (
-        <Suspense key={reading.letter.id} fallback={null}>
-          <LetterDialog letter={reading.letter} breakSeal={reading.breakSeal} style={sealStyle(accent)} onClose={close} />
-        </Suspense>
-      )}
-    </AnimatePresence>,
-    document.body,
+  const dialog = (
+    <ScenePortal>
+      <AnimatePresence>
+        {reading && (
+          <Suspense key={reading.letter.id} fallback={null}>
+            <LetterDialog letter={reading.letter} breakSeal={reading.breakSeal} style={sealStyle(accent)} onClose={close} />
+          </Suspense>
+        )}
+      </AnimatePresence>
+    </ScenePortal>
   )
 
   return { opened, open, dialog }

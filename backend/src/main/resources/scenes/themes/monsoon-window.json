@@ -1,0 +1,64 @@
+{
+  "id": "monsoon-window",
+  "name": "Monsoon Window",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#edf1f2",
+        "bgAlt": "#e2e9eb",
+        "surface": "#f9fbfb",
+        "accent": "#2d6f7e",
+        "accent2": "#94682a",
+        "text": "#1e2a2e",
+        "glow": "#8fa9b0"
+      },
+      "dark": {
+        "bg": "#0e1619",
+        "bgAlt": "#141f23",
+        "surface": "#172227",
+        "accent": "#6cc3d6",
+        "accent2": "#f0b866",
+        "text": "#e5eef0",
+        "glow": "#b8d6de"
+      }
+    },
+    "background": {
+      "type": "solid",
+      "value": {
+        "light": "#edf1f2",
+        "dark": "#0e1619"
+      }
+    },
+    "ambient": {
+      "layer": "glass-rain",
+      "density": 0.6,
+      "speed": 0.6,
+      "color": {
+        "light": "#8fa9b0",
+        "dark": "#b8d6de"
+      },
+      "params": {
+        "condensation": 0.5,
+        "wind": -0.15
+      }
+    },
+    "overlays": [
+      {
+        "fx": "blur",
+        "intensity": 0.25
+      },
+      {
+        "fx": "vignette",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "none",
+    "defaultTransition": "crossfade",
+    "defaultTransitionMs": 1200,
+    "motion": "medium"
+  }
+}

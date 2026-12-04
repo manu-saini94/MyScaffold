@@ -1,0 +1,51 @@
+{
+  "id": "minimal-blush",
+  "name": "Minimal Blush",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fbf6f5",
+        "bgAlt": "#f5ecea",
+        "surface": "#ffffff",
+        "accent": "#b04a5f",
+        "accent2": "#8f6a70",
+        "text": "#2b2224",
+        "glow": "#b04a5f"
+      },
+      "dark": {
+        "bg": "#191415",
+        "bgAlt": "#201a1b",
+        "surface": "#231c1e",
+        "accent": "#f08ca0",
+        "accent2": "#d4b5ba",
+        "text": "#f5eeef",
+        "glow": "#f08ca0"
+      }
+    },
+    "background": {
+      "type": "solid",
+      "value": {
+        "light": "#fbf6f5",
+        "dark": "#191415"
+      }
+    },
+    "ambient": {
+      "layer": "none",
+      "density": 0,
+      "speed": 0,
+      "color": {
+        "light": "#b04a5f",
+        "dark": "#f08ca0"
+      }
+    },
+    "overlays": [],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 500
+    },
+    "cursor": "none",
+    "defaultTransition": "crossfade",
+    "defaultTransitionMs": 800,
+    "motion": "low"
+  }
+}

@@ -29,10 +29,13 @@ Secrets are read only from the environment; never commit real values.
 |---|---|---|
 | `GOOGLE_CLIENT_ID` | for Google login | OAuth2 client id; the Google client is registered only when this is set |
 | `GOOGLE_CLIENT_SECRET` | with client id | OAuth2 client secret |
-| `VIEWER_COOKIE_SECRET` | prod (32+ chars) | Signs the viewer unlock cookie AND peppers the stored unlock answers (see "Viewer access"). The `prod` profile refuses to start when it is blank, shorter than 32 characters or a placeholder (`change-me`, `changeme`, `secret`, `password`). Rotating it signs every viewer out and invalidates peppered answers (re-set them) |
+| `VIEWER_COOKIE_SECRET` | prod (32+ chars) | Peppers the stored unlock answers (see "Viewer access"); it also signed the retired `os_viewer` cookie. The `prod` profile refuses to start when it is blank, shorter than 32 characters or a placeholder (`change-me`, `changeme`, `secret`, `password`). Rotating it invalidates the peppered answers (re-set them); it does not end viewer sessions (use "Sign out everyone") |
 | `OURSTORY_TRUSTED_PROXIES` | prod, optional | Regular expression of the reverse proxy's peer address(es) (default: loopback only). `X-Forwarded-For` is honoured only from these peers; see "Client IP behind a proxy" |
-| `ADMIN_EMAIL` | with client id | The single Google account allowed to use `/api/admin/**` (verified email, case-insensitive), for example `you@example.com`. Required whenever `GOOGLE_CLIENT_ID` is set |
+| `ALLOWED_EMAILS` | with client id | Comma-separated Google accounts that may sign in as viewers (verified email, trimmed, case-insensitive), for example `viewer@example.com`. Anyone else is signed out again and sent to `/private`. See [`docs/auth.md`](../docs/auth.md) |
+| `ADMIN_EMAILS` | with client id | Comma-separated Google accounts allowed to use `/api/admin/**` (and the app without the question), for example `you@example.com`. Admins are viewers too. With `GOOGLE_CLIENT_ID` set there must be at least one admin; both lists empty refuses to start |
+| `ADMIN_EMAIL` | no | Older single-admin form; used only when `ADMIN_EMAILS` is empty |
 | `OURSTORY_DATA_DIR` | no (default `./data`) | Root for the H2 database (`<dir>/db/ourstory`) and media files (`<dir>/media/{ulid}/{thumb,medium,full}.jpg`) |
+| `OURSTORY_MEDIA_STRIP_EXISTING_ON_STARTUP` | no (default `false`) | `true` for ONE start to strip the metadata (GPS, camera, times) from photos imported before it was stripped on import: every stored variant and placeholder, rewritten atomically, clean files left alone (idempotent). Logs counts only |
 
 Optional tuning (`application.yml`, prefix `ourstory.`): `import-job.concurrency` (default 4, max 16),
 `import-job.max-download-bytes` (default 15 MiB per image), `import-job.max-attempts` (4, also used for Picker API
@@ -43,18 +46,24 @@ items fail with `disk_full`), `post-login-url` (`/admin`, the admin UI; must mat
 ### Startup checks
 
 The app stops at startup with an "APPLICATION FAILED TO START" report listing every problem when:
-`GOOGLE_CLIENT_ID` is set but `GOOGLE_CLIENT_SECRET` or `ADMIN_EMAIL` is blank; `ourstory.google.picker-base-url` is
+`GOOGLE_CLIENT_ID` is set but `GOOGLE_CLIENT_SECRET` is blank, `ALLOWED_EMAILS` and `ADMIN_EMAILS` are both blank, or
+there is no admin (`ADMIN_EMAILS`, or `ADMIN_EMAIL` as the fallback); `ourstory.google.picker-base-url` is
 not https; an `allowed-media-hosts` entry is not a lowercase bare host name; or, in the `prod` profile only,
 `VIEWER_COOKIE_SECRET` is blank, shorter than 32 characters or a placeholder, or `ourstory.viewer.pbkdf2-iterations`
 is below 600000.
 
 ### Security posture
 
-- Deny by default: only `/actuator/health`, static assets, `/oauth2/**`, `/login/**`, `/error` are reachable without the admin role; `/api/admin/**` needs `ROLE_ADMIN`, `/api/media/**` ROLE_VIEWER or ROLE_ADMIN, the four `/api/auth/*` unlock
-  endpoints are public (CSRF applies); everything else is denied.
+- Deny by default: only `/actuator/health`, static assets, client routes, `/oauth2/**`, `/login/**`, `/error`,
+  `GET /api/auth/status` and `POST /api/auth/lock` are reachable without signing in; `/api/admin/**` needs `ROLE_ADMIN`;
+  `/api/experience`, `/api/worlds/**` and `/api/media/**` need `ROLE_ADMIN`, or `ROLE_VIEWER` plus the question pass
+  on the session (unless the `requireQuestionAfterLogin` setting is off); the question and unlock need `ROLE_VIEWER`
+  (CSRF applies); everything else is denied.
 - CSRF is enforced on every POST/PUT/PATCH/DELETE on every path, including `/logout`. There are no exemptions.
-- A Google account that is not the admin is signed out immediately after login (403 page, stored tokens removed).
-  Logout also removes the stored Google tokens.
+- A Google account on neither list (or with an unverified email) is signed out immediately after login (session
+  invalidated, stored tokens removed) and sent to `/private`. A failed or cancelled Google login goes to
+  `/login?error`. Idle limit: 12 hours for an admin session, 14 days for a viewer session. Logout also removes the
+  stored Google tokens.
 - Headers: CSP (`default-src 'self'; img-src 'self' data:; media-src 'self' https:; style-src 'self'; script-src 'self'; frame-ancestors 'none';
   base-uri 'self'; form-action 'self'`), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`.
   The dev page therefore uses `import.js` and `import.css` instead of inline script and style.
@@ -172,7 +181,8 @@ Endpoints (all `/api/admin/**`: admin session, CSRF on mutating calls, errors ar
 Rules: ids must be ULIDs (`400` otherwise); unknown ids `404`; duplicate slug `409`; every validation failure (bean
 validation, malformed JSON, wrong types, settings) is `400` `urn:ourstory:problem:validation-failed` with
 `errors:[{field,message}]` (an array, everywhere; the rejected value is never echoed); `musicUrl` must be an https URL
-without userinfo (`@` before the first `/`), spaces, quotes, `<`, `>`, backslashes or control characters, or a
+without userinfo (`@` before the first `/`), spaces, quotes, `<`, `>`, backslashes or control characters and not on
+GitHub (`github.com`, `githubusercontent.com` or a subdomain; `V12__world_music_github_links.sql` repaired stored ones), or a
 bundled song path matching exactly `^/assets/music/[a-z0-9][a-z0-9-]*\.(mp3|m4a|ogg|opus)$` (no `..`, `//`, query); a write race in
 the moment replacement is `409 moments-conflict`; moments: at most 500, no duplicate `mediaId`, every `mediaId` must exist (`422` with
 `missingMediaIds`), caption <= 500, note <= 2000, place <= 200; unknown cover media or letter world `422`.
@@ -181,8 +191,11 @@ Content code never touches Google Photos or media files. Read methods for the ex
 
 ## Viewer access (Phase 2B)
 
-The site is unlocked by answering one question. There are no accounts: a correct answer sets the signed
-`os_viewer` cookie; the admin (Google login) is allowed everywhere a viewer is.
+Viewers sign in with Google (`ALLOWED_EMAILS`, see [`docs/auth.md`](../docs/auth.md)); then, unless the admin
+switched it off, they answer one shared question. A correct answer is recorded on the server session (stamped with the
+viewer epoch). Changing the question or answers, or "sign out everyone", bumps the epoch and ends every viewer
+session; they sign in with Google again. The old signed `os_viewer`
+cookie grants nothing any more. The admin (Google login) is allowed everywhere a viewer is, without the question.
 
 **Configuration** (environment, read once at startup, never committed; see the root `.env.example`). In the `dev`
 profile the git-ignored root `.env` is also loaded (`application-dev.yml`), so copying `.env.example` to `.env` and
@@ -225,12 +238,12 @@ send it as `X-XSRF-TOKEN`):
 
 | Method and path | Result |
 |---|---|
-| `GET /api/auth/question` | `200 {question}` (also issues the XSRF cookie); `503 unlock-not-configured` |
-| `GET /api/auth/status` | `200 {unlocked}` for viewer or admin; never errors on bad cookies |
-| `POST /api/auth/unlock {answer}` | `204` + `Set-Cookie: os_viewer`; `401 {attemptsRemaining}` (generic message, answer never echoed); `429` + `Retry-After`; `400` validation problem (`errors:[{field,message}]`: blank or over 100 chars); `413` body over 4096 bytes; `403` no CSRF token; `503` not configured |
-| `POST /api/auth/lock` | `204`; only clears the browser's cookie (it does not revoke it server-side). To revoke every cookie use the admin "sign out everyone" |
+| `GET /api/auth/question` | Signed-in Google viewer only (`401` otherwise). `200 {question}`; `503 unlock-not-configured` |
+| `GET /api/auth/status` | Public, also issues the XSRF cookie. `200 {signedIn, name, admin, questionRequired, questionPassed}` (`name` is the Google given name; no email) |
+| `POST /api/auth/unlock {answer}` | Signed-in Google viewer only (`401` anonymous). `204` and the pass is recorded on the server session (no cookie); `401 {attemptsRemaining}` (generic message, answer never echoed); `429` + `Retry-After`; `400` validation problem (`errors:[{field,message}]`: blank or over 100 chars); `413` body over 4096 bytes; `403` no CSRF token; `503` not configured |
+| `POST /api/auth/lock` | `204`; clears a leftover `os_viewer` cookie from before Google sign-in (that cookie grants nothing any more) |
 | `GET/PUT /api/admin/settings` | ADMIN. GET: non-secret settings + `unlockQuestion` + `unlockAnswersConfigured` (count only, never answers or hashes). PUT: partial update of `appTitle, tagline, defaultTheme (rose\|cinema), specialDate, herName, myName, easterEggNicknames, heroMediaIds, unlockQuestion` and write-only `unlockAnswers` (1-10, replaces all hashes); changing the question or answers to DIFFERENT values signs every viewer out. `400` with `errors:[{field,message}]` for invalid or unknown keys; `heroMediaIds` must be unique and existing photos; answers need 4+ normalised characters. Deleting a photo removes it from `heroMediaIds` |
-| `POST /api/admin/settings/sign-out-everyone` | ADMIN, `204`, bumps `viewer_epoch` (revokes every viewer cookie) |
+| `POST /api/admin/settings/sign-out-everyone` | ADMIN, `204`, bumps `viewer_epoch`: every viewer session ends (next request `401`, within the 5 s epoch cache); the admin stays signed in |
 | `POST /api/admin/auth/reset-rate-limits` | ADMIN + CSRF, `204`: clears the per-client and global unlock failure counters (INFO logged) |
 
 `/api/experience`, `/api/worlds/**` and `/api/media/**` need ROLE_VIEWER or ROLE_ADMIN (anonymous 401);

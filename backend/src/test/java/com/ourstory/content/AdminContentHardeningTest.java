@@ -152,6 +152,29 @@ class AdminContentHardeningTest extends ContentTestBase {
                 .andExpect(jsonPath("$.errors[?(@.field=='musicUrl')]").exists());
     }
 
+    @Test
+    void musicUrlRefusesGitHubPagesAndRepositoryFileLinks() throws Exception {
+        // a github.com/.../blob/... link is an HTML page; raw/media links leave the origin for the public repo
+        List<String> github = List.of("https://github.com/someone/repo/blob/main/frontend/mp3/a.mp3",
+                "https://GitHub.com/someone/repo/raw/main/a.mp3", "https://www.github.com/x", "https://github.com",
+                "https://github.com:443/a.mp3", "https://github.com./a.mp3", "https://github.com?x=1",
+                "https://a_b.github.com/x.mp3",
+                "https://raw.githubusercontent.com/someone/repo/main/frontend/mp3/a.mp3",
+                "https://media.githubusercontent.com/media/someone/repo/main/a.mp3");
+        for (String url : github) {
+            send(post("/api/admin/worlds"), world("music-github", ",\"musicUrl\":\"" + url + "\""))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field=='musicUrl' && @.message =~ /.*GitHub.*/)]").exists());
+        }
+        assertThat(worlds.findBySlug("music-github")).isEmpty();
+        List<String> fine = List.of("https://notgithub.com/a.mp3", "https://github.com.example.test/a.mp3",
+                "https://music.test/github.com/a.mp3", "/assets/music/github-com.mp3");
+        for (int i = 0; i < fine.size(); i++) {
+            send(post("/api/admin/worlds"), world("not-github-" + i, ",\"musicUrl\":\"" + fine.get(i) + "\""))
+                    .andExpect(status().isCreated());
+        }
+    }
+
     // --- error shape ------------------------------------------------------------------------------------------
 
     @Test

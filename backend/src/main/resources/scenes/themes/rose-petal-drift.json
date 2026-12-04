@@ -1,0 +1,86 @@
+{
+  "id": "rose-petal-drift",
+  "name": "Rose Petal Drift",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fcf0f1",
+        "bgAlt": "#fcf0f1",
+        "surface": "#ffffff",
+        "accent": "#c2185b",
+        "accent2": "#9a7424",
+        "text": "#3d1c24",
+        "glow": "#d9607e"
+      },
+      "dark": {
+        "bg": "#20101a",
+        "bgAlt": "#20101a",
+        "surface": "#2d1824",
+        "accent": "#ff6f9c",
+        "accent2": "#e6c36a",
+        "text": "#fbe9ee",
+        "glow": "#ff9fb8"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#fde7ea",
+              "at": 0
+            },
+            {
+              "color": "#fcf0f1",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#2a1220",
+              "at": 0
+            },
+            {
+              "color": "#20101a",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "petals",
+      "density": 0.5,
+      "speed": 0.5,
+      "color": {
+        "light": "#d9607e",
+        "dark": "#ff9fb8"
+      },
+      "params": {
+        "wind": 0.35,
+        "gusts": true
+      }
+    },
+    "overlays": [
+      {
+        "fx": "bloom",
+        "intensity": 0.25
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "liquid-wipe",
+    "defaultTransitionMs": 1100,
+    "motion": "medium"
+  }
+}

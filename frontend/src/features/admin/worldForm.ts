@@ -1,5 +1,9 @@
-import { isMusicUrl } from '../../services/music'
+import { isGitHubLink, isMusicUrl } from '../../services/music'
 import type { ApiLayout } from '../../types/api'
+import { REGISTERED_LAYOUT_IDS } from '../scenes/layouts/registry'
+import type { LayoutKind } from '../scenes/layouts/schema'
+import { TRANSITION_MS_MAX, TRANSITION_MS_MIN, type EasingId, type SceneTransitionId } from '../scenes/theme/schema'
+import { isWallpaperRef, type WallpaperRef } from '../scenes/wallpapers/videos'
 import type { AdminWorld, WorldRequest } from './types'
 
 export const LAYOUTS: { value: ApiLayout; label: string; blurb: string }[] = [
@@ -10,6 +14,12 @@ export const LAYOUTS: { value: ApiLayout; label: string; blurb: string }[] = [
   { value: 'ENVELOPE', label: 'Envelope', blurb: 'Photos tucked in an envelope, opened one by one.' },
   { value: 'CONSTELLATION', label: 'Constellation', blurb: 'Photos as stars joined into a sky.' },
 ]
+
+/**
+ * The scene layouts the viewer can draw: exactly the layout registry's (docs/our-world-plan.md, Part C), so a new
+ * layout can be picked as soon as it is registered. Any other (none today) is shown as unavailable and cannot be picked.
+ */
+export const RENDERED_LAYOUTS: ReadonlySet<LayoutKind> = new Set(REGISTERED_LAYOUT_IDS)
 
 /** The form's working copy. Every field is a string so inputs stay controlled; `unlockAt` is a local datetime. */
 export interface WorldDraft {
@@ -27,6 +37,14 @@ export interface WorldDraft {
   outroText: string
   musicUrl: string
   published: boolean
+  /** Chapter scene settings; '' is none (the theme's or the default look). */
+  themeId: string
+  layoutId: string
+  transitionIn: SceneTransitionId | ''
+  transitionMs: string
+  transitionEasing: EasingId | ''
+  /** The chapter's live wallpaper; '' is none (the theme's background, or the plain look). */
+  wallpaper: WallpaperRef | ''
 }
 
 export const EMPTY_DRAFT: WorldDraft = {
@@ -43,6 +61,12 @@ export const EMPTY_DRAFT: WorldDraft = {
   outroText: '',
   musicUrl: '',
   published: true,
+  themeId: '',
+  layoutId: '',
+  transitionIn: '',
+  transitionMs: '',
+  transitionEasing: '',
+  wallpaper: '',
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -77,6 +101,12 @@ export function draftFromWorld(world: AdminWorld): WorldDraft {
     outroText: world.outroText ?? '',
     musicUrl: world.musicUrl ?? '',
     published: world.published,
+    themeId: world.themeId ?? '',
+    layoutId: world.layoutId ?? '',
+    transitionIn: world.transitionIn ?? '',
+    transitionMs: world.transitionMs == null ? '' : String(world.transitionMs),
+    transitionEasing: world.transitionEasing ?? '',
+    wallpaper: isWallpaperRef(world.wallpaper) ? world.wallpaper : '',
   }
 }
 
@@ -88,7 +118,10 @@ function unlockInstant(draft: WorldDraft): string | null {
 
 const orNull = (value: string): string | null => (value.trim() === '' ? null : value.trim())
 
-/** PUT replaces omitted fields, so everything is always sent; `unlockAt: null` means always open. */
+/**
+ * PUT replaces omitted fields, so everything is always sent; `unlockAt: null` means always open. The scene settings are
+ * sent too, null when none, so "none" clears a stored theme, layout or transition.
+ */
 export function toWorldRequest(draft: WorldDraft): WorldRequest {
   return {
     slug: draft.slug.trim(),
@@ -103,6 +136,12 @@ export function toWorldRequest(draft: WorldDraft): WorldRequest {
     outroText: orNull(draft.outroText),
     musicUrl: orNull(draft.musicUrl),
     published: draft.published,
+    themeId: orNull(draft.themeId),
+    layoutId: orNull(draft.layoutId),
+    transitionIn: draft.transitionIn || null,
+    transitionMs: draft.transitionMs.trim() === '' ? null : Number(draft.transitionMs),
+    transitionEasing: draft.transitionEasing || null,
+    wallpaper: draft.wallpaper || null,
   }
 }
 
@@ -119,6 +158,8 @@ export function slugify(title: string): string {
     .replace(/-+$/, '')
 }
 
+export const GITHUB_MUSIC_ERROR = 'A GitHub link opens a web page, not the song. Pick the song from the list above instead.'
+
 /** Client-side checks that mirror the server rules; the server stays the authority. */
 export function validateDraft(draft: WorldDraft): Record<string, string> {
   const errors: Record<string, string> = {}
@@ -132,8 +173,12 @@ export function validateDraft(draft: WorldDraft): Record<string, string> {
   if (draft.introText.length > 2000) errors.introText = 'At most 2000 characters.'
   if (draft.outroText.length > 2000) errors.outroText = 'At most 2000 characters.'
   if (draft.themeAccent && !ACCENT.test(draft.themeAccent)) errors.themeAccent = 'Use a colour like #b3122f.'
-  if (draft.musicUrl.trim() && !isMusicUrl(draft.musicUrl.trim()))
-    errors.musicUrl = 'Use an https:// link or a song path like /assets/music/your-song.mp3'
+  const music = draft.musicUrl.trim()
+  if (music && isGitHubLink(music)) errors.musicUrl = GITHUB_MUSIC_ERROR
+  else if (music && !isMusicUrl(music)) errors.musicUrl = 'Use an https:// link or a song path like /assets/music/your-song.mp3'
   if (draft.unlockAt && fromLocalInput(draft.unlockAt) === null) errors.unlockAt = 'Not a valid date and time.'
+  const ms = draft.transitionMs.trim()
+  if (ms && !(/^\d+$/.test(ms) && Number(ms) >= TRANSITION_MS_MIN && Number(ms) <= TRANSITION_MS_MAX))
+    errors.transitionMs = `Use whole milliseconds from ${TRANSITION_MS_MIN} to ${TRANSITION_MS_MAX}, or leave empty.`
   return errors
 }

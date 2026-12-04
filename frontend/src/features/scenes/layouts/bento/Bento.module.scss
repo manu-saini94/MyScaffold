@@ -1,0 +1,81 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+
+  @include up($bp-md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+// fixed rows, and every tile placed explicitly (index.tsx, placeTiles): its size is known before its photo loads, so
+// nothing shifts, and the reading order is the story order
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--bento-cols, 2), minmax(0, 1fr));
+  grid-auto-rows: clamp(9rem, 5rem + 10vw, 14rem);
+  gap: var(--layout-gap, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+}
+
+.card {
+  @include photo-button;
+  @include card-shadow;
+  @include card-hover;
+  height: 100%;
+  overflow: hidden;
+}
+
+.photo {
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--layout-radius, 18px);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+// the tile has no room under it: a chip over its foot, on hover and focus (always on touch, and when not 'overlay')
+.caption {
+  @include caption-chip;
+  position: absolute;
+  inset: auto 0.6rem 0.6rem;
+  max-width: calc(100% - 1.2rem);
+
+  [data-caption='overlay'] & {
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  [data-caption='overlay'] .card:hover &,
+  [data-caption='overlay'] .card:focus-visible & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    [data-caption='overlay'] & {
+      opacity: 1;
+    }
+  }
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

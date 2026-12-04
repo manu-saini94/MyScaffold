@@ -13,31 +13,40 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The public unlock surface. CSRF applies to both POSTs: GET /question (or /status) issues the token. */
+/**
+ * The viewer session surface. GET /status is public and issues the CSRF token; the question and the unlock need a
+ * signed-in Google viewer (security chain), and a correct answer is recorded on that server session.
+ */
 @RestController
 @RequestMapping("/api/auth")
 class ViewerAuthController {
 
     record QuestionResponse(String question) { }
 
-    record StatusResponse(boolean unlocked) { }
+    /** Only what the SPA needs; never the email. {@code name} is the Google given name, null when signed out. */
+    record StatusResponse(boolean signedIn, String name, boolean admin, boolean questionRequired,
+            boolean questionPassed) { }
 
     record UnlockRequest(@NotBlank @Size(max = AnswerNormalizer.MAX_LENGTH) String answer) { }
 
     private final SettingsService settings;
     private final UnlockService unlock;
     private final ViewerCookies cookies;
+    private final QuestionGate gate;
 
-    ViewerAuthController(SettingsService settings, UnlockService unlock, ViewerCookies cookies) {
+    ViewerAuthController(SettingsService settings, UnlockService unlock, ViewerCookies cookies, QuestionGate gate) {
         this.settings = settings;
         this.unlock = unlock;
         this.cookies = cookies;
+        this.gate = gate;
     }
 
     @GetMapping("/question")
@@ -49,26 +58,34 @@ class ViewerAuthController {
     }
 
     @GetMapping("/status")
-    StatusResponse status() {
+    StatusResponse status(HttpServletRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean unlocked = auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
-                .anyMatch(a -> ViewerAuthentication.ROLE_VIEWER.equals(a.getAuthority())
-                        || AdminGuard.ROLE_ADMIN.equals(a.getAuthority()));
-        return new StatusResponse(unlocked);
+        boolean admin = AllowlistGuard.hasRole(auth, AllowlistGuard.ROLE_ADMIN);
+        boolean signedIn = admin || AllowlistGuard.hasRole(auth, AllowlistGuard.ROLE_VIEWER);
+        String name = signedIn && auth.getPrincipal() instanceof OidcUser user ? user.getGivenName() : null;
+        return new StatusResponse(signedIn, name, admin, !admin && gate.required(), gate.passed(request));
     }
 
+    /** Signed-in Google viewers only (security chain); the old viewer cookie is never issued any more. */
     @PostMapping("/unlock")
-    ResponseEntity<?> unlock(@Valid @RequestBody UnlockRequest body, HttpServletRequest request) {
+    ResponseEntity<?> unlock(@Valid @RequestBody UnlockRequest body, HttpServletRequest request,
+            Authentication authentication) {
+        if (!(authentication instanceof OAuth2AuthenticationToken)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "not-signed-in", "Sign in with Google first.");
+        }
         UnlockService.Outcome outcome = unlock.attempt(request.getRemoteAddr(), body.answer());
         return switch (outcome) {
-            case UnlockService.Outcome.Success s -> ResponseEntity.noContent()
-                    .header(HttpHeaders.SET_COOKIE, cookies.issueHeader()).build();
+            case UnlockService.Outcome.Success s -> {
+                gate.recordPass(request);
+                yield ResponseEntity.noContent().build();
+            }
             case UnlockService.Outcome.Failure f -> failure(f.attemptsRemaining());
             case UnlockService.Outcome.RateLimited r -> rateLimited(r.retryAfter().toSeconds());
             case UnlockService.Outcome.NotConfigured n -> throw notConfigured();
         };
     }
 
+    /** Clears a leftover os_viewer cookie from before Google sign-in. */
     @PostMapping("/lock")
     ResponseEntity<Void> lock() {
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookies.clearHeader()).build();

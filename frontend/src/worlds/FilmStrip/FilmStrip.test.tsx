@@ -52,11 +52,10 @@ describe('FilmStrip', () => {
     })
   })
 
-  it('shows date stamps, frame numbers and a frame counter', () => {
+  it('shows date stamps and a frame counter', () => {
     const dated = { ...moment(1), happenedOn: '2019-03-02' }
     const { container } = renderStrip([dated, moment(2)])
     expect(screen.getByText("'19 03 02")).toBeTruthy()
-    expect(screen.getByText('01A')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Previous frame' })).toHaveProperty('disabled', true)
     expect(screen.getByRole('button', { name: 'Next frame' })).toHaveProperty('disabled', false)
     expect(container.querySelector('[aria-live]')?.textContent).toContain('01')
@@ -115,3 +114,18 @@ function preferReducedMotion() {
     removeEventListener: vi.fn(),
   }))
 }
+
+describe('FilmStrip date stamps', () => {
+  it("stamps a photo's takenAt with its day on the viewer's clock (the layouts' rule), not the UTC day", () => {
+    const TZ = process.env.TZ
+    process.env.TZ = 'Asia/Kolkata'
+    try {
+      // 00:00 on 3 October in India is still 2 October in UTC
+      const taken = { ...moment(1), media: { ...moment(1).media, takenAt: '2024-10-02T18:30:00Z' } }
+      renderStrip([taken, moment(2)])
+      expect(screen.getByText("'24 10 03")).toBeTruthy()
+    } finally {
+      process.env.TZ = TZ
+    }
+  })
+})

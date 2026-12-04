@@ -22,6 +22,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  // Great Vibes is the face for all text, and its x-height is only 0.33em (Inter's is 0.55em). Normalising the x-height
+  // to 0.5em enlarges the script about 1.5x everywhere; 0.45 was below Inter's own 0.546, so fallback text shrank. Every
+  // font-size is also floored at 1.125rem (1.25rem for running text). The script has one weight and no italic, so the
+  // browser must not fake either.
+  font-size-adjust: ex-height 0.5;
+  font-synthesis: none;
 }
 
 body {
@@ -31,8 +37,8 @@ body {
   background: var(--bg-wash, none), var(--bg, Canvas);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 1.25rem; // running text: 20px
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -41,7 +47,11 @@ body {
   min-height: 100dvh;
 }
 
-button {
+// Form controls do not inherit the font by default; they must carry the script too.
+button,
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }

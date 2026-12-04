@@ -24,7 +24,7 @@ const DEFAULT_SIZES = '(min-width: 1100px) 33vw, (min-width: 560px) 50vw, 100vw'
  * blurred placeholder sits underneath and the photo fades in once decoded. A failed load shows a quiet frame.
  * Key it by media id when the photo can change in place, so the load state starts over.
  */
-export function ProgressiveImage({ media, alt, sizes = DEFAULT_SIZES, priority = false, fit = 'cover', className }: ProgressiveImageProps) {
+export function ProgressiveImage({ media, alt, sizes = DEFAULT_SIZES, priority = false, fit = 'contain', className }: ProgressiveImageProps) {
   const [state, setState] = useState<LoadState>('loading')
   const { mediaId, width, height } = media
 

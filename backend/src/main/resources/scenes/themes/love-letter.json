@@ -1,0 +1,94 @@
+{
+  "id": "love-letter",
+  "name": "Love Letter",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fbf3ec",
+        "bgAlt": "#fbf3ec",
+        "surface": "#fffaf5",
+        "accent": "#b3122f",
+        "accent2": "#946a30",
+        "text": "#3b1f1f",
+        "glow": "#b3122f"
+      },
+      "dark": {
+        "bg": "#1f1213",
+        "bgAlt": "#1f1213",
+        "surface": "#2b191b",
+        "accent": "#ff5c7a",
+        "accent2": "#e8c08a",
+        "text": "#f8ece6",
+        "glow": "#ff8fa3"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#fffaf5",
+              "at": 0
+            },
+            {
+              "color": "#fbf3ec",
+              "at": 70
+            },
+            {
+              "color": "#f3e3d6",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#2b191b",
+              "at": 0
+            },
+            {
+              "color": "#1f1213",
+              "at": 70
+            },
+            {
+              "color": "#140b0c",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "petals",
+      "density": 0.3,
+      "speed": 0.4,
+      "color": {
+        "light": "#b3122f",
+        "dark": "#ff8fa3"
+      },
+      "params": {
+        "waxSeal": true,
+        "wind": 0.1
+      }
+    },
+    "overlays": [
+      {
+        "fx": "grain",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-hearts",
+    "defaultTransition": "letter-reveal",
+    "defaultTransitionMs": 1600,
+    "motion": "medium"
+  }
+}

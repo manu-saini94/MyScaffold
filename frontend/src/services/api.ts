@@ -11,6 +11,8 @@ import { sessionLost } from '../features/session/sessionSlice'
 const BASE_URL = `${typeof location === 'undefined' ? '' : location.origin}/api`
 const XSRF_COOKIE = 'XSRF-TOKEN'
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+/** Public GET that issues the XSRF-TOKEN cookie. */
+const XSRF_SOURCE = '/auth/status'
 const VIEWER_PREFIXES = ['/worlds/', '/media/']
 
 const rawBaseQuery = fetchBaseQuery({ baseUrl: BASE_URL, credentials: 'include' })
@@ -50,9 +52,11 @@ function withXsrf(args: FetchArgs, token: string | null): FetchArgs {
 
 /**
  * CSRF (contract 1.2): every mutation carries X-XSRF-TOKEN from the XSRF-TOKEN cookie. A missing cookie is
- * obtained with GET /auth/question first. One untyped 403 (a typed Problem is a real refusal) re-reads the cookie and retries exactly once.
- * 401 from a viewer endpoint means the session is gone (contract 5.4): lock the session and drop every cached
- * response, so a cached `unlocked:true` status can never bring the session back.
+ * obtained with GET /auth/status first (public; it issues the cookie). One untyped 403 (a typed Problem is a real
+ * refusal) re-reads the cookie and retries exactly once.
+ * A 401 from a viewer endpoint means the session is gone (contract 5.4), and an untyped 403 on a viewer GET means the
+ * question pass is missing (for example the admin just switched the question on): lock the session and drop every
+ * cached response, so a cached unlocked status can never bring the session back and SessionGate re-reads it.
  */
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, bqApi, extra) => {
   const fetchArgs: FetchArgs = typeof args === 'string' ? { url: args } : args
@@ -60,17 +64,19 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 
   let result
   if (mutating) {
-    if (!readXsrfToken()) await rawBaseQuery('/auth/question', bqApi, extra)
+    if (!readXsrfToken()) await rawBaseQuery(XSRF_SOURCE, bqApi, extra)
     result = await rawBaseQuery(withXsrf(fetchArgs, readXsrfToken()), bqApi, extra)
     if (result.error?.status === 403 && !isTypedProblem(result.error.data)) {
-      if (!readXsrfToken()) await rawBaseQuery('/auth/question', bqApi, extra)
+      if (!readXsrfToken()) await rawBaseQuery(XSRF_SOURCE, bqApi, extra)
       result = await rawBaseQuery(withXsrf(fetchArgs, readXsrfToken()), bqApi, extra)
     }
   } else {
     result = await rawBaseQuery(fetchArgs, bqApi, extra)
   }
 
-  if (result.error?.status === 401 && isViewerUrl(fetchArgs.url)) {
+  const viewerRefused =
+    result.error?.status === 401 || (!mutating && result.error?.status === 403 && !isTypedProblem(result.error.data))
+  if (viewerRefused && isViewerUrl(fetchArgs.url)) {
     bqApi.dispatch(sessionLost())
     bqApi.dispatch(api.util.resetApiState())
   }

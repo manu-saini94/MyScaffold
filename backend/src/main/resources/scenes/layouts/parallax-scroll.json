@@ -1,0 +1,13 @@
+{
+  "id": "parallax-scroll",
+  "name": "Parallax Scroll",
+  "definition": {
+    "layout": "parallax-scroll",
+    "params": {
+      "gap": 48,
+      "captionPosition": "side",
+      "entranceAnimation": "rise",
+      "depth": 0.3
+    }
+  }
+}

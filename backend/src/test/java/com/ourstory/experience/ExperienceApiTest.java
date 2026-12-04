@@ -7,12 +7,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ourstory.common.UlidGenerator;
-import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** GET /api/experience: shapes, ordering, hero rules, locking by time, admin preview. */
 class ExperienceApiTest extends ExperienceTestBase {
@@ -20,14 +20,15 @@ class ExperienceApiTest extends ExperienceTestBase {
     private static final java.util.Set<String> TOP = set("serverTime", "appTitle", "tagline",
             "specialDate", "easterEggNicknames", "profiles", "hero", "worlds");
     private static final java.util.Set<String> OPEN_CARD = set("slug", "title", "subtitle", "tagline", "layout",
-            "themeAccent", "sortOrder", "locked", "momentCount", "cover", "previewMediaIds");
+            "themeAccent", "sortOrder", "locked", "momentCount", "cover", "previewMediaIds", "sceneTheme",
+            "sceneLayout");
     private static final java.util.Set<String> LOCKED_CARD = set("slug", "title", "subtitle", "layout",
-            "themeAccent", "sortOrder", "locked", "unlockAt");
+            "themeAccent", "sortOrder", "locked", "unlockAt", "sceneTheme");
     private static final java.util.Set<String> MEDIA_REF = set("mediaId", "width", "height", "lqip",
             "dominantColor");
 
-    private JsonNode experienceAs(Cookie cookie) throws Exception {
-        MvcResult result = mvc.perform(get("/api/experience").cookie(cookie)).andExpect(status().isOk())
+    private JsonNode experienceAs(RequestPostProcessor cookie) throws Exception {
+        MvcResult result = mvc.perform(get("/api/experience").with(cookie)).andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "private, no-store")).andReturn();
         return body(result);
     }
@@ -76,7 +77,7 @@ class ExperienceApiTest extends ExperienceTestBase {
                 .update();
         addLetter(FOREVER, "Secret letter", "secret body", 1);
 
-        MvcResult result = mvc.perform(get("/api/experience").cookie(viewer())).andExpect(status().isOk())
+        MvcResult result = mvc.perform(get("/api/experience").with(viewer())).andExpect(status().isOk())
                 .andReturn();
         String raw = result.getResponse().getContentAsString();
 
@@ -89,7 +90,7 @@ class ExperienceApiTest extends ExperienceTestBase {
 
     @Test
     void responseNeverCarriesCredentialsOrInternals() throws Exception {
-        String raw = mvc.perform(get("/api/experience").cookie(viewer())).andReturn().getResponse()
+        String raw = mvc.perform(get("/api/experience").with(viewer())).andReturn().getResponse()
                 .getContentAsString().toLowerCase();
 
         assertThat(raw).doesNotContain("pbkdf2", "viewer_epoch", "viewerepoch", "unlockanswer", "hash",
@@ -232,7 +233,7 @@ class ExperienceApiTest extends ExperienceTestBase {
 
     @Test
     void serverTimeIsFreshOnEveryCall() throws Exception {
-        Cookie cookie = viewer();
+        RequestPostProcessor cookie = viewer();
         String first = experienceAs(cookie).get("serverTime").asText();
         clock.set(START.plusSeconds(5));
         String second = experienceAs(cookie).get("serverTime").asText();

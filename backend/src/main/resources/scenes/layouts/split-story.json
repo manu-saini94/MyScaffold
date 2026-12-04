@@ -1,0 +1,15 @@
+{
+  "id": "split-story",
+  "name": "Split Story",
+  "definition": {
+    "layout": "split-story",
+    "mobileFallback": "timeline",
+    "params": {
+      "captionPosition": "side",
+      "captionStyle": "typewriter",
+      "entranceAnimation": "fade",
+      "imageSide": "left",
+      "ratio": 0.55
+    }
+  }
+}

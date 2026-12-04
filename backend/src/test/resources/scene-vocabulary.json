@@ -1,0 +1,350 @@
+{
+  "ambientLayers": [
+    "none",
+    "starfield",
+    "petals",
+    "fireflies",
+    "merged",
+    "blossoms",
+    "bokeh",
+    "snow",
+    "rain",
+    "dust",
+    "lanterns",
+    "embers",
+    "hearts",
+    "aurora",
+    "clouds",
+    "nebula",
+    "waves",
+    "isles",
+    "rune-ring",
+    "glass-rain"
+  ],
+  "overlayFx": [
+    "grain",
+    "lightLeak",
+    "vignette",
+    "bokeh",
+    "scanlines",
+    "blur",
+    "bloom"
+  ],
+  "cursors": [
+    "none",
+    "glow",
+    "magnetic",
+    "trail-hearts",
+    "trail-sparkles"
+  ],
+  "fonts": [
+    "fraunces",
+    "inter",
+    "system-serif",
+    "system-sans",
+    "system-mono",
+    "great-vibes",
+    "alex-brush"
+  ],
+  "transitions": [
+    "crossfade",
+    "color-morph",
+    "portal",
+    "typewriter",
+    "match-cut",
+    "letter-reveal",
+    "zoom-through",
+    "shutter",
+    "liquid-wipe",
+    "bloom",
+    "film-burn",
+    "particle-dissolve",
+    "camera-parallax",
+    "svg-morph",
+    "page-turn",
+    "magnetic-cursor"
+  ],
+  "easings": [
+    "linear",
+    "ease",
+    "ease-in",
+    "ease-out",
+    "ease-in-out",
+    "ease-out-expo",
+    "ease-in-out-cubic",
+    "back-out"
+  ],
+  "motionLevels": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "backgroundTypes": [
+    "gradient",
+    "image",
+    "solid",
+    "live"
+  ],
+  "gradientKinds": [
+    "linear",
+    "radial",
+    "conic"
+  ],
+  "layouts": [
+    "netflix-rows",
+    "ken-burns",
+    "masonry",
+    "polaroid-scatter",
+    "film-strip",
+    "timeline",
+    "scrapbook",
+    "coverflow",
+    "split-story",
+    "card-stack",
+    "bento",
+    "heart-mosaic",
+    "constellation",
+    "parallax-scroll",
+    "magazine",
+    "gallery-wall",
+    "map-journey",
+    "orbit",
+    "envelopes",
+    "letterbox",
+    "postcards",
+    "photo-booth",
+    "clothesline",
+    "calendar",
+    "filmstrip-reel"
+  ],
+  "layoutParamChoices": {
+    "shadow": [
+      "none",
+      "soft",
+      "glow"
+    ],
+    "captionPosition": [
+      "overlay",
+      "below",
+      "side",
+      "hidden"
+    ],
+    "captionStyle": [
+      "typewriter",
+      "fade",
+      "static"
+    ],
+    "entranceAnimation": [
+      "fade",
+      "rise",
+      "scale",
+      "stagger",
+      "none"
+    ],
+    "hoverEffect": [
+      "lift",
+      "tilt",
+      "zoom",
+      "none"
+    ]
+  },
+  "wallpapers": [
+    "rose-garden",
+    "blush-peony",
+    "sakura-spring",
+    "lavender-field",
+    "golden-marigold",
+    "jasmine-night",
+    "autumn-maple",
+    "winter-rose",
+    "starry-vines",
+    "lantern-festival",
+    "ocean-bloom",
+    "love-letters",
+    "sunflower-meadow",
+    "lotus-pond",
+    "moonlit-lilies"
+  ],
+  "wallpaperTones": {
+    "rose-garden": {
+      "light": [
+        "#fbf2ee",
+        "#fdf8f4",
+        "#f7e8e5"
+      ],
+      "dark": [
+        "#1e0f16",
+        "#170b12",
+        "#220f19"
+      ]
+    },
+    "blush-peony": {
+      "light": [
+        "#fdf1f1",
+        "#fef8f6",
+        "#f8e5e9"
+      ],
+      "dark": [
+        "#221319",
+        "#1a0f15",
+        "#28161f"
+      ]
+    },
+    "sakura-spring": {
+      "light": [
+        "#f9f2f6",
+        "#fdf9fb",
+        "#f3e7ef"
+      ],
+      "dark": [
+        "#1b1220",
+        "#150e19",
+        "#21142a"
+      ]
+    },
+    "lavender-field": {
+      "light": [
+        "#f5f1fa",
+        "#faf8fd",
+        "#ece6f5"
+      ],
+      "dark": [
+        "#17132a",
+        "#110e20",
+        "#1c1732"
+      ]
+    },
+    "golden-marigold": {
+      "light": [
+        "#fdf5e8",
+        "#fffaf1",
+        "#f9ebd6"
+      ],
+      "dark": [
+        "#22160b",
+        "#1a1209",
+        "#281a0c"
+      ]
+    },
+    "jasmine-night": {
+      "light": [
+        "#eef2ec",
+        "#f5f8f3",
+        "#e6ece4"
+      ],
+      "dark": [
+        "#0f1a17",
+        "#0b1412",
+        "#12201b"
+      ]
+    },
+    "autumn-maple": {
+      "light": [
+        "#fbf2e9",
+        "#fef8f2",
+        "#f5e5d5"
+      ],
+      "dark": [
+        "#1f130c",
+        "#180f0a",
+        "#25160e"
+      ]
+    },
+    "winter-rose": {
+      "light": [
+        "#f1f5f9",
+        "#f8fbfd",
+        "#e7eef5"
+      ],
+      "dark": [
+        "#0f1622",
+        "#0b111b",
+        "#131c2a"
+      ]
+    },
+    "starry-vines": {
+      "light": [
+        "#f0f2f6",
+        "#f7f8fb",
+        "#e6e9f0"
+      ],
+      "dark": [
+        "#0c1020",
+        "#080b18",
+        "#10152f"
+      ]
+    },
+    "lantern-festival": {
+      "light": [
+        "#fdf2e9",
+        "#fff8f1",
+        "#f8e7dc"
+      ],
+      "dark": [
+        "#1a0e14",
+        "#140a10",
+        "#200f18"
+      ]
+    },
+    "ocean-bloom": {
+      "light": [
+        "#edf6f7",
+        "#f5fafb",
+        "#e1eff0"
+      ],
+      "dark": [
+        "#0a1a20",
+        "#07141a",
+        "#0c2027"
+      ]
+    },
+    "love-letters": {
+      "light": [
+        "#fbf3ed",
+        "#fefaf6",
+        "#f6e8e0"
+      ],
+      "dark": [
+        "#1f1218",
+        "#180d13",
+        "#25151f"
+      ]
+    },
+    "sunflower-meadow": {
+      "light": [
+        "#fdf7e7",
+        "#fffcf1",
+        "#f7eed2"
+      ],
+      "dark": [
+        "#1c170a",
+        "#151107",
+        "#211b0b"
+      ]
+    },
+    "lotus-pond": {
+      "light": [
+        "#eff6f1",
+        "#f7fbf8",
+        "#e3eee7"
+      ],
+      "dark": [
+        "#0c1a16",
+        "#081411",
+        "#0f201a"
+      ]
+    },
+    "moonlit-lilies": {
+      "light": [
+        "#f0f1f7",
+        "#f8f9fc",
+        "#e6e8f2"
+      ],
+      "dark": [
+        "#0d1020",
+        "#090c18",
+        "#12152b"
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUNDLED_SONGS, isMusicUrl, rampVolume, safeMusicUrl } from './music'
+import { BUNDLED_SONGS, isGitHubLink, isMusicUrl, isSongPath, rampVolume, safeMusicUrl } from './music'
 
 describe('isMusicUrl', () => {
   it('accepts https links and bundled song paths', () => {
@@ -45,6 +45,42 @@ describe('isMusicUrl', () => {
 
   it('lists only bundled songs that pass the rule', () => {
     for (const song of BUNDLED_SONGS) expect(isMusicUrl(song.path), song.path).toBe(true)
+  })
+
+  it('lists each bundled song once, with a label (plugins/bundledSongs.test.ts checks the folder mapping)', () => {
+    expect(new Set(BUNDLED_SONGS.map((s) => s.path)).size).toBe(BUNDLED_SONGS.length)
+    for (const song of BUNDLED_SONGS) {
+      expect(isSongPath(song.path), song.path).toBe(true)
+      expect(song.label.trim(), song.path).not.toBe('')
+    }
+  })
+})
+
+describe('isGitHubLink', () => {
+  it('spots GitHub pages and repository file links, which are not songs the app may play', () => {
+    for (const link of [
+      'https://github.com/someone/repo/blob/main/frontend/mp3/kadhalar_dhinam_theme.mp3',
+      'https://GitHub.com/someone/repo/raw/main/a.mp3',
+      'https://www.github.com/x',
+      'https://github.com',
+      'https://github.com:443/a.mp3',
+      'https://github.com./a.mp3',
+      'https://raw.githubusercontent.com/someone/repo/main/frontend/mp3/a.mp3',
+      'https://media.githubusercontent.com/media/someone/repo/main/a.mp3',
+      'https://github.com?x=1',
+      'https://a_b.github.com/x.mp3',
+    ]) {
+      expect(isGitHubLink(link), link).toBe(true)
+      expect(isMusicUrl(link), link).toBe(false)
+      expect(safeMusicUrl(link), link).toBeNull()
+    }
+  })
+
+  it('leaves other hosts alone', () => {
+    for (const link of ['https://notgithub.com/a.mp3', 'https://github.com.example.test/a.mp3', 'https://music.test/github.com/a.mp3', '/assets/music/github-com.mp3']) {
+      expect(isGitHubLink(link), link).toBe(false)
+      expect(isMusicUrl(link), link).toBe(true)
+    }
   })
 })
 

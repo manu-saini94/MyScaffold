@@ -43,11 +43,12 @@ class StartupFailureTest {
     }
 
     @Test
-    void clientIdWithoutAdminEmailRefusesToStart() {
+    void clientIdWithAnEmptyAllowlistRefusesToStart() {
         assertThatThrownBy(() -> app("startup-fail-2", "ourstory.google.client-id=some-id",
-                "ourstory.google.client-secret=s", "ourstory.admin-email=").run())
+                "ourstory.google.client-secret=s", "ourstory.admin-email=", "ourstory.auth.allowed-emails=",
+                "ourstory.auth.admin-emails=").run())
                 .rootCause().isInstanceOf(ConfigurationProblemException.class)
-                .hasMessageContaining("ADMIN_EMAIL is blank");
+                .hasMessageContaining("ALLOWED_EMAILS and ADMIN_EMAILS are both blank");
     }
 
     @Test

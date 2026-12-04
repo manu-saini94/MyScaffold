@@ -1,0 +1,17 @@
+{
+  "id": "coverflow",
+  "name": "Coverflow",
+  "definition": {
+    "layout": "coverflow",
+    "mobileFallback": "netflix-rows",
+    "params": {
+      "aspectRatio": "4/5",
+      "cardRadius": 8,
+      "shadow": "glow",
+      "captionPosition": "below",
+      "entranceAnimation": "scale",
+      "angle": 45,
+      "depth": 200
+    }
+  }
+}

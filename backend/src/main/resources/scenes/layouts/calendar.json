@@ -1,0 +1,16 @@
+{
+  "id": "calendar",
+  "name": "Calendar",
+  "definition": {
+    "layout": "calendar",
+    "mobileFallback": "timeline",
+    "params": {
+      "gap": 6,
+      "cardRadius": 8,
+      "captionPosition": "hidden",
+      "hoverEffect": "zoom",
+      "entranceAnimation": "fade",
+      "weekStart": "sunday"
+    }
+  }
+}

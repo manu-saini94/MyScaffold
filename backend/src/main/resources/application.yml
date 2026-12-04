@@ -6,6 +6,9 @@ server:
       # Secure by default: application-dev.yml is the only place that relaxes `secure` (plain http://localhost).
       timeout: 30m
       cookie:
+        # Survives a browser restart so a viewer stays in for the 14-day idle limit; the server still ends idle
+        # sessions (viewer 14 days, admin 12 hours, set per session at login).
+        max-age: 14d
         secure: true
         http-only: true
         same-site: lax
@@ -48,6 +51,10 @@ ourstory:
   viewer-cookie-secret: ${VIEWER_COOKIE_SECRET:}
   admin-email: ${ADMIN_EMAIL:}
   post-login-url: /admin             # where the browser lands after the admin's Google login (the admin UI)
+  auth:
+    # Who may sign in with Google (comma lists, verified emails only, case-insensitive). Empty means nobody.
+    allowed-emails: ${ALLOWED_EMAILS:}
+    admin-emails: ${ADMIN_EMAILS:${ADMIN_EMAIL:}}   # admins are viewers too; ADMIN_EMAIL still works
   import-job:
     concurrency: 4
     max-download-bytes: 15728640

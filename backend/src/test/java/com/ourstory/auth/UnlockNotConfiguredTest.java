@@ -1,6 +1,7 @@
 package com.ourstory.auth;
 
-import static com.ourstory.auth.ViewerTestSupport.csrfPost;
+import static com.ourstory.auth.ViewerTestSupport.unlockPost;
+import static com.ourstory.auth.ViewerTestSupport.viewer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,11 +26,17 @@ class UnlockNotConfiguredTest {
 
     @Test
     void questionAndUnlockAre503() throws Exception {
-        mvc.perform(get("/api/auth/question")).andExpect(status().isServiceUnavailable())
+        mvc.perform(get("/api/auth/question").with(viewer())).andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.type").value("urn:ourstory:problem:unlock-not-configured"));
-        mvc.perform(csrfPost(mvc, "/api/auth/unlock", "10.9.0.1", "{\"answer\":\"anything\"}"))
+        mvc.perform(unlockPost(mvc, "10.9.0.1", "{\"answer\":\"anything\"}"))
                 .andExpect(status().isServiceUnavailable());
-        mvc.perform(get("/api/auth/status")).andExpect(jsonPath("$.unlocked").value(false));
+        mvc.perform(get("/api/auth/status")).andExpect(jsonPath("$.signedIn").value(false));
+    }
+
+    @Test
+    void withNoQuestionConfiguredASignedInViewerIsNotAskedForOne() throws Exception {
+        mvc.perform(get("/api/auth/status").with(viewer())).andExpect(jsonPath("$.questionRequired").value(false));
+        mvc.perform(get("/api/experience").with(viewer())).andExpect(status().isOk());
     }
 
     @Test

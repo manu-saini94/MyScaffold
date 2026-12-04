@@ -1,0 +1,237 @@
+@use '../../styles/mixins' as *;
+
+// Themes, layouts and their editors (ThemesPage, LayoutsPage, ThemeEditor, LayoutEditor). Plain admin surface: site
+// tokens only. The live previews inside bring their own scope (features/scenes/preview).
+
+.section {
+  margin: 0;
+  min-width: 0;
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.bare {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sectionTitle {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+
+.modes {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+
+  @include up($bp-sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.colours {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+.jsonBox {
+  padding: var(--space-3);
+}
+
+.json {
+  min-height: 18rem;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.8125rem;
+  white-space: pre;
+}
+
+.issues {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+}
+
+// The card grid: one live miniature per theme or layout.
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+
+  &:focus-within {
+    border-color: var(--accent);
+  }
+}
+
+.single {
+  border-bottom: 1px solid var(--line);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  flex: 1 1 auto;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.badge {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+// Editors: the form beside its preview on wide screens.
+.editor {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include up($bp-md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.aside {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+
+  @include up($bp-md) {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-3));
+  }
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.listRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+
+  > * {
+    flex: 1 1 8rem;
+  }
+}
+
+// Contrast report. Flex and grid items default to min-width:auto, which would let the wide table push the page out
+// sideways; at 0 the table scrolls inside its own box instead.
+.contrastMode {
+  min-width: 0;
+}
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: var(--space-1) var(--space-2);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    font-weight: 600;
+  }
+
+  [data-fails] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+.dot {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: var(--space-1);
+  vertical-align: -0.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.change {
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+
+  &[data-change='nudged'],
+  &[data-change='replaced'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.warn {
+  border: 1px solid var(--accent);
+  border-radius: calc(var(--radius) / 2);
+  padding: var(--space-3);
+  background: var(--bg);
+  display: grid;
+  gap: var(--space-2);
+}

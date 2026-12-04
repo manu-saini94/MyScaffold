@@ -1,5 +1,6 @@
 package com.ourstory.media;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -22,9 +23,11 @@ public class MediaRepository {
     private static final RowMapper<MediaRecord> MAPPER = MediaRepository::map;
 
     private final JdbcClient jdbc;
+    private final ObjectMapper mapper;
 
-    public MediaRepository(JdbcClient jdbc) {
+    public MediaRepository(JdbcClient jdbc, ObjectMapper mapper) {
         this.jdbc = jdbc;
+        this.mapper = mapper;
     }
 
     public void insert(MediaRecord m) {
@@ -63,6 +66,11 @@ public class MediaRepository {
     public List<MediaRecord> findPage(int page, int size) {
         return jdbc.sql("SELECT * FROM media ORDER BY imported_at DESC, id DESC LIMIT :limit OFFSET :offset")
                 .param("limit", size).param("offset", (long) page * size).query(MAPPER).list();
+    }
+
+    /** Replaces a placeholder (the metadata strip of existing media); false when the id is unknown. */
+    public boolean updateLqip(String id, String lqip) {
+        return jdbc.sql("UPDATE media SET lqip = :lqip WHERE id = :id").param("lqip", lqip).param("id", id).update() > 0;
     }
 
     public long count() {
@@ -104,6 +112,32 @@ public class MediaRepository {
         return new HashSet<>(jdbc.sql("SELECT DISTINCT v.media_id FROM (" + OPEN_MOMENT_MEDIA + " UNION ALL "
                         + OPEN_COVERS + ") v WHERE v.media_id IN (:ids)")
                 .param("ids", ids).param("now", now.atOffset(ZoneOffset.UTC)).query(String.class).list());
+    }
+
+    /**
+     * Whether {@code id} is the background photo of the theme of a PUBLISHED chapter that is not locked at
+     * {@code now}. A locked chapter grants nothing (its teaser shows the look with a solid colour instead). The SQL
+     * narrows to themes whose JSON contains the id; the background fields are then checked exactly.
+     */
+    public boolean isThemeBackgroundOfOpenChapter(String id, Instant now) {
+        return jdbc.sql("""
+                        SELECT t.id, t.definition FROM scene_theme t
+                        WHERE POSITION(:id IN t.definition) > 0
+                          AND EXISTS (SELECT 1 FROM world w WHERE w.theme_id = t.id AND w.published = TRUE
+                                      AND (w.unlock_at IS NULL OR w.unlock_at <= :now))
+                        """)
+                .param("id", id).param("now", now.atOffset(ZoneOffset.UTC))
+                .query((rs, i) -> Map.entry(rs.getString("id"), rs.getString("definition"))).list().stream()
+                .anyMatch(theme -> ThemeBackgrounds.imageIds(mapper, theme.getKey(), theme.getValue()).contains(id));
+    }
+
+    /** Ids of the themes (built-in or custom, used or not) whose background photo is {@code id}, by id. */
+    public List<String> findThemesWithBackground(String id) {
+        return jdbc.sql("SELECT id, definition FROM scene_theme WHERE POSITION(:id IN definition) > 0 ORDER BY id")
+                .param("id", id)
+                .query((rs, i) -> Map.entry(rs.getString("id"), rs.getString("definition"))).list().stream()
+                .filter(theme -> ThemeBackgrounds.imageIds(mapper, theme.getKey(), theme.getValue()).contains(id))
+                .map(Map.Entry::getKey).toList();
     }
 
     /** Display columns (no file info) of the existing items among {@code ids}, in one query. */

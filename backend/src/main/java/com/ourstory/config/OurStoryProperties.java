@@ -14,7 +14,7 @@ import org.springframework.validation.annotation.Validated;
 
 /**
  * Typed view of the "ourstory.*" properties; blank secrets mean "not configured". Cross-field rules
- * (client id needs secret and admin email, https-only URLs, prod secret length) live in
+ * (client id needs secret and an allowlist, https-only URLs, prod secret length) live in
  * {@link StartupConfigValidator}.
  *
  * <p>{@code viewerCookieSecret} is not used by Phase 1 code; it is kept for the Phase 2 viewer cookie.
@@ -29,7 +29,25 @@ public record OurStoryProperties(
         @DefaultValue("/admin")
         @Pattern(regexp = "^/(?!/)[A-Za-z0-9._~/-]*$", message = "must be a local path made of [A-Za-z0-9._~/-]")
         String postLoginUrl,
-        @Valid @DefaultValue ImportJob importJob) {
+        @Valid @DefaultValue ImportJob importJob,
+        @Valid @DefaultValue Auth auth) {
+
+    /**
+     * Who may sign in with Google (comma lists from ALLOWED_EMAILS / ADMIN_EMAILS, both empty by default).
+     * Matching (trimmed, case-insensitive, verified emails only) lives in {@code AllowlistGuard}.
+     */
+    public record Auth(
+            @DefaultValue List<String> allowedEmails,
+            @DefaultValue List<String> adminEmails) {
+    }
+
+    /** ADMIN_EMAILS when set, otherwise the single legacy ADMIN_EMAIL; may contain blanks (callers trim). */
+    public List<String> effectiveAdminEmails() {
+        if (auth.adminEmails().stream().anyMatch(e -> e != null && !e.isBlank())) {
+            return auth.adminEmails();
+        }
+        return adminEmail == null ? List.of() : List.of(adminEmail);
+    }
 
     public record Google(
             String clientId,

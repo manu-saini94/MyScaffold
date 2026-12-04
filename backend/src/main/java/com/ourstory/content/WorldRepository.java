@@ -1,8 +1,15 @@
 package com.ourstory.content;
 
+import com.ourstory.admin.SceneDefinitions;
+import com.ourstory.admin.SceneDefinitions.EasingId;
+import com.ourstory.admin.SceneDefinitions.TransitionId;
+import com.ourstory.admin.WallpaperRef;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -31,6 +38,12 @@ public class WorldRepository {
         return jdbc.sql("SELECT * FROM world WHERE published = TRUE" + ORDER).query(MAPPER).list();
     }
 
+    /** The chapters on theme {@code themeId} that have a wallpaper of their own, in display order. */
+    public List<World> findWallpaperedByTheme(String themeId) {
+        return jdbc.sql("SELECT * FROM world WHERE theme_id = :themeId AND wallpaper IS NOT NULL" + ORDER)
+                .param("themeId", themeId).query(MAPPER).list();
+    }
+
     public Optional<World> findById(String id) {
         return jdbc.sql("SELECT * FROM world WHERE id = :id").param("id", id).query(MAPPER).optional();
     }
@@ -52,9 +65,11 @@ public class WorldRepository {
         jdbc.sql("""
                 INSERT INTO world (id, slug, title, subtitle, tagline, layout, cover_media_id, theme_accent,
                                    sort_order, unlock_at, intro_text, outro_text, music_url, published,
-                                   created_at, updated_at)
+                                   created_at, updated_at, theme_id, layout_id, transition_in, transition_ms,
+                                   transition_easing, wallpaper)
                 VALUES (:id, :slug, :title, :subtitle, :tagline, :layout, :cover, :accent, :sort, :unlock,
-                        :intro, :outro, :music, :published, :created, :updated)
+                        :intro, :outro, :music, :published, :created, :updated, :themeId, :layoutId,
+                        :transitionIn, :transitionMs, :transitionEasing, :wallpaper)
                 """)
             .param("id", w.id()).param("slug", w.slug()).param("title", w.title())
             .param("subtitle", w.subtitle()).param("tagline", w.tagline()).param("layout", w.layout().name())
@@ -62,6 +77,7 @@ public class WorldRepository {
             .param("unlock", Times.toDb(w.unlockAt())).param("intro", w.introText())
             .param("outro", w.outroText()).param("music", w.musicUrl()).param("published", w.published())
             .param("created", Times.toDb(w.createdAt())).param("updated", Times.toDb(w.updatedAt()))
+            .params(sceneParams(w.scene()))
             .update();
     }
 
@@ -71,7 +87,9 @@ public class WorldRepository {
                 UPDATE world SET slug = :slug, title = :title, subtitle = :subtitle, tagline = :tagline,
                        layout = :layout, cover_media_id = :cover, theme_accent = :accent, unlock_at = :unlock,
                        intro_text = :intro, outro_text = :outro, music_url = :music, published = :published,
-                       updated_at = :updated
+                       updated_at = :updated, theme_id = :themeId, layout_id = :layoutId,
+                       transition_in = :transitionIn, transition_ms = :transitionMs,
+                       transition_easing = :transitionEasing, wallpaper = :wallpaper
                 WHERE id = :id
                 """)
             .param("id", w.id()).param("slug", w.slug()).param("title", w.title())
@@ -80,7 +98,30 @@ public class WorldRepository {
             .param("unlock", Times.toDb(w.unlockAt())).param("intro", w.introText())
             .param("outro", w.outroText()).param("music", w.musicUrl()).param("published", w.published())
             .param("updated", Times.toDb(w.updatedAt()))
+            .params(sceneParams(w.scene()))
             .update() > 0;
+    }
+
+    /**
+     * Sets only the scene settings of a world and its legacy layout, kept in step with them (config import); false
+     * when the id is unknown.
+     */
+    public boolean updateScene(String id, ChapterScene scene, WorldLayout layout, Instant updated) {
+        return jdbc.sql("""
+                UPDATE world SET theme_id = :themeId, layout_id = :layoutId, transition_in = :transitionIn,
+                       transition_ms = :transitionMs, transition_easing = :transitionEasing,
+                       wallpaper = :wallpaper, layout = :layout, updated_at = :updated
+                WHERE id = :id
+                """)
+            .param("id", id).param("layout", layout.name()).param("updated", Times.toDb(updated))
+            .params(sceneParams(scene))
+            .update() > 0;
+    }
+
+    /** Sets the legacy layout of every world on scene layout {@code layoutId}; returns how many changed. */
+    public int setLegacyLayout(String layoutId, WorldLayout layout) {
+        return jdbc.sql("UPDATE world SET layout = :layout WHERE layout_id = :layoutId AND layout <> :layout")
+                .param("layout", layout.name()).param("layoutId", layoutId).update();
     }
 
     /** Moments and letters of the world go with it (ON DELETE CASCADE). */
@@ -104,6 +145,21 @@ public class WorldRepository {
                 rs.getString("cover_media_id"), rs.getString("theme_accent"), rs.getInt("sort_order"),
                 Times.read(rs, "unlock_at"), rs.getString("intro_text"), rs.getString("outro_text"),
                 rs.getString("music_url"), rs.getBoolean("published"), Times.read(rs, "created_at"),
-                Times.read(rs, "updated_at"));
+                Times.read(rs, "updated_at"), new ChapterScene(rs.getString("theme_id"), rs.getString("layout_id"),
+                        SceneDefinitions.fromWire(TransitionId.class, rs.getString("transition_in")),
+                        (Integer) rs.getObject("transition_ms"),
+                        SceneDefinitions.fromWire(EasingId.class, rs.getString("transition_easing")),
+                        WallpaperRef.ofStored(rs.getString("wallpaper"))));
+    }
+
+    private static Map<String, Object> sceneParams(ChapterScene scene) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("themeId", scene.themeId());
+        params.put("layoutId", scene.layoutId());
+        params.put("transitionIn", SceneDefinitions.wire(scene.transitionIn()));
+        params.put("transitionMs", scene.transitionMs());
+        params.put("transitionEasing", SceneDefinitions.wire(scene.transitionEasing()));
+        params.put("wallpaper", scene.wallpaper() == null ? null : scene.wallpaper().value());
+        return params;
     }
 }

@@ -1,0 +1,131 @@
+// The elements the lazy effects (particle-dissolve, svg-morph, page-turn, magnetic-cursor) lay over both layers for the
+// length of one transition (play.ts `timeline.add`). Colours come from play.ts `paintFx` (--fx-accent, --fx-glow)
+// and fall back to the site tokens.
+
+%fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+// particle-dissolve: one canvas over the stage (CSS size of the stage, pixels set by the effect)
+.particles {
+  @extend %fx;
+  width: 100%;
+  height: 100%;
+  will-change: opacity;
+}
+
+// svg-morph: the clip path's definitions (never painted themselves)
+.morphDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.morphDisc {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+// svg-morph: the shape's glowing outline, the same path as the clip
+.morphLine {
+  @extend %fx;
+  overflow: visible;
+  will-change: opacity;
+
+  path {
+    fill: none;
+    stroke: var(--fx-accent, var(--accent));
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 6px var(--fx-glow, var(--gold)));
+  }
+}
+
+// page-turn: the two faces of the page, turning about the spine (the stage's vertical centre line)
+.face {
+  @extend %fx;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.front {
+  clip-path: inset(0 0 0 50%);
+}
+
+.back {
+  clip-path: inset(0 50% 0 0);
+}
+
+// page-turn: a still copy of a scene inside a face (pageTurn.ts copyOf)
+.copy {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: paint;
+  background: var(--frame-paint, var(--bg));
+}
+
+// page-turn: the shading that travels over a face as it turns
+.sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 75%;
+  pointer-events: none;
+  will-change: transform, opacity;
+
+  .front > & {
+    left: 50%;
+    background: linear-gradient(90deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 30%, rgb(255 255 255 / 16%) 55%, rgb(0 0 0 / 0%) 80%);
+  }
+
+  .back > & {
+    right: 50%;
+    background: linear-gradient(270deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 0%) 30%, rgb(255 255 255 / 16%) 55%, rgb(0 0 0 / 0%) 80%);
+  }
+}
+
+// page-turn: the shadow the lifted page casts on the half beneath it
+.cast {
+  @extend %fx;
+  width: 50%;
+  will-change: transform, opacity;
+}
+
+.castRight {
+  left: 50%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgb(0 0 0 / 50%), rgb(0 0 0 / 0%) 70%);
+}
+
+.castLeft {
+  right: 50%;
+  left: auto;
+  transform-origin: 100% 50%;
+  background: linear-gradient(270deg, rgb(0 0 0 / 50%), rgb(0 0 0 / 0%) 70%);
+}
+
+// magnetic-cursor: the ring that eases after the pointer (positioned by transform from the top left)
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border: 2px solid var(--fx-accent, var(--accent));
+  border-radius: 50%;
+  box-shadow:
+    0 0 1.25rem var(--fx-glow, var(--gold)),
+    inset 0 0 0.75rem var(--fx-glow, var(--gold));
+  pointer-events: none;
+  will-change: transform, opacity;
+}

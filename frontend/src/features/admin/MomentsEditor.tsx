@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -35,7 +35,11 @@ interface RowProps {
   onRemove: () => void
 }
 
+/** The place is printed for viewers as typed: a reminder next to the field. */
+export const PLACE_HINT = 'Shown to viewers as written: avoid exact addresses'
+
 function MomentRow({ item, index, count, errors, onChange, onMove, onRemove }: RowProps) {
+  const placeHintId = useId()
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: item.key,
   })
@@ -113,9 +117,13 @@ function MomentRow({ item, index, count, errors, onChange, onMove, onRemove }: R
               type="text"
               value={item.place}
               aria-invalid={Boolean(err('place'))}
+              aria-describedby={placeHintId}
               onChange={(e) => onChange({ place: e.target.value })}
             />
           </label>
+          <span id={placeHintId} className={styles.muted}>
+            {PLACE_HINT}
+          </span>
           {err('place') && <span className={styles.fieldError}>{err('place')}</span>}
         </div>
         <label className={styles.row}>

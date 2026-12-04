@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react'
 import { m, useMotionValue, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { ProgressiveImage } from '../../components/ProgressiveImage/ProgressiveImage'
+import { momentDay } from '../../features/scenes/layouts/shared/layoutKit'
 import { useOnVisible } from '../../features/world/useOnVisible'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { Moment } from '../../types/api'
@@ -127,11 +128,10 @@ function Reel({ world, onFinished, onOpenPhoto }: WorldLayoutProps) {
           <m.ol ref={trackRef} className={styles.track} style={reduced ? undefined : { x }}>
             <li className={`${styles.film} ${styles.leader}`} style={edgeStyle(moments[0])} aria-hidden="true">
               <span className={styles.leaderText}>{world.title}</span>
-              <span className={styles.edgeLeft}>▸ START</span>
             </li>
             {moments.map((moment, i) => {
               const label = moment.caption ?? `Photo ${i + 1} of ${count}`
-              const stamp = dateStamp(moment.happenedOn ?? moment.media.takenAt)
+              const stamp = dateStamp(momentDay(moment))
               const ar = frameAspect(moment.media.width, moment.media.height)
               return (
                 <li key={moment.id} className={styles.cell} data-frame={i} style={{ '--ar': ar } as CSSProperties}>
@@ -142,11 +142,6 @@ function Reel({ world, onFinished, onOpenPhoto }: WorldLayoutProps) {
                     onFocus={onFrameFocus(i)}
                     aria-label={`Open ${label}`}
                   >
-                    {i % 2 === 0 && (
-                      <span className={styles.edgeTop} aria-hidden="true">
-                        OUR STORY 400
-                      </span>
-                    )}
                     <span className={styles.photo}>
                       <ProgressiveImage
                         media={moment.media}
@@ -162,12 +157,6 @@ function Reel({ world, onFinished, onOpenPhoto }: WorldLayoutProps) {
                       )}
                     </span>
                     <span className={styles.grain} aria-hidden="true" />
-                    <span className={styles.edgeLeft} aria-hidden="true">
-                      ▸ {frameNumber(i)}
-                    </span>
-                    <span className={styles.edgeRight} aria-hidden="true">
-                      {frameNumber(i)}A
-                    </span>
                   </button>
                   {moment.caption && <p className={styles.caption}>{moment.caption}</p>}
                 </li>
@@ -175,7 +164,6 @@ function Reel({ world, onFinished, onOpenPhoto }: WorldLayoutProps) {
             })}
             <li className={`${styles.film} ${styles.tail}`} style={edgeStyle(moments[count - 1])} aria-hidden="true">
               <span ref={endRef} className={styles.end} />
-              <span className={styles.edgeLeft}>END ◂</span>
             </li>
           </m.ol>
           {!reduced && <span className={styles.leak} aria-hidden="true" />}

@@ -62,9 +62,9 @@ export interface WorldThemeEntry extends Ambience {
   wallpaper: Readonly<Record<Mode, WallpaperTokenSet>>
 }
 
-const SERIF = "'Fraunces', 'Iowan Old Style', Georgia, serif"
-// Phase C replaces these with the chosen calligraphy pairing.
-const DEFAULT_FONTS: ThemeFonts = { display: SERIF, quote: SERIF }
+// The owner's calligraphy: Great Vibes (self-hosted) on all text; Fraunces covers what it has no glyphs for.
+const SCRIPT = "'Great Vibes', 'Fraunces', 'Iowan Old Style', Georgia, serif"
+const DEFAULT_FONTS: ThemeFonts = { display: SCRIPT, quote: SCRIPT }
 
 /** One map from four effect families: text zones share one, frame zones share one, controls share one. */
 function clickMap(background: string, text: string, frame: string, control: string): Record<ClickZone, string> {

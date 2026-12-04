@@ -4,26 +4,19 @@ import { useAppDispatch } from '../../app/hooks'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { makePreload, type Preload } from './preloadImages'
 import { resolveTransition } from './transitions/registry'
-import type { TransitionEntry } from './transitions/types'
+import type { OriginRect, TransitionEntry } from './transitions/types'
 import type { JourneyWorld } from './worlds.config'
 import { WorldScene } from './WorldScene'
 import styles from './Worlds.module.scss'
 
 export interface GoOptions {
   /** The clicked card, where a portal opens. */
-  origin?: DOMRect
-  /** Effect id; default the next world's enterTransition. */
-  transition?: string
-  duration?: number
-  /** Overrides the viewer's reduced-motion setting (playground). */
-  reducedMotion?: boolean
+  origin?: OriginRect
 }
 
 export interface StageHandle {
   /** Transitions to `world`. Resolves false when ignored (already there, or a transition is running). */
   go: (world: JourneyWorld, options?: GoOptions) => Promise<boolean>
-  /** Shows `world` at once, no transition (playground replay). Ignored while a transition runs. */
-  reset: (world: JourneyWorld) => void
 }
 
 interface Layer {
@@ -82,24 +75,29 @@ export function WorldStage({ initial, handle, onChange, onBusy, preload, transit
       callbacks.current.onBusy?.(true)
       try {
         await loadNext(world)
+        const reducedMotion = reducedRef.current
+        const effect = transitionFor(world.enterTransition, reducedMotion)
+        // a lazy effect's chunk loads before the next world mounts, so its first frame is already the effect's
+        await effect.preload?.()
         if (!mounted.current) return false
         const to: Layer = { key: nextKey.current++, world }
         flushSync(() => setLayers([from, to]))
         const fromEl = elements.current.get(from.key)
         const toEl = elements.current.get(to.key)
         if (fromEl && toEl && container.current) {
-          const reducedMotion = options.reducedMotion ?? reducedRef.current
-          const effect = transitionFor(options.transition ?? world.enterTransition, reducedMotion)
           try {
+            // journey worlds carry no scene theme: their colours live on the layers (--bg, --journey-accent)
             await effect.run({
               from: fromEl,
               to: toEl,
               container: container.current,
-              fromWorld: from.world,
-              toWorld: world,
+              fromTheme: null,
+              toTheme: null,
               reducedMotion,
+              durationMs: effect.duration,
+              easing: effect.easing,
               origin: options.origin,
-              duration: options.duration,
+              title: world.title,
             })
           } catch {
             // an effect that breaks must not strand the viewer between worlds: settle on the next one anyway
@@ -118,14 +116,7 @@ export function WorldStage({ initial, handle, onChange, onBusy, preload, transit
     [loadNext, transitionFor],
   )
 
-  const reset = useCallback((world: JourneyWorld) => {
-    if (busy.current) return
-    const layer = { key: nextKey.current++, world }
-    current.current = layer
-    setLayers([layer])
-  }, [])
-
-  useImperativeHandle(handle, () => ({ go, reset }), [go, reset])
+  useImperativeHandle(handle, () => ({ go }), [go])
 
   const settled = layers.length === 1
   return (

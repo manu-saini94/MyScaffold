@@ -30,6 +30,7 @@ class AdminLoginHandlersTest {
     private AuthorizedClientCleaner cleaner;
     private ClientRegistration google;
     private ClientRegistration picker;
+    private QuestionGate gate;
 
     private static ClientRegistration registration(String id) {
         return ClientRegistration.withRegistrationId(id).clientId("c")
@@ -46,6 +47,7 @@ class AdminLoginHandlersTest {
         ObjectProvider<OAuth2AuthorizedClientService> provider = org.mockito.Mockito.mock(ObjectProvider.class);
         org.mockito.Mockito.when(provider.getIfAvailable()).thenReturn(service);
         cleaner = new AuthorizedClientCleaner(provider);
+        gate = org.mockito.Mockito.mock(QuestionGate.class);
         SecurityContextHolder.clearContext();
     }
 
@@ -70,14 +72,62 @@ class AdminLoginHandlersTest {
         request.setSession(session);
         MockHttpServletResponse response = new MockHttpServletResponse();
         Authentication admin = new TestingAuthenticationToken("admin-sub", "n/a", "ROLE_ADMIN");
-        AdminLoginHandlers.success("/admin", cleaner).onAuthenticationSuccess(request, response, admin);
+        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, admin);
         assertThat(response.getRedirectedUrl()).isEqualTo("/admin");
         assertThat(session.isInvalid()).isFalse();
+        assertThat(session.getMaxInactiveInterval()).isEqualTo(12 * 3600);
         assertThat(hasTokens("admin-sub")).isTrue();
+        org.mockito.Mockito.verify(gate).startSession(request, false); // no pass carries over; no login stamp
     }
 
     @Test
-    void nonAdminIsSignedOutPurgedAndShownA403Page() throws Exception {
+    void anAdminWhoIsAlsoAViewerStillGetsTheShorterAdminSession() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpSession session = new MockHttpSession();
+        request.setSession(session);
+        Authentication admin = new TestingAuthenticationToken("admin-sub", "n/a", "ROLE_ADMIN", "ROLE_VIEWER");
+        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, new MockHttpServletResponse(),
+                admin);
+        assertThat(session.getMaxInactiveInterval()).isEqualTo(12 * 3600);
+    }
+
+    @Test
+    void viewerIsSentIntoTheAppWithAFourteenDaySession() throws Exception {
+        storeTokensFor("viewer-sub");
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpSession session = new MockHttpSession();
+        request.setSession(session);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        Authentication viewer = new TestingAuthenticationToken("viewer-sub", "n/a", "OIDC_USER", "ROLE_VIEWER");
+        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, viewer);
+        assertThat(response.getRedirectedUrl()).isEqualTo("/");
+        assertThat(session.isInvalid()).isFalse();
+        assertThat(session.getMaxInactiveInterval()).isEqualTo(14 * 24 * 3600);
+        assertThat(hasTokens("viewer-sub")).isFalse(); // viewers never need Google tokens
+        org.mockito.Mockito.verify(gate).startSession(request, true);
+    }
+
+    @Test
+    void aViewerCompletingThePhotosConsentIsTreatedLikeARejectedAccount() throws Exception {
+        storeTokensFor("viewer-sub");
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpSession session = new MockHttpSession();
+        request.setSession(session);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        var authorities = List.of(new SimpleGrantedAuthority("ROLE_VIEWER"));
+        var token = new org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken(
+                new org.springframework.security.oauth2.core.user.DefaultOAuth2User(authorities,
+                        java.util.Map.of("sub", "viewer-sub"), "sub"),
+                authorities, "google-picker");
+        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, token);
+        assertThat(response.getRedirectedUrl()).isEqualTo("/private");
+        assertThat(session.isInvalid()).isTrue();
+        assertThat(hasTokens("viewer-sub")).isFalse();
+        org.mockito.Mockito.verifyNoInteractions(gate);
+    }
+
+    @Test
+    void anAccountWithNoRoleIsSignedOutPurgedAndSentToThePrivatePage() throws Exception {
         storeTokensFor("stranger-sub");
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpSession session = new MockHttpSession();
@@ -86,35 +136,32 @@ class AdminLoginHandlersTest {
         Authentication stranger = new TestingAuthenticationToken("stranger-sub", "n/a", "OIDC_USER");
         SecurityContextHolder.getContext().setAuthentication(stranger);
 
-        AdminLoginHandlers.success("/admin", cleaner).onAuthenticationSuccess(request, response, stranger);
+        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, stranger);
 
-        assertThat(response.getStatus()).isEqualTo(403);
-        assertThat(response.getRedirectedUrl()).isNull();
-        assertThat(response.getContentType()).startsWith("text/html");
-        assertThat(response.getContentAsString()).contains("Not authorised").doesNotContain("<script");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/private");
         assertThat(session.isInvalid()).isTrue();
         assertThat(hasTokens("stranger-sub")).isFalse();
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
     @Test
-    void nonAdminWithoutASessionIsStillPurged() throws Exception {
+    void anAccountWithNoRoleAndNoSessionIsStillPurged() throws Exception {
         storeTokensFor("stranger-sub");
         MockHttpServletResponse response = new MockHttpServletResponse();
         Authentication stranger = new TestingAuthenticationToken("stranger-sub", "n/a");
-        AdminLoginHandlers.success("/x", cleaner).onAuthenticationSuccess(new MockHttpServletRequest(), response,
+        AdminLoginHandlers.success("/x", cleaner, gate).onAuthenticationSuccess(new MockHttpServletRequest(), response,
                 stranger);
-        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.getRedirectedUrl()).isEqualTo("/private");
         assertThat(hasTokens("stranger-sub")).isFalse();
     }
 
     @Test
-    void failedLoginsAnswer401WithoutDetails() throws Exception {
+    void failedOrCancelledLoginsGoBackToTheLoginPageWithoutDetails() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
         AdminLoginHandlers.failure().onAuthenticationFailure(new MockHttpServletRequest(), response,
                 new OAuth2AuthenticationException(new OAuth2Error("access_denied", "secret detail", null)));
-        assertThat(response.getStatus()).isEqualTo(401);
-        assertThat(response.getContentAsString()).contains("Sign-in failed").doesNotContain("secret detail");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/login?error");
+        assertThat(response.getContentAsString()).doesNotContain("secret detail");
     }
 
     @Test

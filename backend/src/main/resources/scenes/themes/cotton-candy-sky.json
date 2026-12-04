@@ -1,0 +1,94 @@
+{
+  "id": "cotton-candy-sky",
+  "name": "Cotton Candy Sky",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fdf0f6",
+        "bgAlt": "#f3e8fd",
+        "surface": "#ffffff",
+        "accent": "#c2458a",
+        "accent2": "#2f7fbf",
+        "text": "#3a2236",
+        "glow": "#ffffff"
+      },
+      "dark": {
+        "bg": "#241a2e",
+        "bgAlt": "#2a2445",
+        "surface": "#30243d",
+        "accent": "#ff8cc6",
+        "accent2": "#8fd0ff",
+        "text": "#fbeef6",
+        "glow": "#f6d8ff"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 135,
+          "stops": [
+            {
+              "color": "#fde2ef",
+              "at": 0
+            },
+            {
+              "color": "#f3e8fd",
+              "at": 50
+            },
+            {
+              "color": "#e1f1fd",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 135,
+          "stops": [
+            {
+              "color": "#2e1d36",
+              "at": 0
+            },
+            {
+              "color": "#2a2445",
+              "at": 50
+            },
+            {
+              "color": "#1d2a40",
+              "at": 100
+            }
+          ]
+        }
+      },
+      "animateGradient": true
+    },
+    "ambient": {
+      "layer": "clouds",
+      "density": 0.4,
+      "speed": 0.3,
+      "color": {
+        "light": "#ffffff",
+        "dark": "#f6d8ff"
+      },
+      "params": {
+        "wind": 0.3
+      }
+    },
+    "overlays": [
+      {
+        "fx": "grain",
+        "intensity": 0.15
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-hearts",
+    "defaultTransition": "color-morph",
+    "defaultTransitionMs": 1200,
+    "motion": "medium"
+  }
+}

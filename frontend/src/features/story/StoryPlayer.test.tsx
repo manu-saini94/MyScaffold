@@ -243,6 +243,59 @@ describe('StoryPlayer', () => {
     expect((play.mock.contexts.at(-1) as HTMLAudioElement).muted).toBe(true)
   })
 
+  it('says the song is unavailable when it fails to load, instead of offering a mute that does nothing', async () => {
+    await startStory()
+    expect(screen.getByRole('button', { name: 'Mute music' })).toBeTruthy()
+    act(() => {
+      ;(play.mock.contexts[0] as HTMLAudioElement).dispatchEvent(new Event('error'))
+    })
+    expect(screen.queryByRole('button', { name: 'Mute music' })).toBeNull()
+    expect(screen.getByRole('status').textContent).toMatch(/Song unavailable/)
+  })
+
+  it('offers the mute switch again when a song that failed once is tried again', async () => {
+    const LAST_SONG = 'https://example.com/last.mp3'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (req: Request) => {
+        const path = new URL(req.url).pathname
+        if (path === '/api/experience') return json(EXPERIENCE)
+        if (path === '/api/worlds/first') return json(FIRST)
+        if (path === '/api/worlds/last') return json({ ...LAST, musicUrl: LAST_SONG })
+        return new Response('{}', { status: 404 })
+      }),
+    )
+    await startStory()
+    const first = play.mock.contexts[0] as HTMLAudioElement
+    act(() => {
+      first.dispatchEvent(new Event('error'))
+    })
+    expect(screen.queryByRole('button', { name: 'Mute music' })).toBeNull()
+
+    // past the locked chapter to Last, whose song plays
+    for (let i = 0; i < 2; i++) {
+      fireEvent.keyDown(window, { key: 'n' })
+      await flush()
+    }
+    expect(onScreen()).toContain('Last')
+    expect(screen.getByRole('button', { name: 'Mute music' })).toBeTruthy()
+
+    // back to First: its song is tried again on a new element
+    const firstSongs = () => (play.mock.contexts as HTMLAudioElement[]).filter((a) => a.src === MUSIC)
+    for (let i = 0; i < 4 && new Set(firstSongs()).size < 2; i++) {
+      fireEvent.keyDown(window, { key: 'ArrowLeft' })
+      await flush()
+    }
+    const again = firstSongs().at(-1)!
+    expect(again).not.toBe(first)
+    // the browser starts loading the new element: the old failure no longer applies
+    act(() => {
+      again.dispatchEvent(new Event('loadstart'))
+    })
+    expect(screen.getByRole('button', { name: 'Mute music' })).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe('')
+  })
+
   it('with reduced motion shows the whole caption at once and does not pan', async () => {
     reduced = true
     await startStory()

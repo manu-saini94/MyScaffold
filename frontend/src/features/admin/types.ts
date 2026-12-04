@@ -1,5 +1,9 @@
 /** Wire shapes of the admin API, mirrored from docs/api-contract.md section 4. */
+import type { LayoutDefinition } from '../scenes/layouts/schema'
+import type { ContrastWarning } from '../scenes/theme/contrastReport'
+import type { EasingId, SceneTransitionId, ThemeDefinition } from '../scenes/theme/schema'
 import type { ApiLayout } from '../../types/api'
+import type { WallpaperRef } from '../scenes/wallpapers/videos'
 
 export interface AdminMe {
   email: string
@@ -82,6 +86,14 @@ export interface AdminWorld {
   momentCount: number
   createdAt: string
   updatedAt: string
+  /** Chapter scene settings (Our World Phase 2); the server always sends them, null when unset. */
+  themeId?: string | null
+  layoutId?: string | null
+  transitionIn?: SceneTransitionId | null
+  transitionMs?: number | null
+  transitionEasing?: EasingId | null
+  /** The chapter's live wallpaper (drawn, or `video:<id>`): it overrides the theme's background (works without a theme too). */
+  wallpaper?: WallpaperRef | null
 }
 
 /** Body of POST and PUT /api/admin/worlds. `unlockAt: null` clears the lock on PUT; `published` omitted keeps it. */
@@ -98,6 +110,14 @@ export interface WorldRequest {
   outroText: string | null
   musicUrl: string | null
   published: boolean
+  /** Scene settings: omitted keeps the stored value, null clears it. */
+  themeId?: string | null
+  layoutId?: string | null
+  transitionIn?: SceneTransitionId | null
+  transitionMs?: number | null
+  transitionEasing?: EasingId | null
+  /** The chapter's live wallpaper (drawn, or `video:<id>`): it overrides the theme's background (works without a theme too). */
+  wallpaper?: WallpaperRef | null
 }
 
 export interface AdminMoment {
@@ -115,6 +135,9 @@ export interface AdminMoment {
   lqip: string | null
   dominantColor: string | null
   takenAt: string | null
+  /** Map Journey coordinates (decision D6); the server always sends them, null when unset. */
+  lat?: number | null
+  lng?: number | null
 }
 
 export interface MomentInput {
@@ -124,6 +147,9 @@ export interface MomentInput {
   happenedOn: string | null
   place: string | null
   favourite: boolean
+  /** Both or neither. Omitted keeps what the same photo had in this world, null clears. */
+  lat?: number | null
+  lng?: number | null
 }
 
 export type RevealTrigger = 'WORLD_OUTRO' | 'SEALED_ICON'
@@ -155,7 +181,94 @@ export interface AdminSettings {
   heroMediaIds: string[]
   unlockQuestion: string | null
   unlockAnswersConfigured: number
+  /** Ask the shared question after Google sign-in (the admin never has to). */
+  requireQuestionAfterLogin: boolean
 }
 
 /** Partial update. `unlockAnswers` is write-only: the server never returns it. */
 export type SettingsUpdate = Partial<Omit<AdminSettings, 'unlockAnswersConfigured'>> & { unlockAnswers?: string[] }
+
+/** A theme or layout as the admin API returns it. `usedBy`: slugs of the chapters using it (it cannot be deleted then). */
+export interface AdminScene<D> {
+  id: string
+  name: string
+  builtIn: boolean
+  /** The built-in a copy was duplicated from: what "reset" restores (decision D4). */
+  basedOn: string | null
+  definition: D
+  usedBy: string[]
+  createdAt: string
+  updatedAt: string
+  /** Themes only: the text colours the engine nudges or replaces so they read (the server's contrast check). */
+  contrastWarnings?: ContrastWarning[]
+}
+
+export type AdminTheme = AdminScene<ThemeDefinition>
+export type AdminLayout = AdminScene<LayoutDefinition>
+
+/** PUT body (custom scenes only). */
+export interface SceneUpdate<D> {
+  name: string
+  definition: D
+}
+
+/** POST .../duplicate body; both optional ("<id>-copy" and "<name> (copy)" by default). */
+export interface DuplicateRequest {
+  id?: string
+  name?: string
+}
+
+export interface ConfigSceneEntry<D> {
+  id: string
+  name: string
+  basedOn: string | null
+  definition: D
+}
+
+export interface ConfigChapterEntry {
+  slug: string
+  themeId: string | null
+  layoutId: string | null
+  transitionIn: SceneTransitionId | null
+  transitionMs: number | null
+  transitionEasing: EasingId | null
+  wallpaper: WallpaperRef | null
+}
+
+/** One of the admin's uploaded video wallpapers (GET /api/admin/videos). */
+export interface AdminVideo {
+  id: string
+  name: string
+  width: number
+  height: number
+  durationMs: number
+  /** It has a sound track (never played: wallpapers are always muted). */
+  hasAudio: boolean
+  sizeBytes: number
+  /** Its poster and tones are set: it can be chosen. */
+  ready: boolean
+  /** Top, centre and bottom of the first frame, #rrggbb; empty until ready. */
+  tones: string[]
+  createdAt: string
+  usedBy: { themes: string[]; chapters: string[] }
+}
+
+/** The export/import file: custom scenes and every chapter's settings. Never built-ins, never media files. */
+export interface ConfigBundle {
+  format: 'ourstory-config'
+  version: 1
+  exportedAt: string | null
+  themes: ConfigSceneEntry<ThemeDefinition>[]
+  layouts: ConfigSceneEntry<LayoutDefinition>[]
+  chapters: ConfigChapterEntry[]
+}
+
+/** What an import did, or (dry run) would do. */
+export interface ImportReport {
+  dryRun: boolean
+  themesCreated: string[]
+  themesUpdated: string[]
+  layoutsCreated: string[]
+  layoutsUpdated: string[]
+  chaptersUpdated: string[]
+}

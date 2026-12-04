@@ -1,0 +1,151 @@
+// Shared styles of the scene layouts. Colours come only from the site tokens the theme engine writes on the chapter's
+// [data-theme-scope] (--text, --text-muted, --surface, --accent, --line, --glow, --focus ...), so every pairing is the
+// engine's AA-checked one. The params arrive as --layout-gap, --layout-radius, --layout-aspect and the data-shadow,
+// data-hover and data-caption attributes on the layout root (layoutKit.ts, layoutAttrs).
+@use '../../../../styles/mixins' as *;
+@use '../../../../styles/typography' as *;
+
+// running text of a caption: the shared caption type (styles/_typography.scss), never below 1.25rem
+@mixin caption-type {
+  @include caption-text;
+}
+
+// a small heading inside a layout (a row title, a month on the timeline)
+@mixin layout-heading($size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem)) {
+  @include heading-face;
+  font-size: max(1.25rem, $size);
+  line-height: 1.3;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+// a caption chip laid over a photo: an opaque surface, so --text keeps its AA contrast whatever the photo is
+@mixin caption-chip {
+  @include caption-type;
+  display: block;
+  padding: 0.35rem 0.75rem;
+  text-align: center;
+  border-radius: calc(var(--layout-radius, 12px) * 0.6);
+  background: var(--surface);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--scrim) 22%, transparent);
+  // a chip on a caption that also clamps under its photo (photo-caption): no clip, no mask, its padding and shadow show
+  overflow: visible;
+  mask: none;
+}
+
+// the photo button: no browser chrome, a designed focus ring, zoom-in cursor
+@mixin photo-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--layout-radius, 12px);
+  background: var(--surface);
+  color: inherit;
+  text-align: start;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// the shadow param on a card (the layout root carries data-shadow)
+@mixin card-shadow {
+  [data-shadow='soft'] & {
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--scrim) 14%, transparent), 0 10px 24px -12px color-mix(in srgb, var(--scrim) 40%, transparent);
+  }
+
+  [data-shadow='glow'] & {
+    box-shadow: 0 0 0 1px var(--line), 0 0 28px 2px var(--glow);
+  }
+}
+
+// the hover effect param on a card (also on keyboard focus); reduced motion keeps the card still
+@mixin card-hover($img: '.photo') {
+  transition: transform 360ms var(--ease-out), box-shadow 360ms ease;
+
+  #{$img} img {
+    transition: transform 520ms var(--ease-out);
+  }
+
+  [data-hover='lift'] &:hover,
+  [data-hover='lift'] &:focus-visible {
+    transform: translateY(-5px);
+  }
+
+  [data-hover='tilt'] &:hover,
+  [data-hover='tilt'] &:focus-visible {
+    transform: rotate(-1.5deg) translateY(-3px);
+  }
+
+  [data-hover='zoom'] &:hover #{$img} img,
+  [data-hover='zoom'] &:focus-visible #{$img} img {
+    transform: scale(1.06);
+  }
+
+  @include reduced-motion {
+    transition: none;
+
+    #{$img} img {
+      transition: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      transform: none;
+    }
+
+    &:hover #{$img} img,
+    &:focus-visible #{$img} img {
+      transform: none;
+    }
+  }
+}
+
+// a round control button (prev, next, pause) on the theme's surface
+@mixin control-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+
+  &:hover:not([aria-disabled='true']) {
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // aria-disabled, not disabled: a control at the end keeps the keyboard focus
+  &[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+@mixin layout-empty {
+  display: grid;
+  place-items: center;
+  min-height: 30vh;
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+
+  p {
+    @include caption-type;
+    color: var(--text-muted);
+  }
+}

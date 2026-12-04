@@ -13,7 +13,19 @@ export interface Painter {
   frame(ctx: CanvasRenderingContext2D, dt: number, t: number): void
 }
 
-export type PainterFactory = (w: number, h: number, count: number, colours: Colours) => Painter
+/**
+ * Optional knobs the Our World themes pass (features/scenes/ambient); the Phase 1 journey passes none, and without
+ * them every painter draws exactly as before. `wind` is a sideways drift (-1..1), `gusts` makes it come in bursts,
+ * `glowPulse` widens the firefly halos on each pulse, `skyBlend` is the stars' share of the merged sky (0..1).
+ */
+export interface Tune {
+  wind?: number
+  gusts?: boolean
+  glowPulse?: boolean
+  skyBlend?: number
+}
+
+export type PainterFactory = (w: number, h: number, count: number, colours: Colours, tune?: Tune) => Painter
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min)
 const TAU = Math.PI * 2
@@ -92,15 +104,26 @@ const newPetal = (w: number, h: number, anywhere: boolean): Petal => ({
   tint: Math.random() < 0.35,
 })
 
-/** Petals falling and turning on a gentle sway. */
-export const petals: PainterFactory = (w, h, count, { accent, accent2 }) => {
+/** The wind's push at `t` in px/s: steady, or in bursts with gusts. */
+export function windAt(tune: Tune | undefined, t: number): number {
+  const wind = tune?.wind ?? 0
+  if (!wind) return 0
+  const gust = tune?.gusts ? 1 + 2.5 * Math.max(0, Math.sin(t * 0.35)) ** 3 : 1
+  return wind * 60 * gust
+}
+
+/** Petals falling and turning on a gentle sway (and drifting with the wind, wrapping at the sides, when tuned). */
+export const petals: PainterFactory = (w, h, count, { accent, accent2 }, tune) => {
   const list = Array.from({ length: count }, () => newPetal(w, h, true))
   return {
     frame(ctx, dt, t) {
+      const push = windAt(tune, t)
       for (const p of list) {
         p.y += p.fall * dt
-        p.x += Math.sin(t * 0.8 + p.sway) * 14 * dt
-        p.angle += p.spin * dt
+        p.x += (Math.sin(t * 0.8 + p.sway) * 14 + push) * dt
+        p.angle += p.spin * dt * (push ? 1 + Math.abs(push) / 40 : 1)
+        if (push && p.x > w + 20) p.x = -20
+        else if (push && p.x < -20) p.x = w + 20
         if (p.y > h + 20) Object.assign(p, newPetal(w, h, false))
         ctx.save()
         ctx.translate(p.x, p.y)
@@ -125,7 +148,8 @@ interface Fly {
 }
 
 /** Fireflies wandering and pulsing: a soft halo plus a bright core each. */
-export const fireflies: PainterFactory = (w, h, count, { accent, accent2 }) => {
+export const fireflies: PainterFactory = (w, h, count, { accent, accent2 }, tune) => {
+  const halo = tune?.glowPulse ? (glow: number) => 9 * (0.7 + 0.8 * glow) : () => 9
   const list: Fly[] = Array.from({ length: Math.max(6, Math.round(count * 0.5)) }, () => ({
     x: rand(0, w),
     y: rand(h * 0.25, h),
@@ -143,7 +167,7 @@ export const fireflies: PainterFactory = (w, h, count, { accent, accent2 }) => {
         ctx.globalAlpha = glow * 0.22
         ctx.fillStyle = accent2
         ctx.beginPath()
-        ctx.arc(f.x, f.y, 9, 0, TAU)
+        ctx.arc(f.x, f.y, halo(glow), 0, TAU)
         ctx.fill()
         ctx.globalAlpha = glow
         ctx.fillStyle = accent
@@ -157,9 +181,10 @@ export const fireflies: PainterFactory = (w, h, count, { accent, accent2 }) => {
 }
 
 /** Our World: his stars and her petals in one sky, each at a little more than half density. */
-export const merged: PainterFactory = (w, h, count, colours) => {
-  const sky = stars(w, h, Math.round(count * 0.6), colours)
-  const fall = petals(w, h, Math.round(count * 0.4), { accent: colours.accent2, accent2: colours.accent })
+export const merged: PainterFactory = (w, h, count, colours, tune) => {
+  const share = tune?.skyBlend ?? 0.6
+  const sky = stars(w, h, Math.round(count * share), colours)
+  const fall = petals(w, h, Math.round(count * (1 - share)), { accent: colours.accent2, accent2: colours.accent }, tune)
   return {
     frame(ctx, dt, t) {
       sky.frame(ctx, dt, t)

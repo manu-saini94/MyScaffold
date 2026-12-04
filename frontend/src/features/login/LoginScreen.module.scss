@@ -1,0 +1,131 @@
+@use '../../styles/mixins' as *;
+@use '../../styles/typography' as *;
+
+// /login and /private: one quiet card on the rose backdrop. Every colour comes from the site tokens, so light and
+// dark both follow the global toggle.
+.screen {
+  position: relative;
+  z-index: var(--z-field);
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: calc(var(--header-h) + var(--space-3)) var(--space-4) var(--space-6);
+}
+
+.card {
+  @include glass;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, 30rem);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+
+  // A gold hairline inset, like the edge of an invitation.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+    border-radius: 1.3rem;
+    pointer-events: none;
+  }
+}
+
+.crest {
+  opacity: 0.9;
+  transform: rotate(-8deg);
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.title {
+  @include display-type(clamp(2rem, 1.3rem + 3vw, 3rem));
+  color: var(--text);
+}
+
+.lede {
+  max-width: 24rem;
+  color: var(--text-muted);
+  font-size: max(1.125rem, 1.05rem);
+}
+
+.error {
+  max-width: 24rem;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  color: var(--text);
+  font-size: max(1.125rem, 0.95rem);
+  text-align: left;
+}
+
+// "Sign in with Google": a white (or night-surface) pill with a gold rim that lifts and glows on hover.
+.google {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 6px 18px -8px var(--gold-glow);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent), 0 14px 30px -10px var(--gold-glow);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.back {
+  color: var(--accent);
+  font-weight: 500;
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
+}
+
+.fine {
+  color: var(--text-muted);
+  font-size: max(1.125rem, 0.85rem);
+}

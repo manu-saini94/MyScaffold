@@ -30,7 +30,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   opacity: 0;
   filter: blur(6px);
   transform: scale(1.02);
@@ -39,8 +39,8 @@
     filter var(--dur-slow, 600ms) var(--ease-out, ease),
     transform var(--dur-slow, 600ms) var(--ease-out, ease);
 
-  [data-fit='contain'] > & {
-    object-fit: contain;
+  [data-fit='cover'] > & {
+    object-fit: cover;
   }
 
   [data-state='loaded'] > & {

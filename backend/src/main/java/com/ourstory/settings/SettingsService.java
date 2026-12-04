@@ -72,6 +72,11 @@ public class SettingsService {
         return list(SettingKeys.HERO_MEDIA_IDS);
     }
 
+    /** Whether a signed-in viewer must also answer the shared question. On unless the admin turned it off. */
+    public boolean requireQuestionAfterLogin() {
+        return repository.find(SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN).map(v -> !"false".equals(v)).orElse(true);
+    }
+
     /** Current viewer epoch; viewer cookies carrying another value are invalid. */
     public long viewerEpoch() {
         return Long.parseLong(required(SettingKeys.VIEWER_EPOCH));
@@ -104,6 +109,7 @@ public class SettingsService {
         view.put("myName", myName());
         view.put("easterEggNicknames", easterEggNicknames());
         view.put("heroMediaIds", heroMediaIds());
+        view.put("requireQuestionAfterLogin", requireQuestionAfterLogin());
         return view;
     }
 

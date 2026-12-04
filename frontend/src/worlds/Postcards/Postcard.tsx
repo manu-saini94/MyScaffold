@@ -3,7 +3,7 @@ import { m, useMotionValue, useTransform, type PanInfo, type TargetAndTransition
 import { ProgressiveImage } from '../../components/ProgressiveImage/ProgressiveImage'
 import type { Moment } from '../../types/api'
 import { Postmark, Stamp } from './Marks'
-import { longDate, postmarkDate, swipeDecision, type Dir } from './stack'
+import { longDate, swipeDecision, type Dir } from './stack'
 import styles from './Postcards.module.scss'
 
 const FLIP = { type: 'spring', stiffness: 160, damping: 20, mass: 0.9 } as const
@@ -139,7 +139,7 @@ export function Postcard(props: PostcardProps) {
               </span>
               <span className={styles.side} aria-hidden="true">
                 <span className={styles.marks}>
-                  <Postmark place={moment.place} date={postmarkDate(moment.happenedOn)} />
+                  <Postmark />
                   <Stamp />
                 </span>
                 <span className={styles.address}>

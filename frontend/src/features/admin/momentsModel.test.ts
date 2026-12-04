@@ -50,4 +50,19 @@ describe('fromMedia', () => {
     expect(m.happenedOn).toBe('2026-02-14')
     expect(m.key).toBe('new-M1')
   })
+
+  it("pre-fills the day the photo was taken on the owner's clock, not the UTC day", () => {
+    const TZ = process.env.TZ
+    process.env.TZ = 'Asia/Kolkata'
+    try {
+      // 00:30 on 15 February in India is still 14 February in UTC
+      const m = fromMedia({
+        id: 'M2', filename: null, mimeType: 'image/jpeg', width: 1, height: 1, takenAt: '2026-02-14T19:00:00Z',
+        lqip: null, dominantColor: null, importedAt: '2026-02-15T10:00:00Z',
+      })
+      expect(m.happenedOn).toBe('2026-02-15')
+    } finally {
+      process.env.TZ = TZ
+    }
+  })
 })

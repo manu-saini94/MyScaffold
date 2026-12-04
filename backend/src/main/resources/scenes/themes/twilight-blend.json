@@ -1,0 +1,95 @@
+{
+  "id": "twilight-blend",
+  "name": "Twilight Blend",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#eef0f8",
+        "bgAlt": "#ece0ea",
+        "surface": "#ffffff",
+        "accent": "#a85f6a",
+        "accent2": "#2f3a6b",
+        "text": "#1f2547",
+        "glow": "#b76e79"
+      },
+      "dark": {
+        "bg": "#121834",
+        "bgAlt": "#2a2550",
+        "surface": "#1f2444",
+        "accent": "#e8a598",
+        "accent2": "#c9b6ff",
+        "text": "#f1ecf7",
+        "glow": "#e8b4a8"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "animateGradient": true,
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 160,
+          "stops": [
+            {
+              "color": "#e3e7f5",
+              "at": 0
+            },
+            {
+              "color": "#ece0ea",
+              "at": 55
+            },
+            {
+              "color": "#f4dcd2",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 160,
+          "stops": [
+            {
+              "color": "#121834",
+              "at": 0
+            },
+            {
+              "color": "#2a2550",
+              "at": 55
+            },
+            {
+              "color": "#5c3a44",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "merged",
+      "density": 0.5,
+      "speed": 0.6,
+      "color": {
+        "light": "#b76e79",
+        "dark": "#f0c4b8"
+      },
+      "params": {
+        "skyBlend": 0.6,
+        "wind": 0.1
+      }
+    },
+    "overlays": [
+      {
+        "fx": "vignette",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "glow",
+    "defaultTransition": "color-morph",
+    "defaultTransitionMs": 1200,
+    "motion": "medium"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "golden-hour",
+  "name": "Golden Hour",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fdf3e4",
+        "bgAlt": "#fbd6b0",
+        "surface": "#fffaf2",
+        "accent": "#b25e14",
+        "accent2": "#a8741a",
+        "text": "#3a2512",
+        "glow": "#c46a1b"
+      },
+      "dark": {
+        "bg": "#22150b",
+        "bgAlt": "#2a170c",
+        "surface": "#2f1f12",
+        "accent": "#f39a4a",
+        "accent2": "#ffcf5c",
+        "text": "#fbeedd",
+        "glow": "#ffd9a0"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 170,
+          "stops": [
+            {
+              "color": "#fde7c4",
+              "at": 0
+            },
+            {
+              "color": "#fbd6b0",
+              "at": 55
+            },
+            {
+              "color": "#f6c1a6",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 170,
+          "stops": [
+            {
+              "color": "#3a2210",
+              "at": 0
+            },
+            {
+              "color": "#2a170c",
+              "at": 60
+            },
+            {
+              "color": "#1a0f08",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "bokeh",
+      "density": 0.4,
+      "speed": 0.3,
+      "color": {
+        "light": "#c46a1b",
+        "dark": "#ffd9a0"
+      },
+      "params": {}
+    },
+    "overlays": [
+      {
+        "fx": "lightLeak",
+        "intensity": 0.35
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "glow",
+    "defaultTransition": "match-cut",
+    "defaultTransitionMs": 1400,
+    "motion": "medium"
+  }
+}

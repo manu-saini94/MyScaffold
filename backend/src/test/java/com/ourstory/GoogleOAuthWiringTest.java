@@ -57,6 +57,20 @@ class GoogleOAuthWiringTest {
     }
 
     @Test
+    void theSwitchMarkerAsksGoogleForTheAccountChooserOnLoginOnly() throws Exception {
+        String location = mvc.perform(get("/oauth2/authorization/google").param("switch", ""))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        var params = UriComponentsBuilder.fromUri(URI.create(location)).build().getQueryParams();
+        assertThat(params.getFirst("prompt")).isEqualTo("select_account");
+        assertThat(java.net.URLDecoder.decode(params.getFirst("scope"), "UTF-8")).isEqualTo("openid email profile");
+
+        String picker = mvc.perform(get("/oauth2/authorization/google-picker").param("switch", ""))
+                .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertThat(UriComponentsBuilder.fromUri(URI.create(picker)).build().getQueryParams().getFirst("prompt"))
+                .isEqualTo("consent");
+    }
+
+    @Test
     void pickerConnectRequestsPhotosScopeOfflineAccessAndConsent() throws Exception {
         URI uri = redirectFor("google-picker");
         var params = UriComponentsBuilder.fromUri(uri).build().getQueryParams();

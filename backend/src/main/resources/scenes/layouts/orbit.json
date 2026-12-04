@@ -1,0 +1,17 @@
+{
+  "id": "orbit",
+  "name": "Orbit",
+  "definition": {
+    "layout": "orbit",
+    "mobileFallback": "card-stack",
+    "params": {
+      "cardRadius": 50,
+      "shadow": "glow",
+      "captionPosition": "hidden",
+      "hoverEffect": "zoom",
+      "entranceAnimation": "scale",
+      "rings": 2,
+      "speed": 0.5
+    }
+  }
+}

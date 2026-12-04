@@ -1,0 +1,16 @@
+{
+  "id": "magazine",
+  "name": "Magazine",
+  "definition": {
+    "layout": "magazine",
+    "params": {
+      "columns": 2,
+      "gap": 24,
+      "captionPosition": "below",
+      "captionStyle": "static",
+      "entranceAnimation": "fade",
+      "dropCap": true,
+      "perSpread": 3
+    }
+  }
+}

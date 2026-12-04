@@ -1,0 +1,141 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+$hole-w: 0.8rem;
+$hole-h: 0.55rem;
+$hole-step: 1.45rem;
+
+.root {
+  width: 100%;
+  padding: var(--space-4) 0 var(--space-5);
+}
+
+.viewport {
+  position: relative;
+}
+
+// the reel: a sideways scroller that snaps frame by frame; the film itself is the list inside it
+.reel {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include reduced-motion {
+    scroll-behavior: auto;
+  }
+}
+
+// the film base is dark by design in both modes (--night), its text in --night-ink. The sprocket holes and the film's
+// edges are mixed from --night-ink, so they show in dark mode too, where the page (--bg) is as dark as the film.
+.frames {
+  --hole: color-mix(in srgb, var(--night-ink) 72%, var(--night));
+  display: flex;
+  flex: none;
+  gap: var(--layout-gap, 14px);
+  margin: 0;
+  padding: 0.9rem clamp(var(--space-3), 5vw, var(--space-6));
+  border-block: 1px solid color-mix(in srgb, var(--night-ink) 22%, transparent);
+  list-style: none;
+  background: var(--night);
+
+  [data-sprockets] & {
+    padding-block: 1.7rem;
+    background:
+      linear-gradient(90deg, var(--hole) 0 $hole-w, transparent $hole-w) 0 0.55rem / #{$hole-step} #{$hole-h} repeat-x,
+      linear-gradient(90deg, var(--hole) 0 $hole-w, transparent $hole-w) 0 calc(100% - 0.55rem) / #{$hole-step} #{$hole-h} repeat-x,
+      var(--night);
+  }
+}
+
+.item {
+  display: grid;
+  flex: none;
+  gap: 0.35rem;
+  width: min(78vw, 26rem);
+  scroll-snap-align: center;
+}
+
+.frame {
+  @include photo-button;
+  @include card-hover;
+  border-radius: var(--layout-radius, 4px);
+  background: var(--night-2);
+}
+
+.photo {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: var(--layout-aspect, 3 / 2);
+  border-radius: var(--layout-radius, 4px);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+// under the frame, printed on the film in its ink (--night-ink is the AA-checked text on --night)
+.edge {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 1.6rem;
+  padding-inline: 0.2rem;
+}
+
+.number {
+  flex: none;
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--night-ink);
+}
+
+.caption {
+  @include caption-type;
+  color: var(--night-ink);
+}
+
+// the end of the reel: once it scrolls into view the chapter is finished
+.end {
+  flex: none;
+  width: 1px;
+}
+
+// winding for a mouse; keyboards use the arrows, touch swipes
+.wind {
+  @include control-button;
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  translate: 0 -50%;
+  opacity: 0;
+  transition: opacity 200ms ease;
+
+  .viewport:hover & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.windBack {
+  left: var(--space-2);
+}
+
+.windOn {
+  right: var(--space-2);
+}
+
+.empty {
+  @include layout-empty;
+}

@@ -1,5 +1,20 @@
 @use '../../styles/mixins' as *;
 
+// The admin keeps the plain faces at their original sizes (owner, 2026-10-25): Inter for text, Fraunces for the
+// headings that name --font-display. The site's script settings stop here: the font tokens, the 20px running text and
+// the x-height normalising (meant for the script) are all reset on the admin root.
+[data-font-scope='plain'] {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-quote: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-heading: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-size-adjust: none;
+  font-synthesis: initial;
+}
+
 // Plain, functional admin surface. Only theme tokens, no decoration.
 .root {
   position: relative;
@@ -106,15 +121,28 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
+  min-width: 0;
+
+  // a text box beside buttons shrinks and wraps to its own line instead of pushing them out
+  > input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']) {
+    flex: 1 1 10rem;
+    min-width: 0;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) / 2);
+    padding: var(--space-2) var(--space-3);
+  }
 }
 
 .split {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 
   @include up($bp-md) {
-    grid-template-columns: 16rem 1fr;
+    grid-template-columns: 16rem minmax(0, 1fr);
     align-items: start;
   }
 }
@@ -127,16 +155,40 @@
   flex-direction: column;
   gap: var(--space-1);
 
+  // a row: the name takes the flexible column, the controls keep their size and line up across rows
   li {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: var(--space-1);
     align-items: center;
+    min-width: 0;
+
+    > :only-child {
+      grid-column: 1 / -1;
+    }
+
+    > button {
+      white-space: nowrap;
+    }
+
+    // narrow screens: the name gets its own line, the controls share the next one
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr 1fr;
+
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
   }
 }
 
 .listLink {
-  flex: 1 1 auto;
+  // the title over its muted detail, each wrapping cleanly inside the column
+  display: grid;
+  gap: 0.1rem;
   min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: var(--space-2) var(--space-3);
   border-radius: calc(var(--radius) / 2);
   border: 1px solid var(--line);
@@ -245,6 +297,103 @@
   }
 }
 
+// Chapter look pickers (ScenePickers.tsx): a disclosure per list, options with a light/dark swatch.
+.picker {
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--bg);
+
+  summary {
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring(2px);
+    }
+  }
+
+  &[open] summary {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.pickerList {
+  margin: 0;
+  border: 0;
+  padding: var(--space-2);
+  display: grid;
+  gap: var(--space-1);
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  max-height: 28rem;
+  overflow-y: auto;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) / 2);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--line);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// the layout picker's kinds: each group spans the list and lays its options out on the list's grid
+.pickerGroup {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-1);
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.pickerGroupTitle {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+// an option's name over its one-line hint
+.optionText {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.swatch {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.swatchHalf {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 6px;
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+}
+
 .fieldError {
   color: var(--accent);
   font-size: 0.8125rem;
@@ -276,10 +425,10 @@
 .formGrid {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 
   @include up($bp-sm) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -296,10 +445,17 @@
   display: grid;
   gap: var(--space-2);
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+
+  > li {
+    min-width: 0;
+  }
 }
 
 .tile {
   position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 1;
   border: 2px solid var(--line);
   border-radius: calc(var(--radius) / 2);
@@ -363,7 +519,9 @@
 
 .qr {
   width: 11rem;
-  height: 11rem;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) / 2);
 }
@@ -380,11 +538,12 @@
 .moment {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   padding: var(--space-3);
 
   @include up($bp-sm) {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
   background: var(--surface);
   border: 1px solid var(--line);
@@ -424,10 +583,10 @@
 .splitEditor {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 
   @include up($bp-md) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -446,4 +605,10 @@
 
 .cell > .muted {
   overflow-wrap: anywhere;
+}
+
+// Wrapper around the shared wallpaper picker (its tile sizing lives in WallpaperPicker.module.scss);
+// min-width:0 lets it shrink inside the admin grid.
+.wallpapers {
+  min-width: 0;
 }

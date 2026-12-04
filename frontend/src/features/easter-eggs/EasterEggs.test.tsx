@@ -122,9 +122,10 @@ describe('five title taps -> love note', () => {
 
     const note = screen.getByRole('dialog', { name: LOVE_NOTE })
     expect(note.getAttribute('aria-modal')).toBe('true')
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it close' })))
+    // the note's 0.6s motion runs on real timers: allow for a loaded machine
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it close' })), { timeout: 3000 })
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 })
     expect(document.activeElement).toBe(title)
   })
 

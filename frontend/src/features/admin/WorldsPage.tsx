@@ -24,9 +24,9 @@ export function WorldsPage() {
 
   return (
     <section className={styles.page} aria-labelledby="worlds-h">
-      <h1 id="worlds-h">Worlds</h1>
+      <h1 id="worlds-h">Chapters</h1>
       <div className={styles.split}>
-        <nav aria-label="Worlds">
+        <nav aria-label="Chapters">
           <NavLink to="/admin/worlds/new" className={styles.btn} end>
             New world
           </NavLink>

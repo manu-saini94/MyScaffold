@@ -5,6 +5,8 @@ export interface AdminProblem {
   errors: { field: string; message: string }[]
   authorizeUrl: string | null
   momentCount: number | null
+  /** scene-in-use: the slugs of the chapters that still use the theme or layout. */
+  usedBy: string[]
 }
 
 const PREFIX = 'urn:ourstory:problem:'
@@ -20,7 +22,7 @@ function localPath(value: unknown): string | null {
 /** Narrows an RTK Query error into an RFC 7807 view (contract 1.3). Null for network errors and untyped bodies. */
 export function readAdminProblem(error: unknown): AdminProblem | null {
   if (!record(error) || !record(error.data)) return null
-  const { type, status, detail, errors, authorizeUrl, momentCount } = error.data
+  const { type, status, detail, errors, authorizeUrl, momentCount, usedBy } = error.data
   if (typeof type !== 'string' || typeof status !== 'number') return null
   return {
     code: type.startsWith(PREFIX) ? type.slice(PREFIX.length) : 'unknown',
@@ -35,6 +37,7 @@ export function readAdminProblem(error: unknown): AdminProblem | null {
       : [],
     authorizeUrl: localPath(authorizeUrl),
     momentCount: typeof momentCount === 'number' ? momentCount : null,
+    usedBy: Array.isArray(usedBy) ? usedBy.filter((s): s is string => typeof s === 'string') : [],
   }
 }
 

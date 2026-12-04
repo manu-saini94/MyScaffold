@@ -3,6 +3,7 @@ package com.ourstory.common;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -22,6 +23,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -43,6 +46,17 @@ class BodyLimitFilterTest {
                 total += n;
             }
             return Integer.toString(total);
+        }
+
+        @RequestMapping(value = {"/api/admin/videos", "/api/admin/videos/01J0000000000000000000000A/poster"},
+                method = {RequestMethod.POST, RequestMethod.PUT})
+        String upload(HttpServletRequest request) throws IOException {
+            byte[] buffer = new byte[64 * 1024];
+            long total = 0;
+            for (int n = request.getInputStream().read(buffer); n >= 0; n = request.getInputStream().read(buffer)) {
+                total += n;
+            }
+            return Long.toString(total);
         }
 
         @PostMapping("/api/auth/stream")
@@ -106,6 +120,26 @@ class BodyLimitFilterTest {
                 .andExpect(status().isOk());
         chunked.perform(post("/api/admin/probe").contentType(MediaType.TEXT_PLAIN).content(text(mib + 1)))
                 .andExpect(status().isPayloadTooLarge()).andExpect(jsonPath("$.status").value(413));
+    }
+
+    @Test
+    void onlyTheVideoUploadTakesFiftyMebibytesCountedWhileStreaming() throws Exception {
+        int cap = (int) BodyLimitFilter.VIDEO_LIMIT_BYTES;
+        assertThat(cap).isEqualTo(50 * 1024 * 1024);
+        chunked.perform(post("/api/admin/videos").contentType("video/mp4").content(new byte[cap]))
+                .andExpect(status().isOk()).andExpect(content().string(Integer.toString(cap)));
+        chunked.perform(post("/api/admin/videos").contentType("video/mp4").content(new byte[cap + 1]))
+                .andExpect(status().isPayloadTooLarge()).andExpect(jsonPath("$.status").value(413));
+        declared.perform(post("/api/admin/videos").contentType("video/mp4").content(new byte[cap + 1]))
+                .andExpect(status().isPayloadTooLarge());
+        // only POST is the upload: any other method on the same path keeps the admin limit
+        chunked.perform(put("/api/admin/videos").contentType("video/mp4").content(new byte[1024 * 1024 + 1]))
+                .andExpect(status().isPayloadTooLarge());
+        // the poster that follows, and any other admin route, keep the 1 MiB limit
+        chunked.perform(post("/api/admin/videos/01J0000000000000000000000A/poster").contentType("image/jpeg")
+                .content(new byte[1024 * 1024 + 1])).andExpect(status().isPayloadTooLarge());
+        chunked.perform(post("/api/admin/probe").contentType(MediaType.TEXT_PLAIN).content(text(1024 * 1024 + 1)))
+                .andExpect(status().isPayloadTooLarge());
     }
 
     @Test

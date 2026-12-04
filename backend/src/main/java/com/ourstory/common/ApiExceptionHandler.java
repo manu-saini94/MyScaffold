@@ -1,6 +1,8 @@
 package com.ourstory.common;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -79,7 +81,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         if (RequestBodyTooLargeException.isCausedBy(ex)) {
             return payloadTooLarge();
         }
-        if (ex.getCause() instanceof MismatchedInputException bad && !bad.getPath().isEmpty()) {
+        // a wrong type, or a value a strict creator refused (a wallpaper id that is not one of the fifteen)
+        if ((ex.getCause() instanceof MismatchedInputException || ex.getCause() instanceof ValueInstantiationException)
+                && ex.getCause() instanceof JsonMappingException bad && !bad.getPath().isEmpty()) {
             String field = bad.getPath().stream()
                     .map(r -> r.getFieldName() != null ? r.getFieldName() : "[" + r.getIndex() + "]")
                     .collect(Collectors.joining(".")).replace(".[", "[");

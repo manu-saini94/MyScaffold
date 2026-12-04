@@ -1,0 +1,18 @@
+{
+  "id": "netflix-rows",
+  "name": "Netflix Rows",
+  "definition": {
+    "layout": "netflix-rows",
+    "params": {
+      "cardRadius": 12,
+      "gap": 12,
+      "aspectRatio": "2/3",
+      "captionPosition": "below",
+      "hoverEffect": "zoom",
+      "entranceAnimation": "stagger",
+      "peek": true,
+      "groupBy": "month",
+      "rowSize": 8
+    }
+  }
+}

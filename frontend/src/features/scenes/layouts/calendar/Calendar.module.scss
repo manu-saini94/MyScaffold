@@ -1,0 +1,208 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+$cell-gap: var(--layout-gap, 6px);
+
+.root {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 56rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-5);
+
+  @include up($bp-md) {
+    padding-inline: var(--space-5);
+  }
+}
+
+.months {
+  display: grid;
+  gap: var(--space-5);
+}
+
+// one month page: a card on the theme's surface, so its text keeps the engine's AA pairing
+.month {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--layout-radius, 8px) * 1.5);
+  background: var(--surface);
+
+  @include up($bp-md) {
+    padding: var(--space-4);
+  }
+}
+
+.monthTitle {
+  @include layout-heading;
+  margin: 0;
+  text-align: center;
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: $cell-gap;
+}
+
+.weekdays > span {
+  @include caption-type;
+  overflow: hidden;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+// the narrow names ("S") on a phone, where the short ones ("Sun") do not fit a column
+.short {
+  display: none;
+
+  @include up($bp-sm) {
+    display: inline;
+  }
+}
+
+.narrow {
+  @include up($bp-sm) {
+    display: none;
+  }
+}
+
+.days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// a day square: the number alone, or the day's photos filling it with the number on a chip
+.day {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--layout-radius, 8px);
+
+  &[data-photos] {
+    border-color: var(--line-strong);
+    @include card-shadow;
+  }
+}
+
+.dayNumber {
+  @include caption-type;
+  position: absolute;
+  top: 0.15rem;
+  left: 0.3rem;
+  color: var(--text-muted);
+  pointer-events: none;
+
+  // on a photo day the number sits on a chip; on a phone the chip shrinks to a badge in the corner, leaving the
+  // photo in view
+  [data-photos] > & {
+    top: 0;
+    left: 0;
+    padding: 0 0.2rem;
+    border-radius: var(--layout-radius, 8px) 0 calc(var(--layout-radius, 8px) * 0.75) 0;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.125rem;
+    line-height: 1.3;
+
+    @include up($bp-sm) {
+      font-size: max(1.25rem, clamp(1rem, 0.9rem + 0.4vw, 1.35rem));
+      top: 0.25rem;
+      left: 0.25rem;
+      padding: 0 0.35rem;
+      border-radius: calc(var(--layout-radius, 8px) * 0.6);
+    }
+  }
+}
+
+// several photos on one day share its square, in a small grid (index.tsx sets --cols)
+.dayPhotos {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  gap: 2px;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.dayPhoto,
+.stray {
+  @include photo-button;
+  @include card-hover;
+  display: grid;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+
+// the day square clips its photos (.dayPhotos), which would cut the usual outset ring, and an inset shadow on the
+// button would sit under the photo: the ring is a layer over the photo instead
+.dayPhoto {
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    box-shadow: inset 0 0 0 2px var(--focus), inset 0 0 0 5px var(--bg);
+    pointer-events: none;
+  }
+}
+
+.photo {
+  display: grid;
+  overflow: hidden;
+  min-height: 0;
+}
+
+// fill the square: both sizes set, so the photo's own aspect-ratio does not apply
+.img {
+  width: 100%;
+  height: 100%;
+  // the photo frame keeps 4rem of height for photos without dimensions; a tile can be smaller than that
+  min-height: 0;
+}
+
+.undated {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.undatedTitle {
+  @include layout-heading(clamp(1.5rem, 1.2rem + 1vw, 2rem));
+  margin: 0;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stray {
+  width: clamp(4.5rem, 3.5rem + 4vw, 7rem);
+  aspect-ratio: 1 / 1;
+  border-radius: var(--layout-radius, 8px);
+  @include card-shadow;
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

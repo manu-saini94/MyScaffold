@@ -1,0 +1,133 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 76rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+
+  // wide: the pinned photo takes `ratio` of the width, on the chosen side
+  @include up($bp-md) {
+    grid-template-columns: calc(var(--split-ratio, 0.55) * 100%) minmax(0, 1fr);
+    grid-template-areas: 'pinned steps';
+    padding-inline: var(--space-6);
+
+    &[data-side='right'] {
+      grid-template-columns: minmax(0, 1fr) calc(var(--split-ratio, 0.55) * 100%);
+      grid-template-areas: 'steps pinned';
+    }
+  }
+}
+
+// the pinned side: only on a wide screen; it stays in view while the story scrolls by
+.pinned {
+  display: none;
+
+  @include up($bp-md) {
+    grid-area: pinned;
+    position: sticky;
+    top: calc(var(--header-h, 4rem) + var(--space-3));
+    display: grid;
+    height: min(78dvh, 48rem);
+    align-self: start;
+  }
+}
+
+.pinnedPhoto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: var(--layout-radius, 14px);
+  background: none;
+  cursor: zoom-in;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include up($bp-md) {
+    grid-area: steps;
+    // each step gets a screen's worth of reading, so the pinned photo has time to change
+    gap: 0;
+    padding-block: 18vh 30vh;
+  }
+}
+
+.step {
+  @include up($bp-md) {
+    display: grid;
+    align-items: center;
+    min-height: 62vh;
+  }
+}
+
+// a story step: a card on a phone (photo inline), plain text in the column on a wide screen
+.card {
+  @include photo-button;
+  @include card-shadow;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--layout-radius, 14px);
+  cursor: pointer;
+  transition: opacity 400ms ease;
+
+  @include up($bp-md) {
+    padding: var(--space-4);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    box-shadow: none;
+    opacity: 0.55;
+
+    [data-active] > & {
+      opacity: 1;
+    }
+  }
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.inline {
+  display: block;
+  overflow: hidden;
+  border-radius: calc(var(--layout-radius, 14px) * 0.7);
+
+  @include up($bp-md) {
+    display: none;
+  }
+}
+
+.day {
+  @include caption-type;
+  color: var(--text-muted);
+}
+
+.caption {
+  @include layout-heading(clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem));
+}
+
+.note {
+  @include caption-type;
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

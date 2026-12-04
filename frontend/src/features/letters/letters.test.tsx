@@ -7,6 +7,7 @@ import { openWorld } from '../world/test-support'
 import { deckleClipPath } from './deckle'
 import { LetterMarkdown } from './LetterMarkdown'
 import { OPENED_KEY, markOpened, readOpened } from './openedStore'
+import { splitSignOff } from './signOff'
 import { OutroLetters, SealedLetters } from './index'
 
 const outroLetter: Letter = {
@@ -79,6 +80,64 @@ describe('LetterMarkdown sanitisation', () => {
   })
 })
 
+describe('splitSignOff: the closing set apart from the text', () => {
+  const text = 'My love,\n\nEvery chapter has been better because you were in it.'
+
+  it('takes a valediction block with the name and date on their own lines', () => {
+    expect(splitSignOff(`${text}\n\nForever yours,\nManu\n9 November 2026`)).toEqual({
+      body: text,
+      signOff: 'Forever yours,\nManu\n9 November 2026',
+    })
+  })
+
+  it('joins a "Yours," block and a name block into one closing', () => {
+    expect(splitSignOff(`${text}\n\nLove,\n\nManu`)).toEqual({ body: text, signOff: 'Love,\nManu' })
+  })
+
+  it('takes a dash signature, and Windows line ends', () => {
+    expect(splitSignOff(`${text}\r\n\r\n— Manu`)).toEqual({ body: text, signOff: '— Manu' })
+  })
+
+  it('leaves a letter alone when its last block is a sentence, a list, a link or the only block', () => {
+    for (const body of [
+      text,
+      `${text}\n\nSee you soon, my love, and bring the umbrella this time because it will rain again.`,
+      `${text}\n\n- coffee,\n- rain`,
+      `${text}\n\n[our song](https://music.example/song)`,
+      `${text}\n\nManu`,
+      'Forever yours,\nManu',
+    ]) {
+      expect(splitSignOff(body), body).toEqual({ body, signOff: null })
+    }
+  })
+
+  it('leaves real writing alone: a closing stanza, a hard-wrapped sentence, a line that ends a thought', () => {
+    for (const body of [
+      `${text}\n\nRoses are red,\nviolets are blue,\nsugar is sweet,\nand so are you.`,
+      `${text}\n\nSo, here is the thing,\nI never said it properly\nbut I will now.`,
+      `${text}\n\nRemember this,\n\nyou are loved…`,
+      `${text}\n\nAnd that is all I wanted to say,\nreally`,
+      `${text}\n\nतुम मेरी हो,\nहमेशा के लिए।`,
+      `${text}\n\nतुम मेरी हो,\nहमेशा के लिए॥`,
+    ]) {
+      expect(splitSignOff(body), body).toEqual({ body, signOff: null })
+    }
+  })
+
+  it('keeps its bounds: lines of 48 characters at most, 4 lines at most, a one-line "Yours," before a name block', () => {
+    for (const body of [
+      `${text}\n\nForever yours,\nManu, who has loved you since that evening in Pune`,
+      `${text}\n\nForever yours,\nManu\nPune\nNovember\n2026`,
+      `${text}\n\nMy dearest,\nmy only,\n\nManu`,
+    ]) {
+      expect(splitSignOff(body), body).toEqual({ body, signOff: null })
+    }
+    expect(splitSignOff(`${text}\n\nForever yours,\nManu, in Pune, on a rainy November night`).signOff).toBe(
+      'Forever yours,\nManu, in Pune, on a rainy November night',
+    )
+  })
+})
+
 describe('opened-state store', () => {
   it('round-trips through localStorage and ignores junk', () => {
     expect(readOpened().size).toBe(0)
@@ -147,6 +206,21 @@ describe('OutroLetters: seal open flow', () => {
     fireEvent.keyDown(link, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('sets the sign-off apart in a footer after the text, its lines kept', async () => {
+    const signed: Letter = { ...outroLetter, body: 'You are *everything*.\n\nForever yours,\nManu\n9 November 2026' }
+    renderWithMotion(<OutroLetters world={world([signed])} />)
+    fireEvent.click(screen.getByRole('button', { name: /For you/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'For you' })
+    const footer = await waitFor(() => {
+      const el = dialog.querySelector('article footer')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    expect(footer.textContent).toBe('Forever yours,\nManu\n9 November 2026')
+    expect(footer.previousElementSibling?.textContent).toBe('You are everything.')
+    expect(dialog.querySelectorAll('article p')).toHaveLength(2)
   })
 
   it('plays the seal break first when motion is allowed, then shows the letter', async () => {

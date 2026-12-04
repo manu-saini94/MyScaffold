@@ -1,0 +1,19 @@
+{
+  "id": "filmstrip-reel",
+  "name": "Filmstrip Reel",
+  "definition": {
+    "layout": "filmstrip-reel",
+    "mobileFallback": null,
+    "params": {
+      "aspectRatio": "3/2",
+      "gap": 14,
+      "cardRadius": 4,
+      "captionPosition": "below",
+      "captionStyle": "static",
+      "hoverEffect": "zoom",
+      "entranceAnimation": "fade",
+      "sprockets": true,
+      "frameNumbers": true
+    }
+  }
+}

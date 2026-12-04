@@ -1,0 +1,15 @@
+{
+  "id": "envelopes",
+  "name": "Envelopes",
+  "definition": {
+    "layout": "envelopes",
+    "params": {
+      "columns": 3,
+      "gap": 20,
+      "shadow": "soft",
+      "captionPosition": "below",
+      "entranceAnimation": "stagger",
+      "seal": true
+    }
+  }
+}

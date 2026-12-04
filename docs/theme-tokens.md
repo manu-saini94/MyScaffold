@@ -82,8 +82,14 @@ Rules for components:
 | `--font-display` | Heading font (from the site theme's `fonts.display`). |
 | `--font-quote` | Quote font (from `fonts.quote`; Phase C sets the calligraphy). |
 
-Theme-independent (`styles/_tokens.scss`): `--font-body`, `--radius`, `--display-weight`, `--display-tracking`,
-`--space-1..7`, `--ease-*`, `--dur-*`, `--header-h`, `--z-*`.
+Theme-independent (`styles/_tokens.scss`): `--font-body`, `--font-heading` (Alex Brush headings, through the
+`heading-face` mixin), `--radius`, `--display-weight`, `--display-tracking`, `--space-1..7`, `--ease-*`, `--dur-*`,
+`--header-h`, `--z-*`.
+
+Inside a themed chapter (`[data-theme-scope]`), the scene engine takes over the text, surface, accent, paper, night,
+line and gradient tokens from the chapter theme's palette for the current mode, on the scope element only
+(`features/scenes/theme/cssFromTheme.ts`, `SCENE_SITE_TOKENS`). The admin root (`[data-font-scope='plain']`) resets the
+font tokens to Inter and Fraunces.
 
 ### Which surface?
 - Page or full-screen layer: `--bg` (+ `--bg-wash`). A card or panel on it: `--surface`. Over photos: `--surface-glass`.

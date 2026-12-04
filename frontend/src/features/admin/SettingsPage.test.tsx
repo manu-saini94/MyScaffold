@@ -19,6 +19,7 @@ const SETTINGS = {
   heroMediaIds: [],
   unlockQuestion: 'Sample question?',
   unlockAnswersConfigured: 2,
+  requireQuestionAfterLogin: true,
 }
 
 describe('SettingsPage', () => {
@@ -75,6 +76,20 @@ describe('SettingsPage', () => {
       'Sample two',
     ])
     await waitFor(() => expect(answers.value).toBe(''))
+  })
+
+  it('the question-after-sign-in switch shows the stored value and saves the new one', async () => {
+    const calls = stubFetch(
+      route('GET', '/api/admin/settings', () => json(SETTINGS)),
+      route('PUT', '/api/admin/settings', () => json({ ...SETTINGS, requireQuestionAfterLogin: false })),
+    )
+    renderAdmin(<SettingsPage />)
+    const toggle = (await screen.findByLabelText(/Ask the unlock question after Google sign-in/)) as HTMLInputElement
+    expect(toggle.checked).toBe(true)
+    fireEvent.click(toggle)
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }))
+    await screen.findByText('Settings saved.')
+    expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({ requireQuestionAfterLogin: false })
   })
 
   it('shows the server field error on the setting that failed', async () => {

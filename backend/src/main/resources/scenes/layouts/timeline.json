@@ -1,0 +1,15 @@
+{
+  "id": "timeline",
+  "name": "Timeline",
+  "definition": {
+    "layout": "timeline",
+    "params": {
+      "gap": 32,
+      "cardRadius": 12,
+      "captionPosition": "side",
+      "entranceAnimation": "rise",
+      "groupBy": "month",
+      "side": "alternate"
+    }
+  }
+}

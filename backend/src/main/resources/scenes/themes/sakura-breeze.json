@@ -1,0 +1,85 @@
+{
+  "id": "sakura-breeze",
+  "name": "Sakura Breeze",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fdf4f6",
+        "bgAlt": "#fdf4f6",
+        "surface": "#ffffff",
+        "accent": "#c2456f",
+        "accent2": "#4f7d40",
+        "text": "#3a2229",
+        "glow": "#f0a6bd"
+      },
+      "dark": {
+        "bg": "#1e1418",
+        "bgAlt": "#1e1418",
+        "surface": "#2a1c22",
+        "accent": "#ff8fb1",
+        "accent2": "#a8d08f",
+        "text": "#fbeef2",
+        "glow": "#ffc4d6"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 200,
+          "stops": [
+            {
+              "color": "#fde9ef",
+              "at": 0
+            },
+            {
+              "color": "#fdf4f6",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 200,
+          "stops": [
+            {
+              "color": "#2a1820",
+              "at": 0
+            },
+            {
+              "color": "#1e1418",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "blossoms",
+      "density": 0.55,
+      "speed": 0.45,
+      "color": {
+        "light": "#f0a6bd",
+        "dark": "#ffc4d6"
+      },
+      "params": {
+        "wind": 0.4
+      }
+    },
+    "overlays": [
+      {
+        "fx": "bloom",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "liquid-wipe",
+    "defaultTransitionMs": 1000,
+    "motion": "medium"
+  }
+}

@@ -34,6 +34,19 @@ class SettingsServiceTest {
     }
 
     @Test
+    void theQuestionGateDefaultsToOnUntilTheAdminTurnsItOff() {
+        jdbc.sql("DELETE FROM settings WHERE \"key\" = :k")
+                .param("k", SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN).update();
+        assertThat(settings.requireQuestionAfterLogin()).isTrue();
+        assertThat(settings.publicView()).containsEntry("requireQuestionAfterLogin", true);
+        settings.applyUpdate(Map.of(SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN, "false"), null);
+        assertThat(settings.requireQuestionAfterLogin()).isFalse();
+        assertThat(settings.publicView()).containsEntry("requireQuestionAfterLogin", false);
+        settings.applyUpdate(Map.of(SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN, "true"), null);
+        assertThat(settings.requireQuestionAfterLogin()).isTrue();
+    }
+
+    @Test
     void nothingSecretIsSeeded() {
         assertThat(repository.find(SettingKeys.UNLOCK_QUESTION)).isEmpty();
         assertThat(repository.find(SettingKeys.UNLOCK_ANSWER_HASHES)).isEmpty();

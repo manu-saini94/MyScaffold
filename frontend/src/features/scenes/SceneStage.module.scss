@@ -1,0 +1,37 @@
+@use '../../styles/mixins' as *;
+
+// At rest the one layer is in the normal flow, so the frame scrolls it exactly as before. While a transition runs the
+// box covers the visible part of the scroller (SceneStage measures it) and both layers fill the box, each clipped and
+// painted (contain: paint also anchors a theme scope's fixed backdrop to its own layer).
+
+.stage {
+  position: relative;
+}
+
+.box {
+  position: relative;
+
+  &[data-moving] {
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+  }
+}
+
+.layer {
+  position: relative;
+
+  .box[data-moving] > & {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    contain: paint;
+    // opaque: two chapters never show through each other; the frame's own paint (World.module.scss)
+    background: var(--frame-paint, var(--bg));
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
+}

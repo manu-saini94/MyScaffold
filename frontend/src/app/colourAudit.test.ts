@@ -14,6 +14,7 @@ const fs = nodeFs as unknown as {
 const AUDITED = [
   "features/launcher",
   "features/unlock",
+  "features/login",
   "features/profiles",
   "features/easter-eggs",
   "features/admin",

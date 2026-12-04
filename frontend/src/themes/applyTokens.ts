@@ -20,3 +20,8 @@ export function applyTokens(el: HTMLElement, set: TokenSet, fonts: ThemeFonts): 
 export function applyWallpaper(el: HTMLElement, set: WallpaperTokenSet): void {
   for (const name of WALLPAPER_TOKEN_NAMES) el.style.setProperty(`--${name}`, set.tokens[name])
 }
+
+/** Removes the wallpaper tokens from `el`: the subtree shows the site background again. */
+export function clearWallpaper(el: HTMLElement): void {
+  for (const name of WALLPAPER_TOKEN_NAMES) el.style.removeProperty(`--${name}`)
+}

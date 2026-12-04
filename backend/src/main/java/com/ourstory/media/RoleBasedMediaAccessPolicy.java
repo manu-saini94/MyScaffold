@@ -3,14 +3,15 @@ package com.ourstory.media;
 import com.ourstory.auth.AdminGuard;
 import com.ourstory.auth.ViewerAuthentication;
 import java.time.Clock;
+import java.time.Instant;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 /**
- * ADMIN may read any media. A VIEWER may read a media file only when it is referenced by a moment of, or is
- * the cover of, a PUBLISHED world that is NOT locked right now. Listing a media id in the hero setting grants
- * nothing by itself. The clock is read on every call (no caching), so a world opening or closing by time is
- * honoured immediately.
+ * ADMIN may read any media. A VIEWER may read a media file only when it is referenced by a moment of, is the
+ * cover of, or is the theme background photo of, a PUBLISHED world that is NOT locked right now. Listing a media
+ * id in the hero setting grants nothing by itself. The clock is read on every call (no caching), so a world
+ * opening or closing by time is honoured immediately.
  */
 @Component
 class RoleBasedMediaAccessPolicy implements MediaAccessPolicy {
@@ -34,8 +35,11 @@ class RoleBasedMediaAccessPolicy implements MediaAccessPolicy {
         if (hasAuthority(authentication, AdminGuard.ROLE_ADMIN)) {
             return true;
         }
-        return hasAuthority(authentication, ViewerAuthentication.ROLE_VIEWER)
-                && media.isVisibleToViewer(mediaId, clock.instant());
+        if (!hasAuthority(authentication, ViewerAuthentication.ROLE_VIEWER)) {
+            return false;
+        }
+        Instant now = clock.instant();
+        return media.isVisibleToViewer(mediaId, now) || media.isThemeBackgroundOfOpenChapter(mediaId, now);
     }
 
     private static boolean hasAuthority(Authentication authentication, String role) {

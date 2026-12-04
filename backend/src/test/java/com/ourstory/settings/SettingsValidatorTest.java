@@ -51,6 +51,18 @@ class SettingsValidatorTest {
     }
 
     @Test
+    void theQuestionGateSwitchIsAStrictBoolean() throws Exception {
+        assertThat(validator.validate(json("{\"requireQuestionAfterLogin\":false}")))
+                .containsEntry(SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN, "false");
+        assertThat(validator.validate(json("{\"requireQuestionAfterLogin\":true}")))
+                .containsEntry(SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN, "true");
+        for (String bad : new String[] {"\"false\"", "0", "null", "[]"}) {
+            assertThat(errorsOf("{\"requireQuestionAfterLogin\":" + bad + "}"))
+                    .containsEntry("requireQuestionAfterLogin", "Must be true or false");
+        }
+    }
+
+    @Test
     void reportsEveryFieldProblemAtOnce() throws Exception {
         Map<String, String> errors = errorsOf("""
                 {"specialDate":"2027-13-40","herName":"","appTitle":5,

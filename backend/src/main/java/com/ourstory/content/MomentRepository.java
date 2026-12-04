@@ -31,7 +31,7 @@ public class MomentRepository {
         return jdbc.sql("""
                 SELECT m.id, m.world_id, m.media_id, m.caption, m.note, m.happened_on, m.place, m.sort_order,
                        m.is_favourite, md.mime_type, md.width, md.height, md.lqip, md.dominant_color,
-                       md.taken_at
+                       md.taken_at, m.lat, m.lng
                 FROM moment m JOIN media md ON md.id = m.media_id
                 WHERE m.world_id = :world
                 ORDER BY m.sort_order, m.id
@@ -84,13 +84,14 @@ public class MomentRepository {
         for (Moment m : moments) {
             jdbc.sql("""
                     INSERT INTO moment (id, world_id, media_id, caption, note, happened_on, place, sort_order,
-                                        is_favourite)
-                    VALUES (:id, :world, :media, :caption, :note, :on, :place, :sort, :fav)
+                                        is_favourite, lat, lng)
+                    VALUES (:id, :world, :media, :caption, :note, :on, :place, :sort, :fav, :lat, :lng)
                     """)
                 .param("id", m.id()).param("world", worldId).param("media", m.mediaId())
                 .param("caption", m.caption()).param("note", m.note())
                 .param("on", m.happenedOn())
                 .param("place", m.place()).param("sort", position++).param("fav", m.favourite())
+                .param("lat", m.lat()).param("lng", m.lng())
                 .update();
         }
     }
@@ -101,6 +102,7 @@ public class MomentRepository {
                 rs.getString("caption"), rs.getString("note"), happenedOn, rs.getString("place"),
                 rs.getInt("sort_order"), rs.getBoolean("is_favourite"), rs.getString("mime_type"),
                 (Integer) rs.getObject("width"), (Integer) rs.getObject("height"), rs.getString("lqip"),
-                rs.getString("dominant_color"), Times.read(rs, "taken_at"));
+                rs.getString("dominant_color"), Times.read(rs, "taken_at"), (Double) rs.getObject("lat"),
+                (Double) rs.getObject("lng"));
     }
 }

@@ -5,7 +5,7 @@
 $hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Crect x='5' y='0' width='12' height='12' rx='2.6'/%3E%3C/svg%3E");
 // static film grain: sparse light specks from fractal noise
 $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .8 1.7 0 0 0 -.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-$mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+$mono: 'Great Vibes', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
 
 .reel {
   --h: clamp(10.5rem, min(44dvh, 60vw), 25rem); // photo height
@@ -155,9 +155,8 @@ $mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courie
   max-width: 80%;
   overflow: hidden;
   font-family: $mono;
-  font-size: 0.7rem;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
+  font-size: max(1.25rem, 0.7rem);
+  line-height: 1.6; // single line, clipped: room for the script's ascenders
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0.7;
@@ -245,9 +244,8 @@ $mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courie
   bottom: 6%;
   z-index: 1;
   font-family: $mono;
-  font-size: clamp(0.62rem, 0.5rem + 0.45vw, 0.86rem);
+  font-size: max(1.125rem, clamp(0.62rem, 0.5rem + 0.45vw, 0.86rem));
   font-weight: 700;
-  letter-spacing: 0.14em;
   color: var(--gold-3);
   text-shadow:
     0 0 2px color-mix(in srgb, var(--gold-2) 95%, transparent),
@@ -255,45 +253,15 @@ $mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courie
   opacity: 0.92;
 }
 
-%edge-print {
-  position: absolute;
-  font-family: $mono;
-  font-size: 9px;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  color: var(--gold-2);
-  opacity: 0.8;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.edgeTop {
-  @extend %edge-print;
-  top: 21px;
-  left: 12px;
-  opacity: 0.55;
-}
-
-.edgeLeft {
-  @extend %edge-print;
-  bottom: 21px;
-  left: 12px;
-}
-
-.edgeRight {
-  @extend %edge-print;
-  bottom: 21px;
-  right: 12px;
-  opacity: 0.6;
-}
-
+// No edge prints (frame numbers, film stock): at the 18px script floor they no longer fit the 34px film band.
+// The frame counter under the strip carries the numbers.
 .caption {
   max-width: var(--fw);
   margin: 0;
   padding-inline: var(--space-1);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(0.9rem, 0.84rem + 0.3vw, 1.05rem);
+  font-size: max(1.25rem, clamp(0.9rem, 0.84rem + 0.3vw, 1.05rem));
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
@@ -400,8 +368,7 @@ $mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courie
 .counter {
   margin: 0;
   font-family: $mono;
-  font-size: 0.85rem;
-  letter-spacing: 0.22em;
+  font-size: max(1.125rem, 0.85rem);
   color: var(--text-muted);
 
   strong {
@@ -430,9 +397,7 @@ $mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courie
 
 .hint {
   margin: 0;
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: max(1.125rem, 0.7rem);
   color: var(--text-muted);
 }
 
@@ -450,7 +415,7 @@ $mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, 'Courie
   text-align: center;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: max(1.125rem, 1.1rem);
   color: var(--text);
 }
 

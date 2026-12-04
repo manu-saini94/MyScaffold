@@ -1,0 +1,18 @@
+{
+  "id": "clothesline",
+  "name": "Clothesline",
+  "definition": {
+    "layout": "clothesline",
+    "mobileFallback": null,
+    "params": {
+      "gap": 24,
+      "shadow": "soft",
+      "captionPosition": "below",
+      "captionStyle": "static",
+      "hoverEffect": "lift",
+      "entranceAnimation": "fade",
+      "perLine": 4,
+      "swing": 3
+    }
+  }
+}

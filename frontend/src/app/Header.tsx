@@ -1,3 +1,4 @@
+import { SignOutButton } from '../components/SignOutButton/SignOutButton'
 import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle'
 import styles from './Header.module.scss'
 
@@ -6,6 +7,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <ThemeToggle />
+      <SignOutButton />
     </header>
   )
 }

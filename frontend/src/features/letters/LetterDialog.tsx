@@ -1,3 +1,4 @@
+// Great Vibes comes first everywhere; this italic stays as the fallback for glyphs the script lacks.
 import '@fontsource/fraunces/latin-400-italic.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, m } from 'motion/react'
@@ -5,6 +6,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { Letter } from '../../types/api'
 import { deckleClipPath } from './deckle'
 import { LetterMarkdown } from './LetterMarkdown'
+import { splitSignOff } from './signOff'
 import { useModalFocus } from './useModalFocus'
 import { SEAL_HALVES, WaxSeal } from './WaxSeal'
 import styles from './Letters.module.scss'
@@ -30,6 +32,7 @@ export default function LetterDialog({ letter, breakSeal, style, onClose }: Lett
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const edge = useMemo(() => deckleClipPath(letter.id), [letter.id])
+  const { body, signOff } = useMemo(() => splitSignOff(letter.body), [letter.body])
   useModalFocus(dialogRef, closeRef, onClose)
 
   useEffect(() => {
@@ -73,8 +76,13 @@ export default function LetterDialog({ letter, breakSeal, style, onClose }: Lett
                 <WaxSeal className={styles.paperSeal} />
                 <h2 className={styles.letterTitle}>{letter.title}</h2>
                 <div className={styles.letterBody}>
-                  <LetterMarkdown body={letter.body} />
+                  <LetterMarkdown body={body} />
                 </div>
+                {signOff && (
+                  <footer className={styles.signoff}>
+                    <LetterMarkdown body={signOff} />
+                  </footer>
+                )}
               </div>
             </m.article>
           )}

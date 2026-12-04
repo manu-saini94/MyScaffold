@@ -1,0 +1,93 @@
+{
+  "id": "festival-of-lights",
+  "name": "Festival of Lights",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fff3e0",
+        "bgAlt": "#fde2c0",
+        "surface": "#fffaf0",
+        "accent": "#b5480b",
+        "accent2": "#8a5f00",
+        "text": "#4a0e16",
+        "glow": "#f59e0b"
+      },
+      "dark": {
+        "bg": "#2a0a10",
+        "bgAlt": "#3d1018",
+        "surface": "#45141d",
+        "accent": "#ffa41b",
+        "accent2": "#ffd166",
+        "text": "#fff0dc",
+        "glow": "#ffb347"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#fffaf0",
+              "at": 0
+            },
+            {
+              "color": "#fde2c0",
+              "at": 60
+            },
+            {
+              "color": "#f6c9a8",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#4a0e16",
+              "at": 0
+            },
+            {
+              "color": "#2a0a10",
+              "at": 65
+            },
+            {
+              "color": "#160509",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "lanterns",
+      "density": 0.5,
+      "speed": 0.35,
+      "color": {
+        "light": "#e07a1f",
+        "dark": "#ffc266"
+      },
+      "params": {
+        "wind": 0.05
+      }
+    },
+    "overlays": [
+      {
+        "fx": "bokeh",
+        "intensity": 0.3
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "bloom",
+    "defaultTransitionMs": 1300,
+    "motion": "high"
+  }
+}
