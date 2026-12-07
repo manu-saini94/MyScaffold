@@ -4,7 +4,7 @@ import { describeError, errorStatus } from './problem'
 import { invalidateAdminMe } from './sessionApi'
 import styles from './Admin.module.scss'
 
-const GOOGLE_LOGIN = '/oauth2/authorization/google'
+const GOOGLE_LOGIN = '/oauth2/authorization/google?from=admin'
 
 /** Whole-request failure. Field-level messages are shown next to their fields, not here. */
 export function ProblemAlert({ error }: { error: unknown }) {

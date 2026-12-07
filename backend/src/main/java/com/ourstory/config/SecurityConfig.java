@@ -102,7 +102,8 @@ public class SecurityConfig {
         // the only way in.
 
         // Google login is enabled only when a client registration exists (GOOGLE_CLIENT_ID set). The login page is
-        // the SPA's /login (so Spring renders no page of its own); outcomes go to /, /admin, /private or /login?error.
+        // the SPA's /login (so Spring renders no page of its own); outcomes go to /, /admin, /playground, /private
+        // or /login?error.
         if (clients.getIfAvailable() != null) {
             http.oauth2Login(login -> {
                 login.loginPage("/login");

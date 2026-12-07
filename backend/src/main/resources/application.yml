@@ -50,7 +50,7 @@ ourstory:
     client-secret: ${GOOGLE_CLIENT_SECRET:}
   viewer-cookie-secret: ${VIEWER_COOKIE_SECRET:}
   admin-email: ${ADMIN_EMAIL:}
-  post-login-url: /admin             # where the browser lands after the admin's Google login (the admin UI)
+  post-login-url: /                  # where the browser lands after the admin's Google login (the home page)
   auth:
     # Who may sign in with Google (comma lists, verified emails only, case-insensitive). Empty means nobody.
     allowed-emails: ${ALLOWED_EMAILS:}

@@ -76,7 +76,7 @@ function LetterForm({ letter, onDone }: { letter?: AdminLetter; onDone: () => vo
         <Field label="Title" error={errors.title}>
           {(p) => <input {...p} type="text" value={draft.title} onChange={(e) => set('title', e.target.value)} />}
         </Field>
-        <Field label="World" error={errors.worldId} hint="Letters without a world are not shown to Anvi.">
+        <Field label="Chapter" error={errors.worldId} hint="Letters without a chapter are not shown to Anvi.">
           {(p) => (
             <select {...p} value={draft.worldId} onChange={(e) => set('worldId', e.target.value)}>
               <option value="">(none)</option>
@@ -91,7 +91,7 @@ function LetterForm({ letter, onDone }: { letter?: AdminLetter; onDone: () => vo
         <Field label="Revealed by" error={errors.revealTrigger}>
           {(p) => (
             <select {...p} value={draft.revealTrigger} onChange={(e) => set('revealTrigger', e.target.value as RevealTrigger)}>
-              <option value="WORLD_OUTRO">The end of the world</option>
+              <option value="WORLD_OUTRO">The end of the chapter</option>
               <option value="SEALED_ICON">A sealed icon</option>
             </select>
           )}
@@ -137,7 +137,7 @@ export function LettersPage() {
   const { data: worlds } = useListWorldsQuery()
   const [selected, setSelected] = useState<string | 'new' | null>(null)
   const current = letters?.find((l) => l.id === selected)
-  const worldName = (id: string | null) => worlds?.find((w) => w.id === id)?.title ?? 'no world'
+  const worldName = (id: string | null) => worlds?.find((w) => w.id === id)?.title ?? 'no chapter'
 
   return (
     <section className={styles.page} aria-labelledby="letters-h">

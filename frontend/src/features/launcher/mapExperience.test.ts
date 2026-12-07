@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ApiLayout, LockedWorldSummary, OpenWorldSummary, WorldSummary } from '../../types/api'
 import { mapExperienceWorlds } from './mapExperience'
+import { readOrbRing } from './ringTheme'
 
 const open = (over: Partial<OpenWorldSummary> = {}): OpenWorldSummary => ({
   slug: 'our-firsts',
@@ -40,6 +41,7 @@ describe('mapExperienceWorlds', () => {
       subtitle: 'First trips',
       layout: 'filmstrip',
       tint: ['#a1b2c3', '#d6304f'],
+      ring: readOrbRing(null, '#d6304f'),
       photoCount: 12,
       locked: false,
       unlockAt: null,
@@ -99,6 +101,18 @@ describe('mapExperienceWorlds', () => {
       ['our-forever', 2],
     ])
     expect(input[0]!.slug).toBe('our-forever')
+  })
+
+  it('styles the ring from the scene theme, open or locked, falling back to the accent', () => {
+    const definition = { palette: { light: { accent: '#101010' }, dark: { accent: '#fafafa' } }, ambient: { layer: 'snow' } }
+    const [a, b, c] = mapExperienceWorlds([
+      open({ sceneTheme: { id: 'x', name: 'X', definition } as unknown as OpenWorldSummary['sceneTheme'] }),
+      locked({ sceneTheme: { definition } as unknown as LockedWorldSummary['sceneTheme'] }),
+      open({ slug: 'plain', sortOrder: 3 }),
+    ])
+    expect([a!.ring?.motif, a!.ring?.dark?.a]).toEqual(['snow', '#fafafa'])
+    expect([b!.ring?.motif, b!.ring?.light?.a]).toEqual(['snow', '#101010'])
+    expect([c!.ring?.motif, c!.ring?.light?.a]).toEqual(['dot', '#d6304f'])
   })
 
   it('returns an empty list for no worlds', () => {

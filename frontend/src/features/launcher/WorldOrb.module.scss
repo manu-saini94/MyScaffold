@@ -3,6 +3,12 @@
 
 // Three nested transforms, one job each: .slot = staggered entrance, .float = idle drift, .orb = hover lift.
 .slot {
+  // the site's look for the ring; a world with a theme (or just an accent) overrides these inline (ringTheme.ringStyle)
+  --ring-a: var(--romance-2);
+  --ring-b: var(--gold-2);
+  --ring-motif: var(--gold-2);
+  --ring-glow: var(--gold-glow);
+
   position: absolute;
   animation: orb-in 900ms var(--ease-out) both;
   animation-delay: calc(var(--i) * 90ms + 260ms);
@@ -57,9 +63,9 @@
     radial-gradient(circle at 30% 24%, var(--night-ink) 0%, transparent 42%),
     radial-gradient(circle at 70% 80%, color-mix(in srgb, var(--tint-b) 55%, transparent) 0%, transparent 70%),
     linear-gradient(150deg, color-mix(in srgb, var(--tint-a) 80%, var(--night-ink)) 0%, color-mix(in srgb, var(--tint-b) 45%, var(--tint-a)) 100%);
+  // a surface band under the themed ring (OrbRing), so its colours read over any wallpaper
   box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 4.5px var(--gold-2),
+    0 0 0 6.5px color-mix(in srgb, var(--surface) 88%, transparent),
     var(--shadow);
   transition: box-shadow var(--dur-base) var(--ease-out);
 }
@@ -67,17 +73,17 @@
 .orb:hover .disc,
 .orb:focus-visible .disc {
   box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 5px var(--gold-2),
-    0 0 26px 4px var(--gold-glow),
+    0 0 0 6.5px var(--surface),
+    0 0 26px 8px color-mix(in srgb, var(--ring-glow) 55%, transparent),
     var(--shadow-lift);
 }
 
 .orb:focus-visible .disc {
+  // outside the themed ring and its motifs, in the site accent, so focus never blends into a world's colours
   box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 5px var(--accent),
-    0 0 0 9px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 0 0 8px var(--surface),
+    0 0 0 11px var(--accent),
+    0 0 0 15px color-mix(in srgb, var(--accent) 22%, transparent),
     var(--shadow-lift);
 }
 
@@ -154,13 +160,6 @@
   backdrop-filter: blur(8px) saturate(0.7);
 }
 
-.locked .disc {
-  box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 4.5px var(--line),
-    var(--shadow);
-}
-
 .lock {
   width: clamp(22px, 24%, 38px);
   height: clamp(22px, 24%, 38px);
@@ -181,36 +180,10 @@
   color: var(--text);
 }
 
-.ring {
-  position: absolute;
-  inset: -11px;
-  width: calc(100% + 22px);
-  height: calc(100% + 22px);
-  transform: rotate(-90deg);
-  pointer-events: none;
-  overflow: visible;
-}
-
-.track,
-.arc {
-  fill: none;
-  stroke-width: 3.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.track {
-  stroke: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.arc {
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 3px var(--gold-glow));
-}
-
 // Title card: below the orb on hover, keyboard focus, long-press, or a tap on a locked world.
 .label {
   position: absolute;
-  top: calc(100% + 0.6rem);
+  top: calc(100% + 0.9rem);
   left: var(--label-left, 50%);
   width: max-content;
   max-width: min(17rem, 70vw);
@@ -259,9 +232,22 @@
 
 .seen {
   @include eyebrow;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   margin-top: 0.3rem;
   font-size: max(1.125rem, 0.62rem);
-  color: var(--accent);
+  color: var(--text);
+
+  // ties the number to the arc around the orb
+  &::before {
+    content: '';
+    width: 1.1rem;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ring-a), var(--ring-b));
+  }
 }
 
 // Touch / narrow screens have no hover, so every orb wears its name. The tag lives inside the orb's slot (the

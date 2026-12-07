@@ -97,7 +97,7 @@ Short log of choices and dependency justifications. Newest sections at the botto
 - World PUT always sends every field (omitted = cleared server-side), including `musicUrl`; `unlockAt` empty is sent as `null` (clears the lock).
 - Settings never pre-fill answers; `unlockAnswers` is sent only when typed (one per line) and replaces all.
 - Letters preview uses `react-markdown` with no raw HTML. Reordering: `@dnd-kit` (pointer + keyboard sensors) plus Up/Down buttons.
-- Removed: the temporary `/dev/**` import page, its security permit and `ourstory.dev-tools.enabled`. `ourstory.post-login-url` now defaults to `/admin`.
+- Removed: the temporary `/dev/**` import page, its security permit and `ourstory.dev-tools.enabled`. `ourstory.post-login-url` now defaults to `/admin` (superseded: see "Admin lands on the home page" below).
 
 ## Phase 8 (ship)
 - **SPA fallback in the resource handler, not a controller.** `StaticResourceConfig` registers `/**` over `classpath:/static/` with a `PathResourceResolver` that returns `index.html` when no file matches and `SpaRoutes.isClientRoute` says so (extension-less last segment, first segment not `api|oauth2|login|logout|actuator|assets|error`). A controller mapped to `/**` would shadow real static files (controllers outrank the resource handler). Only GET/HEAD reach it. `SecurityConfig` uses the same `SpaRoutes` check as a GET/HEAD-only matcher, so resolver and permits cannot disagree; everything else stays deny-by-default and `/api/**` is unchanged (anonymous 401). A root-level public file with an extension other than `favicon.*` needs its own permit.
@@ -149,6 +149,13 @@ Palette parts superseded by the owner correction below (2026-10-15): no `data-pa
   carry fonts. Contrast is checked as site text over each world's wallpaper.
 - **Backend:** `V8__drop_default_palette.sql` deletes the `default_palette` row; `defaultPalette` left
   `/api/experience` and the admin settings API (now an unknown key, 400). V7 stays as history.
+
+## Admin lands on the home page
+- A plain Google sign-in sends the admin to `/` (`ourstory.post-login-url` now defaults to `/`); the home header shows
+  an admin-only "Admin" link. The Photos (`google-picker`) consent always returns to `/admin`.
+- Sign-in links on `/admin` and `/playground` add `?from=admin|playground`. `LoginReturn` maps those two names to
+  constant paths held in the session; no caller-supplied URL is ever followed. Every sign-in start replaces the marker
+  and every outcome uses it up.
 
 ## Open decisions
 - Fonts, rose motif and launcher density (see the Phase 0 report).

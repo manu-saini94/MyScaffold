@@ -40,11 +40,15 @@ const WORLD: AdminWorld = {
   updatedAt: '2026-01-01T00:00:00Z',
 }
 
+/** Panels other than the open one are hidden: roles are only found in the open one. */
+const openTab = (name: string) => fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^${name}`) }))
+
 describe('WorldEditor preview', () => {
   it('opens the chapter preview on demand, with the title as typed', async () => {
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     stubFetch(route('GET', '/api/admin/themes', () => json([])), route('GET', '/api/admin/layouts', () => json([])))
     renderAdmin(<WorldEditor world={WORLD} />)
+    openTab('Look')
     expect(screen.queryByRole('region', { name: 'Chapter preview' })).toBeNull()
     const summary = screen.getByText('Preview this chapter')
     const details = summary.closest('details')!
@@ -59,7 +63,7 @@ describe('WorldEditor form validation', () => {
   it('shows field errors and sends nothing when required fields are missing', () => {
     const calls = stubFetch()
     renderAdmin(<WorldEditor />)
-    fireEvent.click(screen.getByRole('button', { name: 'Create world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create chapter' }))
     const title = screen.getByLabelText('Title')
     expect(title.getAttribute('aria-invalid')).toBe('true')
     expect(screen.getByText('Title is required.')).toBeTruthy()
@@ -84,7 +88,7 @@ describe('WorldEditor form validation', () => {
     const song = BUNDLED_SONGS[0]!
     fireEvent.change(music, { target: { value: song.path } })
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Trip' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Create world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create chapter' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true))
     expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ musicUrl: song.path })
   })
@@ -97,7 +101,7 @@ describe('WorldEditor form validation', () => {
     expect(document.getElementById(link.getAttribute('aria-describedby') ?? '')?.textContent).toMatch(/github\.com\/…\/blob\/… page is not an audio file/)
     fireEvent.change(link, { target: { value: 'https://github.com/someone/repo/blob/main/frontend/mp3/a.mp3' } })
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Trip' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Create world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create chapter' }))
     expect(screen.getByText(GITHUB_MUSIC_ERROR)).toBeTruthy()
     expect(link.getAttribute('aria-invalid')).toBe('true')
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0)
@@ -144,7 +148,7 @@ describe('WorldEditor form validation', () => {
     )
     renderAdmin(<WorldEditor />)
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Trip' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Create world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create chapter' }))
     await screen.findByText('must be a #rrggbb colour')
     expect(screen.getByLabelText('Accent colour').getAttribute('aria-invalid')).toBe('true')
   })
@@ -164,7 +168,7 @@ describe('WorldEditor form validation', () => {
     )
     renderAdmin(<WorldEditor world={WORLD} />)
     fireEvent.change(screen.getByLabelText('Unlocks at'), { target: { value: '' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save chapter' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
     expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({
       slug: 'first-trip',
@@ -184,6 +188,7 @@ describe('WorldEditor wallpaper', () => {
       route('PUT', `/api/admin/worlds/${ULID_A}`, () => json(WORLD)),
     )
     renderAdmin(<WorldEditor world={{ ...WORLD, wallpaper: 'sakura-spring' }} />)
+    openTab('Look')
     const summary = screen.getByText(/^Wallpaper: Sakura spring/)
     const details = summary.closest('details')!
     details.open = true
@@ -192,12 +197,12 @@ describe('WorldEditor wallpaper', () => {
     expect(group.querySelectorAll('input[type="radio"]')).toHaveLength(16)
     fireEvent.click(within(group).getByRole('radio', { name: 'Lotus pond' }))
     expect(screen.getByText(/^Wallpaper: Lotus pond/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save chapter' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
     expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({ wallpaper: 'lotus-pond' })
 
     fireEvent.click(within(group).getByRole('radio', { name: /^None/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save chapter' }))
     await waitFor(() => expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(2))
     expect(calls.filter((c) => c.method === 'PUT')[1]!.body).toMatchObject({ wallpaper: null })
     // sixteen picker tiles, each building its wallpaper: slower than most tests on a busy machine
@@ -213,7 +218,7 @@ describe('WorldEditor wallpaper refusal', () => {
       route('PUT', `/api/admin/worlds/${ULID_A}`, () => problem('unreadable-palette', 422, { modes: ['light'], errors: [{ field: 'wallpaper', message }] })),
     )
     renderAdmin(<WorldEditor world={{ ...WORLD, themeId: 'night-page', wallpaper: 'rose-garden' }} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save chapter' }))
     const shown = await screen.findByText(message)
     const details = screen.getByText(/^Wallpaper: Rose garden/).closest('details')!
     expect(details.open).toBe(false)

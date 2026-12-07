@@ -15,7 +15,7 @@ import { transitionLabel } from '../worlds/transitions/registry'
 import styles from '../admin/Admin.module.scss'
 import scenes from '../admin/Scenes.module.scss'
 
-const GOOGLE_LOGIN = '/oauth2/authorization/google'
+const GOOGLE_LOGIN = '/oauth2/authorization/google?from=playground'
 
 interface Pick {
   themeId: string

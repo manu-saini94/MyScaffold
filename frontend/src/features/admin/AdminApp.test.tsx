@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import AdminApp from './AdminApp'
 import { json, noContent, problem, renderAdmin, route, stubFetch } from './testSupport'
@@ -22,7 +22,7 @@ describe('AdminApp sign-in states', () => {
     stubFetch(route('GET', '/api/admin/me', () => problem('unauthorized', 401)))
     renderAdmin(mounted)
     const link = await screen.findByRole('link', { name: 'Sign in with Google' })
-    expect(link.getAttribute('href')).toBe('/oauth2/authorization/google')
+    expect(link.getAttribute('href')).toBe('/oauth2/authorization/google?from=admin')
     expect(screen.queryByText(/viewing as a guest/i)).toBeNull()
   })
 
@@ -31,7 +31,7 @@ describe('AdminApp sign-in states', () => {
     stubFetch(route('GET', '/api/admin/me', () => problem('forbidden', 403)))
     renderAdmin(mounted)
     const link = await screen.findByRole('link', { name: 'Sign in with Google' })
-    expect(link.getAttribute('href')).toBe('/oauth2/authorization/google')
+    expect(link.getAttribute('href')).toBe('/oauth2/authorization/google?from=admin')
     expect(screen.getByText("You're viewing as a guest.")).toBeTruthy()
     expect(screen.queryByText(/not allowed/i)).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Not the admin' })).toBeNull()
@@ -88,6 +88,45 @@ describe('AdminApp sign-in states', () => {
     expect(screen.queryByRole('link', { name: 'Worlds' })).toBeNull()
     // the admin keeps the plain faces (Admin.module.scss resets the font tokens under this scope)
     expect(screen.getByRole('navigation', { name: 'Admin sections' }).closest('[data-font-scope="plain"]')).not.toBeNull()
+  })
+
+  it.each([
+    ['Content', ['Import', 'Library', 'Chapters', 'Letters']],
+    ['Look', ['Themes', 'Layouts', 'Playground']],
+    ['System', ['Settings']],
+  ])('the sidebar groups %s', async (group, names) => {
+    stubFetch(route('GET', '/api/admin/me', () => json(ME)))
+    renderAdmin(mounted)
+    const links = within(await screen.findByRole('group', { name: group })).getAllByRole('link')
+    expect(links.map((l) => l.textContent)).toEqual(names)
+  })
+
+  it('offers a View site link to the home page', async () => {
+    stubFetch(route('GET', '/api/admin/me', () => json(ME)))
+    renderAdmin(mounted)
+    expect((await screen.findByRole('link', { name: 'View site' })).getAttribute('href')).toBe('/')
+  })
+
+  it('the phone menu toggle opens the sidebar and following a link closes it', async () => {
+    stubFetch(route('GET', '/api/admin/me', () => json(ME)))
+    renderAdmin(mounted)
+    const toggle = await screen.findByRole('button', { name: 'Menu' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.getElementById(toggle.getAttribute('aria-controls')!)).not.toBeNull()
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('Escape closes the phone menu and returns focus to the toggle', async () => {
+    stubFetch(route('GET', '/api/admin/me', () => json(ME)))
+    renderAdmin(mounted)
+    const toggle = await screen.findByRole('button', { name: 'Menu' })
+    fireEvent.click(toggle)
+    fireEvent.keyDown(screen.getByRole('link', { name: 'Themes' }), { key: 'Escape' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(toggle)
   })
 
   it('the sign-in state is in the plain font scope too', async () => {

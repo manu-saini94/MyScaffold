@@ -29,7 +29,7 @@ class ProfileDefaultsTest {
         assertThat(base.getProperty("server.servlet.session.cookie.same-site")).isEqualTo("lax");
         assertThat(base.getProperty("server.servlet.session.timeout")).isEqualTo("30m");
         assertThat(base.getProperty("server.servlet.session.cookie.max-age")).isEqualTo("14d");
-        assertThat(base.getProperty("ourstory.post-login-url")).startsWith("/admin");
+        assertThat(base.getProperty("ourstory.post-login-url")).isEqualTo("/");
         assertThat(base.getProperty("server.forward-headers-strategy")).isNull();
     }
 

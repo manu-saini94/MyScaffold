@@ -3,7 +3,10 @@ import { m } from 'motion/react'
 import { LockGlyph, WorldGlyph } from '../../components/WorldIcon/WorldGlyph'
 import { mediaUrl } from '../../services/media'
 import type { World } from '../../types/world'
+import { useThemeLayers } from '../theme/useThemeLayers'
 import { compactCountdown, orbPhoto, type OrbPhoto } from './orbContent'
+import { OrbRing } from './OrbRing'
+import { ringStyle } from './ringTheme'
 import type { Orb } from './scatter'
 import { useCountdown } from './useCountdown'
 import styles from './WorldOrb.module.scss'
@@ -20,7 +23,7 @@ interface WorldOrbProps {
    * orb mounting later must not steal its layoutId.
    */
   shared: boolean
-  /** 0..1 from the world shell; 0 hides the ring. */
+  /** 0..1 from the world shell; 0 hides the progress arc. */
   progress: number
   /** True while an open world covers the home: the countdown stops ticking. */
   covered: boolean
@@ -71,29 +74,13 @@ function LockedFace({ unlockAt, covered }: { unlockAt: string | null; covered: b
   )
 }
 
-function ProgressRing({ value }: { value: number }) {
-  const gid = useId()
-  return (
-    <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--romance-1)" />
-          <stop offset="0.55" stopColor="var(--romance-2)" />
-          <stop offset="1" stopColor="var(--gold-2)" />
-        </linearGradient>
-      </defs>
-      <circle className={styles.track} cx="50" cy="50" r="48" pathLength={1} />
-      <circle className={styles.arc} cx="50" cy="50" r="48" pathLength={1} stroke={`url(#${gid})`} strokeDasharray={`${value} 1`} />
-    </svg>
-  )
-}
-
 /** One round world on the home: a photo from inside it (or a gradient), floating; frosted with a countdown when locked. */
 export function WorldOrb({ world, orb, index, locked, shared, progress, covered, align, onOpen, onHover }: WorldOrbProps) {
   const [peek, setPeek] = useState(false)
   const press = useRef<{ timer: number; fired: boolean }>({ timer: 0, fired: false })
   const labelId = useId()
   const photo = orbPhoto(world)
+  const { mode } = useThemeLayers()
   const size = Math.round(orb.r * 2)
 
   useEffect(() => () => window.clearTimeout(press.current.timer), [])
@@ -133,6 +120,7 @@ export function WorldOrb({ world, orb, index, locked, shared, progress, covered,
     '--tint-a': world.tint[0],
     '--tint-b': world.tint[1],
     ...(photo?.color ? { '--photo-colour': photo.color } : {}),
+    ...ringStyle(world.ring, mode),
   } as CSSProperties
 
   return (
@@ -160,7 +148,13 @@ export function WorldOrb({ world, orb, index, locked, shared, progress, covered,
             !locked && <WorldGlyph kind={world.layout} className={styles.glyph} />
           )}
           {locked && <LockedFace unlockAt={world.unlockAt} covered={covered} />}
-          {pct > 0 && !locked && <ProgressRing value={progress} />}
+          <OrbRing
+            size={size}
+            motif={world.ring?.motif ?? 'dot'}
+            companion={world.ring?.companion ?? null}
+            progress={pct > 0 && !locked ? progress : 0}
+            muted={locked}
+          />
         </button>
         <div className={styles.label} id={labelId}>
           <p className={styles.title}>{world.title}</p>

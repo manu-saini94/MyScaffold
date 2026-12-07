@@ -1,6 +1,15 @@
 import { localDay } from '../scenes/layouts/shared/localDay'
 import type { AdminMedia, AdminMoment, MomentInput } from './types'
 
+/** What the surrounding chapter editor needs to know: for its unsaved warning, save button and tab marker. */
+export interface MomentsStatus {
+  dirty: boolean
+  saving: boolean
+  problems: number
+}
+
+export const CLEAN_MOMENTS: MomentsStatus = { dirty: false, saving: false, problems: 0 }
+
 /** A moment as edited on screen. `key` is stable across reorders (dnd-kit needs it); texts are never null. */
 export interface EditableMoment {
   key: string
@@ -50,6 +59,11 @@ export function toMomentInputs(items: readonly EditableMoment[]): MomentInput[] 
     place: orNull(m.place),
     favourite: m.favourite,
   }))
+}
+
+/** Whether two lists would send the same body: how the editor knows there is something unsaved. */
+export function sameMoments(a: readonly EditableMoment[], b: readonly EditableMoment[]): boolean {
+  return JSON.stringify(toMomentInputs(a)) === JSON.stringify(toMomentInputs(b))
 }
 
 /** New array with the item at `from` moved to `to`. Out-of-range moves return the input unchanged. */

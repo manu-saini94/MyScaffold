@@ -3,6 +3,7 @@ import { useLocation, useOutlet } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import { ClickEffects } from '../components/ClickEffects/ClickEffects'
 import { Particles } from '../components/Particles/Particles'
+import { PetalTrail } from '../components/PetalTrail/PetalTrail'
 import { EasterEggs } from '../features/easter-eggs'
 import { useGetExperienceQuery } from '../services/experienceApi'
 import { RoseDecor } from '../components/Rose/RoseDecor'
@@ -45,6 +46,7 @@ export function Shell() {
       <RoseDecor />
       <Particles kind={kind} tone={tone} paused={covered} />
       <ClickEffects />
+      <PetalTrail tone={tone} covered={covered} />
       <EasterEggs nicknames={nicknames ?? []} />
       <Header />
       <Launcher active={!covered} />

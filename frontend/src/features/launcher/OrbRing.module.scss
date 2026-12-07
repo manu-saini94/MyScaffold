@@ -1,0 +1,96 @@
+@use '../../styles/mixins' as *;
+
+// The themed ring of a home orb. Colours are the --ring-* properties of the slot (WorldOrb.module.scss holds the site
+// defaults). It reaches 7px outside the disc (ringTheme.ts RING_REACH): half the scatter gap between two orbs.
+.ring,
+.orbit {
+  position: absolute;
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+  overflow: visible;
+  pointer-events: none;
+
+  &[data-muted] {
+    opacity: 0.65;
+    filter: saturate(0.45);
+  }
+}
+
+// the whole layer turns (an element transform stays on the compositor; one on an SVG child would not)
+.orbit {
+  animation: ring-orbit 36s linear infinite;
+  animation-delay: calc(var(--i) * -7s);
+
+  &[data-muted] {
+    animation: none;
+  }
+}
+
+@include reduced-motion {
+  .orbit {
+    animation: none;
+  }
+}
+
+.stopA {
+  stop-color: var(--ring-a);
+}
+
+.stopB {
+  stop-color: var(--ring-b);
+}
+
+.rim,
+.arc {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.rim {
+  stroke-width: 2;
+
+  // under the arc the rim is the faint track, so what has been seen stands out
+  &[data-under] {
+    opacity: 0.35;
+  }
+}
+
+.arc {
+  filter: drop-shadow(0 0 3px var(--ring-glow));
+}
+
+// motifs: filled with the ambient colour and edged with the accent, so a pale ambient colour still reads
+.shape {
+  fill: var(--ring-motif);
+  stroke: var(--ring-a);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.line {
+  fill: none;
+  stroke: var(--ring-a);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.core {
+  fill: var(--ring-a);
+}
+
+.halo {
+  fill: var(--ring-motif);
+  opacity: 0.45;
+}
+
+@keyframes ring-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -159,21 +159,25 @@
   }
 }
 
-// The split view: toolbar, then one pane per mode (side by side on wide screens).
+// The split view: toolbar, then one pane per mode (side by side only when both fit).
 .preview {
   display: grid;
   gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
 .panes {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+
+  > * {
+    min-width: 0;
+  }
 
   &[data-split] {
-    @include up($bp-md) {
-      grid-template-columns: 1fr 1fr;
-    }
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   }
 }
 

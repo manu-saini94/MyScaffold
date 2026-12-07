@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { useGetAdminMeQuery } from '../../services/adminApi'
 import { ImportPage } from './ImportPage'
@@ -12,7 +12,95 @@ import { errorStatus } from './problem'
 import { useAdminSignOutMutation } from './sessionApi'
 import styles from './Admin.module.scss'
 
-const GOOGLE_LOGIN = '/oauth2/authorization/google'
+/** `from` makes the server bring the admin back here after Google (otherwise the sign-in ends on the home page). */
+const GOOGLE_LOGIN = '/oauth2/authorization/google?from=admin'
+
+/** The sidebar's groups. "Chapters" is the label only: the routes and the API keep the world name. */
+const SECTIONS = [
+  {
+    title: 'Content',
+    links: [
+      ['/admin/import', 'Import'],
+      ['/admin/library', 'Library'],
+      ['/admin/worlds', 'Chapters'],
+      ['/admin/letters', 'Letters'],
+    ],
+  },
+  {
+    title: 'Look',
+    links: [
+      ['/admin/themes', 'Themes'],
+      ['/admin/layouts', 'Layouts'],
+      ['/playground', 'Playground'],
+    ],
+  },
+  { title: 'System', links: [['/admin/settings', 'Settings']] },
+] as const
+
+/** A sidebar beside the page; on a phone, a top bar whose Menu button opens the same links. */
+function Sidebar({ who }: { who: string }) {
+  const [signOut, signingOut] = useAdminSignOutMutation()
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const id = useId()
+
+  return (
+    <header
+      className={styles.bar}
+      data-open={open || undefined}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open) return
+        setOpen(false)
+        toggle.current?.focus()
+      }}
+    >
+      <div className={styles.barTop}>
+        <span className={styles.brand}>Our Story admin</span>
+        <button
+          ref={toggle}
+          type="button"
+          className={`${styles.btnGhost} ${styles.menuToggle}`}
+          aria-expanded={open}
+          aria-controls={`${id}-menu`}
+          onClick={() => setOpen(!open)}
+        >
+          Menu
+        </button>
+      </div>
+      <div
+        id={`${id}-menu`}
+        className={styles.menu}
+        onClick={(e) => {
+          if ((e.target as Element).closest('a')) setOpen(false)
+        }}
+      >
+        <nav className={styles.nav} aria-label="Admin sections">
+          {SECTIONS.map(({ title, links }) => (
+            <div key={title} className={styles.navGroup} role="group" aria-labelledby={`${id}-${title}`}>
+              <span id={`${id}-${title}`} className={styles.navTitle}>
+                {title}
+              </span>
+              {links.map(([to, label]) => (
+                <NavLink key={to} to={to}>
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className={styles.barFoot}>
+          <Link className={styles.btnGhost} to="/">
+            View site
+          </Link>
+          <span className={styles.who}>{who}</span>
+          <button type="button" className={styles.btnGhost} disabled={signingOut.isLoading} onClick={() => void signOut()}>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+  )
+}
 
 function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -28,7 +116,6 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
 /** The admin app, mounted at /admin/*. A Google session, not a viewer session: it has its own sign-in states. */
 export default function AdminApp() {
   const { data: me, error, isLoading, refetch } = useGetAdminMeQuery()
-  const [signOut, signingOut] = useAdminSignOutMutation()
 
   if (isLoading) return <Notice title="Admin"><p role="status">Checking sign-in...</p></Notice>
   if (!me || errorStatus(error) === 401) {
@@ -60,26 +147,9 @@ export default function AdminApp() {
   }
 
   return (
-    <div className={styles.root} data-font-scope="plain">
-      <header className={styles.bar}>
-        <span className={styles.brand}>Our Story admin</span>
-        <nav className={styles.nav} aria-label="Admin sections">
-          <NavLink to="/admin/import">Import</NavLink>
-          <NavLink to="/admin/library">Library</NavLink>
-          {/* "Chapters" is the label only: the routes and the API keep the world name */}
-          <NavLink to="/admin/worlds">Chapters</NavLink>
-          <NavLink to="/admin/themes">Themes</NavLink>
-          <NavLink to="/admin/layouts">Layouts</NavLink>
-          <NavLink to="/admin/letters">Letters</NavLink>
-          <NavLink to="/admin/settings">Settings</NavLink>
-          <Link to="/playground">Playground</Link>
-        </nav>
-        <span className={styles.who}>{me.name ?? me.email}</span>
-        <button type="button" className={styles.btnGhost} disabled={signingOut.isLoading} onClick={() => void signOut()}>
-          Sign out
-        </button>
-      </header>
-      <main>
+    <div className={`${styles.root} ${styles.shell}`} data-font-scope="plain">
+      <Sidebar who={me.name ?? me.email} />
+      <main className={styles.content}>
         <Routes>
           <Route index element={<Navigate to="import" replace />} />
           <Route path="import" element={<ImportPage />} />

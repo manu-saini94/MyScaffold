@@ -95,7 +95,9 @@ export function ThemesPage() {
           path=":id"
           element={
             <>
-              <Link to={BASE}>Back to all themes</Link>
+              <Link className={scenes.back} to={BASE}>
+                Back to all themes
+              </Link>
               <EditTheme />
             </>
           }

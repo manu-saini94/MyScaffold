@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { ConfirmButton } from './ui'
+import { renderAdmin } from './testSupport'
+import { ConfirmButton, ProblemAlert } from './ui'
 
 afterEach(cleanup)
 
@@ -29,5 +30,12 @@ describe('ConfirmButton focus', () => {
     renderButton()
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Yes, delete' }))
+  })
+})
+
+describe('ProblemAlert', () => {
+  it('an expired session offers a sign-in that comes back to the admin', () => {
+    renderAdmin(<ProblemAlert error={{ status: 401, data: undefined }} />)
+    expect(screen.getByRole('link', { name: 'Sign in again' }).getAttribute('href')).toBe('/oauth2/authorization/google?from=admin')
   })
 })

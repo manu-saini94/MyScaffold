@@ -20,6 +20,7 @@ const AUDITED = [
   "features/admin",
   "components/Rose",
   "components/Particles",
+  "components/PetalTrail",
   "components/ClickEffects",
   "components/ProgressiveImage",
   "app",

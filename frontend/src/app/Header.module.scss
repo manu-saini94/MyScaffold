@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-2);
+  gap: var(--space-3);
   height: var(--header-h);
   padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
   pointer-events: none;
@@ -18,5 +18,33 @@
 
   @include up($bp-md) {
     padding-inline: var(--space-6);
+  }
+}
+
+// Same glass pill as the other header controls; at least a 44px touch target.
+.admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+  border-radius: 999px;
+  @include glass;
+  box-shadow: var(--shadow);
+  color: var(--accent);
+  text-decoration: none;
+  transition: transform var(--dur-base) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
   }
 }

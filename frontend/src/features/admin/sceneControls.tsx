@@ -3,6 +3,7 @@ import { alphaOf, hexOf, rgbOf } from '../scenes/theme/readableText'
 import { Field } from './ui'
 import styles from './Admin.module.scss'
 import scenes from './Scenes.module.scss'
+import own from './ChapterEditor.module.scss'
 
 /** A schema colour (hex or rgb()) as the `#rrggbb` a native colour input needs; alpha is the JSON's business. */
 export function inputHex(colour: string | undefined): string {
@@ -36,7 +37,7 @@ export function ColourField({ label, value, error, onChange }: ColourProps) {
     <Field label={label} error={error} hint={translucent ? 'Has transparency (kept); change it in Advanced JSON.' : undefined}>
       {(p) => (
         <span className={styles.row}>
-          <input {...p} type="color" value={inputHex(value)} onChange={(e) => onChange(withAlphaOf(e.target.value, value))} />
+          <input {...p} type="color" className={own.colour} value={inputHex(value)} onChange={(e) => onChange(withAlphaOf(e.target.value, value))} />
           <code className={styles.muted}>{value}</code>
         </span>
       )}
@@ -63,6 +64,7 @@ export function RangeField({ label, value, min, max, step, error, hint, onChange
       {(p) => (
         <input
           {...p}
+          className={own.control}
           type="range"
           min={min}
           max={max}
@@ -92,7 +94,7 @@ export function SelectField<T extends string>({ label, value, options, empty, er
   return (
     <Field label={label} error={error} hint={hint}>
       {(p) => (
-        <select {...p} value={value} onChange={(e) => onChange(e.target.value as T | '')}>
+        <select {...p} className={own.control} value={value} onChange={(e) => onChange(e.target.value as T | '')}>
           {empty !== undefined && <option value="">{empty}</option>}
           {options.map((o) => (
             <option key={o} value={o}>

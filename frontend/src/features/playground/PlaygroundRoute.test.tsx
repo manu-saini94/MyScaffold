@@ -35,7 +35,8 @@ describe('/playground', () => {
   ])('%s gets the admin sign-in and no playground data is asked for', async (_who, status) => {
     const calls = stubFetch(route('GET', '/api/admin/me', () => problem('nope', status)))
     renderAdmin(<PlaygroundRoute />, '/playground')
-    expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeTruthy()
+    const signIn = await screen.findByRole('link', { name: 'Sign in with Google' })
+    expect(signIn.getAttribute('href')).toBe('/oauth2/authorization/google?from=playground')
     expect(screen.queryByRole('button', { name: 'Play transition' })).toBeNull()
     expect(calls.map((c) => c.path)).toEqual(['/api/admin/me'])
   })

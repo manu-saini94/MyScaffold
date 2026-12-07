@@ -1,0 +1,314 @@
+@use '../../styles/mixins' as *;
+
+// The chapter editor's own styles; the shared admin ones stay in Admin.module.scss. Colours come from theme tokens.
+$target: 2.75rem; // 44px: the smallest comfortable touch target
+
+.control {
+  min-height: $target;
+}
+
+.colour {
+  min-height: $target;
+  min-width: $target;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  h3 {
+    font-weight: 600;
+  }
+
+  button,
+  summary,
+  select,
+  textarea,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: $target;
+  }
+
+  button,
+  input[type='color'] {
+    min-width: $target;
+  }
+
+  summary {
+    align-content: center;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  flex: none;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) / 2);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--line);
+  }
+
+  &:focus-visible {
+    @include focus-ring(1px);
+  }
+
+  &[aria-selected='true'] {
+    background: var(--accent);
+    color: var(--bg);
+  }
+}
+
+.problemBadge {
+  font-weight: 700;
+}
+
+// the fieldset only exists to lock the form while a chapter is being created
+.panels {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-header);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.primary,
+.secondary {
+  min-height: $target;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--accent);
+  border-radius: calc(var(--radius) / 2);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--text);
+}
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--accent);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--bg);
+}
+
+.danger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: $target;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+// a picker option: its drawing over its name
+.tile {
+  min-height: $target;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.themeThumb,
+.emptyThumb,
+.layoutThumb {
+  width: 6rem;
+  height: 4.5rem;
+  flex: none;
+}
+
+// light and dark halves, each a little page: an accent dot over a line of text
+.themeThumb {
+  > span {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+
+    > i:first-child {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    > i:last-child {
+      width: 2rem;
+      height: 0.3rem;
+      border-radius: 999px;
+    }
+  }
+}
+
+.emptyThumb,
+.layoutThumb {
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--bg-2);
+}
+
+.layoutThumb {
+  color: var(--text-muted);
+}
+
+.layoutNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+// photos are never cropped: the whole picture, letterboxed in its square
+.photo {
+  width: 5rem;
+  height: 5rem;
+  flex: none;
+  object-fit: contain;
+  border-radius: calc(var(--radius) / 2);
+  background: var(--bg-2);
+}
+
+.library button img {
+  object-fit: contain;
+}
+
+.moments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.moment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) / 2);
+
+  &[data-dragging='true'] {
+    box-shadow: var(--shadow-lift);
+    position: relative;
+    z-index: var(--z-overlay);
+  }
+
+  // narrow screens: the photo above, the fields get the full width
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.momentBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.momentTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pushEnd {
+  margin-left: auto;
+}
+
+.details {
+  padding: var(--space-2);
+}
+
+.chapterList {
+  a,
+  button {
+    min-height: $target;
+    align-content: center;
+  }
+
+  button {
+    min-width: $target;
+  }
+}

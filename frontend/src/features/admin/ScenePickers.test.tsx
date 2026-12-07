@@ -54,11 +54,14 @@ function editor(world: AdminWorld = WORLD) {
     route('PUT', `/api/admin/worlds/${ULID_A}`, () => json(world)),
   )
   renderAdmin(<WorldEditor world={world} />)
+  openTab('Look')
   return calls
 }
 
+const openTab = (name: string) => fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^${name}`) }))
+
 async function save(calls: Call[]) {
-  fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save chapter' }))
   await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
   return calls.find((c) => c.method === 'PUT')!.body as Record<string, unknown>
 }
@@ -198,7 +201,7 @@ describe('chapter look pickers', () => {
       ),
     )
     renderAdmin(<WorldEditor world={WORLD} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save chapter' }))
     for (const [message, group] of [['unknown theme', 'Chapter theme'], ['unknown layout', 'Chapter scene layout']] as const) {
       const note = await screen.findByText(message)
       const fieldset = screen.getByRole('group', { name: group, hidden: true })
@@ -212,8 +215,18 @@ describe('chapter look pickers', () => {
     const calls = editor()
     await screen.findByRole('radio', { name: /Love Letter/ })
     fireEvent.change(screen.getByLabelText('Duration (ms)'), { target: { value: '20' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save world' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save chapter' }))
     expect(await screen.findByText(/Use whole milliseconds from 100 to 6000/)).toBeTruthy()
     expect(calls.some((c) => c.method === 'PUT')).toBe(false)
+  })
+})
+
+describe('chapter look thumbnails', () => {
+  it('draws a different decorative thumbnail for each scene layout, without renaming its radio', async () => {
+    editor()
+    const drawing = async (name: string) => (await screen.findByRole('radio', { name })).parentElement!.querySelector('svg')!
+    const film = await drawing('Film strip')
+    expect(film.getAttribute('aria-hidden')).toBe('true')
+    expect(film.innerHTML).not.toBe((await drawing('Masonry')).innerHTML)
   })
 })

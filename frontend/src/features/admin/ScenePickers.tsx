@@ -3,12 +3,14 @@ import { useListLayoutsQuery, useListThemesQuery } from '../../services/scenesAp
 import { LAYOUT_GROUPS, layoutHint, layoutLabel } from '../scenes/layouts/catalog'
 import { legacyLayoutFor } from '../scenes/layouts/registry'
 import { COLOR } from '../scenes/schemaShared'
+import { LayoutThumb } from './LayoutThumb'
 import { EASING_IDS, SCENE_TRANSITION_IDS, TRANSITION_MS_MAX, TRANSITION_MS_MIN } from '../scenes/theme/schema'
 import { transitionLabel } from '../worlds/transitions/registry'
 import { Field, ProblemAlert } from './ui'
 import type { AdminLayout, AdminTheme } from './types'
 import { RENDERED_LAYOUTS, type WorldDraft } from './worldForm'
 import styles from './Admin.module.scss'
+import own from './ChapterEditor.module.scss'
 
 type SceneKey = 'themeId' | 'layoutId' | 'transitionIn' | 'transitionMs' | 'transitionEasing' | 'layout'
 
@@ -33,7 +35,7 @@ function PickerError({ id, error }: { id: string; error?: string }) {
 /** The light and the dark look of a theme, side by side: page, accent and text. */
 function Swatch({ theme }: { theme: AdminTheme }) {
   return (
-    <span className={styles.swatch} aria-hidden="true">
+    <span className={`${styles.swatch} ${own.themeThumb}`} aria-hidden="true">
       {(['light', 'dark'] as const).map((mode) => {
         const p = theme.definition.palette[mode]
         return (
@@ -61,12 +63,13 @@ function ThemePicker({ draft, errors, set }: ScenePickersProps) {
           <legend className={styles.visuallyHidden}>Chapter theme</legend>
           {isLoading && <p role="status">Loading themes...</p>}
           <ProblemAlert error={error} />
-          <label className={styles.option}>
+          <label className={`${styles.option} ${own.tile}`}>
             <input type="radio" name="themeId" checked={draft.themeId === ''} onChange={() => set('themeId', '')} />
+            <span className={own.emptyThumb} aria-hidden="true" />
             <span>None (default look)</span>
           </label>
           {themes.map((t) => (
-            <label key={t.id} className={styles.option}>
+            <label key={t.id} className={`${styles.option} ${own.tile}`}>
               <input type="radio" name="themeId" checked={draft.themeId === t.id} onChange={() => set('themeId', t.id)} />
               <Swatch theme={t} />
               <span>
@@ -119,8 +122,9 @@ function LayoutPicker({ draft, errors, set }: ScenePickersProps) {
           <legend className={styles.visuallyHidden}>Chapter scene layout</legend>
           {isLoading && <p role="status">Loading layouts...</p>}
           <ProblemAlert error={error} />
-          <label className={styles.option}>
+          <label className={`${styles.option} ${own.tile}`}>
             <input type="radio" name="layoutId" checked={draft.layoutId === ''} onChange={() => set('layoutId', '')} />
+            <LayoutThumb />
             <span>None (the layout above)</span>
           </label>
           {groupLayouts(layouts).map((group, g) => (
@@ -132,7 +136,7 @@ function LayoutPicker({ draft, errors, set }: ScenePickersProps) {
                 const ready = renderable(l)
                 const hintId = `${baseId}-${l.id}`
                 return (
-                  <label key={l.id} className={styles.option} data-disabled={ready ? undefined : ''}>
+                  <label key={l.id} className={`${styles.option} ${own.tile}`} data-disabled={ready ? undefined : ''}>
                     <input
                       type="radio"
                       name="layoutId"
@@ -142,6 +146,7 @@ function LayoutPicker({ draft, errors, set }: ScenePickersProps) {
                       aria-describedby={hintId}
                       onChange={() => pick(l)}
                     />
+                    <LayoutThumb kind={l.definition.layout} />
                     <span className={styles.optionText}>
                       <span>
                         {l.name}

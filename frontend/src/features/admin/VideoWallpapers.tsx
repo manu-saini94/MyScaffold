@@ -9,13 +9,14 @@ import {
 } from '../../services/adminApi'
 import { isWallpaperId, WALLPAPERS } from '../scenes/wallpapers/catalog'
 import { WallpaperPicker } from '../scenes/wallpapers/WallpaperPicker'
-import { rememberVideoTones, useVideoTonesVersion, videoIdOf, type WallpaperRef } from '../scenes/wallpapers/videos'
+import { posterUrl, rememberVideoTones, useVideoTonesVersion, videoIdOf, type WallpaperRef } from '../scenes/wallpapers/videos'
 import { capturePoster } from './posterCapture'
 import { describeError } from './problem'
 import type { AdminVideo } from './types'
 import { ConfirmButton } from './ui'
 import { MAX_VIDEO_BYTES, uploadVideo, VideoUploadError } from './videoUpload'
 import styles from './Admin.module.scss'
+import scenes from './Scenes.module.scss'
 
 const NAME_MAX = 80
 
@@ -72,8 +73,20 @@ function usePosterMaker() {
   }
 }
 
+/** The video tools folded away, as the wallpaper picker carries them. */
+function VideoLibrary({ videos }: { videos: readonly AdminVideo[] }) {
+  return (
+    <details className={styles.picker}>
+      <summary>Upload or manage your videos</summary>
+      <div className={scenes.disclosed}>
+        <VideoManager videos={videos} />
+      </div>
+    </details>
+  )
+}
+
 /** Upload, rename and delete the videos; the HEVC, length and size refusals are shown as the server words them. */
-export function VideoLibrary({ videos }: { videos: readonly AdminVideo[] }) {
+export function VideoManager({ videos }: { videos: readonly AdminVideo[] }) {
   const dispatch = useDispatch()
   const fileId = useId()
   const nameId = useId()
@@ -122,8 +135,7 @@ export function VideoLibrary({ videos }: { videos: readonly AdminVideo[] }) {
 
   const busy = progress !== null || status === 'Making its poster…'
   return (
-    <details className={styles.picker}>
-      <summary>Upload or manage your videos</summary>
+    <div className={scenes.videoTools}>
       <p className={styles.muted}>
         An MP4 or an iPhone MOV up to 60 seconds, 1920x1080 and 50 MB, in H.264 (on an iPhone, set Settings &gt; Camera
         &gt; Formats to &quot;Most Compatible&quot;, or export as &quot;Most Compatible&quot;). It always plays muted and
@@ -177,7 +189,7 @@ export function VideoLibrary({ videos }: { videos: readonly AdminVideo[] }) {
           ))}
         </ul>
       )}
-    </details>
+    </div>
   )
 }
 
@@ -199,6 +211,9 @@ function VideoRow({ video, makePoster }: { video: AdminVideo; makePoster: (id: s
   return (
     <li>
       <div className={styles.field}>
+        {video.ready && (
+          <img className={`${scenes.poster} ${scenes.whole}`} src={posterUrl(video.id)} alt={`First frame of ${video.name}`} loading="lazy" />
+        )}
         <label htmlFor={nameId}>Name</label>
         <span className={styles.row}>
           <input id={nameId} value={name} maxLength={NAME_MAX} onKeyDown={keepEnter} onChange={(e) => setName(e.target.value)} />

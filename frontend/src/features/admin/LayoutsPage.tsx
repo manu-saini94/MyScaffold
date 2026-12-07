@@ -97,7 +97,9 @@ export function LayoutsPage() {
           path=":id"
           element={
             <>
-              <Link to={BASE}>Back to all layouts</Link>
+              <Link className={scenes.back} to={BASE}>
+                Back to all layouts
+              </Link>
               <EditLayout />
             </>
           }

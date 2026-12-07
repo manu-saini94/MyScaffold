@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useImperativeHandle, useState, type Ref } from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -17,13 +17,25 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { useGetMomentsQuery, useReplaceMomentsMutation } from '../../services/adminApi'
 import { MediaGrid, PickTile } from './MediaGrid'
-import { fromMedia, fromServer, move, toMomentInputs, type EditableMoment } from './momentsModel'
+import { CLEAN_MOMENTS, fromMedia, fromServer, move, sameMoments, toMomentInputs, type EditableMoment, type MomentsStatus } from './momentsModel'
 import { fieldErrors, readAdminProblem } from './problem'
 import { ProblemAlert } from './ui'
 import { mediaUrl } from '../../services/media'
 import styles from './Admin.module.scss'
+import own from './ChapterEditor.module.scss'
 
 const MAX_MOMENTS = 500
+
+export interface MomentsHandle {
+  /** Saves the list as it stands; false when it was not accepted (the reason is shown in the list). */
+  save: () => Promise<boolean>
+}
+
+interface MomentsProps {
+  worldId: string
+  ref?: Ref<MomentsHandle>
+  onStatus?: (status: MomentsStatus) => void
+}
 
 interface RowProps {
   item: EditableMoment
@@ -38,69 +50,36 @@ interface RowProps {
 /** The place is printed for viewers as typed: a reminder next to the field. */
 export const PLACE_HINT = 'Shown to viewers as written: avoid exact addresses'
 
-function MomentRow({ item, index, count, errors, onChange, onMove, onRemove }: RowProps) {
-  const placeHintId = useId()
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: item.key,
-  })
-  const at = `moments[${index}]`
-  const err = (field: string) => errors[`${at}.${field}`]
-  const label = (text: string) => `${text} (photo ${index + 1})`
+/** A visible short label; the photo number stays in the accessible name. */
+function Named({ text, index }: { text: string; index: number }) {
   return (
-    <li
-      ref={setNodeRef}
-      className={styles.moment}
-      data-dragging={isDragging}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-    >
-      <div className={styles.momentSide}>
-        <img className={styles.thumb} src={mediaUrl(item.mediaId, 'thumb')} alt="" width={80} height={80} loading="lazy" />
-        <button
-          type="button"
-          ref={setActivatorNodeRef}
-          className={styles.btnGhost}
-          aria-label={label('Drag to reorder')}
-          {...attributes}
-          {...listeners}
-        >
-          Drag
-        </button>
-        <span className={styles.row}>
-          <button type="button" className={styles.btnGhost} aria-label={label('Move up')} disabled={index === 0} onClick={() => onMove(index - 1)}>
-            Up
-          </button>
-          <button type="button" className={styles.btnGhost} aria-label={label('Move down')} disabled={index === count - 1} onClick={() => onMove(index + 1)}>
-            Down
-          </button>
-        </span>
-      </div>
-      <div className={styles.formGrid}>
+    <span>
+      {text}{' '}
+      <span className={styles.visuallyHidden}>(photo {index + 1})</span>
+    </span>
+  )
+}
+
+/** Note, date and place, behind a disclosure to keep the rows short; an error inside opens it. */
+function MomentDetails({ item, index, errors, onChange }: Pick<RowProps, 'item' | 'index' | 'errors' | 'onChange'>) {
+  const placeHintId = useId()
+  const [open, setOpen] = useState(false)
+  const err = (field: string) => errors[`moments[${index}].${field}`]
+  const hiddenError = ['note', 'happenedOn', 'place'].some((field) => err(field))
+  return (
+    <details className={styles.picker} open={open || hiddenError} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>More details: note, date, place</summary>
+      <div className={`${styles.formGrid} ${own.details}`}>
         <div className={`${styles.field} ${styles.wide}`}>
           <label>
-            {label('Caption')}
-            <input
-              type="text"
-              value={item.caption}
-              aria-invalid={Boolean(err('caption'))}
-              onChange={(e) => onChange({ caption: e.target.value })}
-            />
-          </label>
-          {err('caption') && <span className={styles.fieldError}>{err('caption')}</span>}
-        </div>
-        <div className={`${styles.field} ${styles.wide}`}>
-          <label>
-            {label('Note')}
-            <textarea
-              value={item.note}
-              aria-invalid={Boolean(err('note'))}
-              onChange={(e) => onChange({ note: e.target.value })}
-            />
+            <Named text="Note" index={index} />
+            <textarea value={item.note} aria-invalid={Boolean(err('note'))} onChange={(e) => onChange({ note: e.target.value })} />
           </label>
           {err('note') && <span className={styles.fieldError}>{err('note')}</span>}
         </div>
         <div className={styles.field}>
           <label>
-            {label('Date')}
+            <Named text="Date" index={index} />
             <input
               type="date"
               value={item.happenedOn}
@@ -112,7 +91,7 @@ function MomentRow({ item, index, count, errors, onChange, onMove, onRemove }: R
         </div>
         <div className={styles.field}>
           <label>
-            {label('Place')}
+            <Named text="Place" index={index} />
             <input
               type="text"
               value={item.place}
@@ -126,35 +105,96 @@ function MomentRow({ item, index, count, errors, onChange, onMove, onRemove }: R
           </span>
           {err('place') && <span className={styles.fieldError}>{err('place')}</span>}
         </div>
-        <label className={styles.row}>
-          <input type="checkbox" checked={item.favourite} onChange={(e) => onChange({ favourite: e.target.checked })} />
-          {label('Favourite')}
-        </label>
-        <div className={styles.row}>
-          <button type="button" className={styles.btnDanger} aria-label={label('Remove')} onClick={onRemove}>
+      </div>
+    </details>
+  )
+}
+
+function MomentRow({ item, index, count, errors, onChange, onMove, onRemove }: RowProps) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.key,
+  })
+  const captionError = errors[`moments[${index}].caption`]
+  const label = (text: string) => `${text} (photo ${index + 1})`
+  return (
+    <li ref={setNodeRef} className={own.moment} data-dragging={isDragging} style={{ transform: CSS.Transform.toString(transform), transition }}>
+      <img className={own.photo} src={mediaUrl(item.mediaId, 'thumb')} alt="" width={80} height={80} loading="lazy" />
+      <div className={own.momentBody}>
+        <div className={styles.field}>
+          <label>
+            <Named text="Caption" index={index} />
+            <input type="text" value={item.caption} aria-invalid={Boolean(captionError)} onChange={(e) => onChange({ caption: e.target.value })} />
+          </label>
+          {captionError && <span className={styles.fieldError}>{captionError}</span>}
+        </div>
+        <div className={own.momentTools}>
+          <button type="button" ref={setActivatorNodeRef} className={styles.btnGhost} aria-label={label('Drag to reorder')} {...attributes} {...listeners}>
+            Drag
+          </button>
+          <button type="button" className={styles.btnGhost} aria-label={label('Move up')} disabled={index === 0} onClick={() => onMove(index - 1)}>
+            Up
+          </button>
+          <button type="button" className={styles.btnGhost} aria-label={label('Move down')} disabled={index === count - 1} onClick={() => onMove(index + 1)}>
+            Down
+          </button>
+          <label className={own.check}>
+            <input type="checkbox" checked={item.favourite} onChange={(e) => onChange({ favourite: e.target.checked })} />
+            <Named text="Favourite" index={index} />
+          </label>
+          <button type="button" className={`${styles.btnDanger} ${own.pushEnd}`} aria-label={label('Remove')} onClick={onRemove}>
             Remove
           </button>
         </div>
+        <MomentDetails item={item} index={index} errors={errors} onChange={onChange} />
       </div>
     </li>
   )
 }
 
-function MomentsList({ worldId, initial, onReload }: { worldId: string; initial: EditableMoment[]; onReload: () => void }) {
+/** The list being edited, what the server last accepted, and saving it. */
+function useMomentsDraft({ worldId, ref, onStatus }: MomentsProps, initial: EditableMoment[]) {
   const [items, setItems] = useState(initial)
-  const [adding, setAdding] = useState(false)
+  const [baseline, setBaseline] = useState(initial)
   const [saved, setSaved] = useState(false)
   const [replace, result] = useReplaceMomentsMutation()
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
+  const tooMany = items.length > MAX_MOMENTS
+  const errors = fieldErrors(result.error)
+  const dirty = !sameMoments(items, baseline)
+  const problems = Object.keys(errors).length || (result.error || tooMany ? 1 : 0)
+  const saving = result.isLoading
 
   const edit = (next: EditableMoment[]) => {
     setItems(next)
     result.reset()
     setSaved(false)
   }
+  const save = async () => {
+    if (tooMany) return false
+    try {
+      await replace({ worldId, moments: toMomentInputs(items) }).unwrap()
+      setBaseline(items)
+      setSaved(true)
+      return true
+    } catch {
+      return false // shown from result.error
+    }
+  }
+  useImperativeHandle(ref, () => ({ save }))
+  useEffect(() => {
+    onStatus?.({ dirty, saving, problems })
+  }, [onStatus, dirty, saving, problems])
+  useEffect(() => () => onStatus?.(CLEAN_MOMENTS), [onStatus])
+
+  return { items, edit, save, saved, saving, tooMany, errors, error: result.error }
+}
+
+function MomentsList({ initial, onReload, ...props }: MomentsProps & { initial: EditableMoment[]; onReload: () => void }) {
+  const { items, edit, save, saved, saving, tooMany, errors, error } = useMomentsDraft(props, initial)
+  const [adding, setAdding] = useState(false)
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return
     edit(move(items, items.findIndex((i) => i.key === active.id), items.findIndex((i) => i.key === over.id)))
@@ -162,47 +202,34 @@ function MomentsList({ worldId, initial, onReload }: { worldId: string; initial:
   const toggleMedia = (media: Parameters<typeof fromMedia>[0]) => {
     edit(items.some((i) => i.mediaId === media.id) ? items.filter((i) => i.mediaId !== media.id) : [...items, fromMedia(media)])
   }
-  const save = async () => {
-    try {
-      await replace({ worldId, moments: toMomentInputs(items) }).unwrap()
-      setSaved(true)
-    } catch {
-      /* shown below */
-    }
-  }
-
-  const problem = readAdminProblem(result.error)
-  const conflict = problem?.code === 'moments-conflict'
-  const tooMany = items.length > MAX_MOMENTS
+  const conflict = readAdminProblem(error)?.code === 'moments-conflict'
   return (
-    <div className={styles.panel}>
-      <h2>Moments ({items.length})</h2>
+    <div className={own.moments}>
+      <h3>Moments ({items.length})</h3>
       <div className={styles.row}>
         <button type="button" className={styles.btnGhost} aria-expanded={adding} onClick={() => setAdding(!adding)}>
           {adding ? 'Close library' : 'Add photos from library'}
         </button>
-        <button type="button" className={styles.btn} onClick={save} disabled={result.isLoading || tooMany}>
-          {result.isLoading ? 'Saving...' : 'Save moments'}
+        <button type="button" className={styles.btnGhost} onClick={() => void save()} disabled={saving || tooMany}>
+          {saving ? 'Saving...' : 'Save moments'}
         </button>
         {saved && <span role="status" className={styles.ok}>Moments saved.</span>}
       </div>
-      {tooMany && <p role="alert" className={styles.fieldError}>At most {MAX_MOMENTS} moments per world.</p>}
+      {tooMany && <p role="alert" className={styles.fieldError}>At most {MAX_MOMENTS} moments per chapter.</p>}
       {conflict ? (
         <div role="alert" className={styles.alert}>
-          <span>The world or its photos changed while you were editing. Reload to see the current moments; your unsaved edits will be lost.</span>
+          <span>The chapter or its photos changed while you were editing. Reload to see the current moments; your unsaved edits will be lost.</span>
           <button type="button" className={styles.btn} onClick={onReload}>
             Reload moments
           </button>
         </div>
       ) : (
-        <ProblemAlert error={result.error} />
+        <ProblemAlert error={error} />
       )}
       {adding && (
-        <MediaGrid
-          renderItem={(m) => (
-            <PickTile media={m} selected={items.some((i) => i.mediaId === m.id)} onPick={toggleMedia} />
-          )}
-        />
+        <div className={own.library}>
+          <MediaGrid renderItem={(m) => <PickTile media={m} selected={items.some((i) => i.mediaId === m.id)} onPick={toggleMedia} />} />
+        </div>
       )}
       {items.length === 0 ? (
         <p className={styles.muted}>No moments yet. Add photos from the library.</p>
@@ -216,7 +243,7 @@ function MomentsList({ worldId, initial, onReload }: { worldId: string; initial:
                   item={item}
                   index={index}
                   count={items.length}
-                  errors={fieldErrors(result.error)}
+                  errors={errors}
                   onChange={(patch) => edit(items.map((i) => (i.key === item.key ? { ...i, ...patch } : i)))}
                   onMove={(to) => edit(move(items, index, to))}
                   onRemove={() => edit(items.filter((i) => i.key !== item.key))}
@@ -230,20 +257,23 @@ function MomentsList({ worldId, initial, onReload }: { worldId: string; initial:
   )
 }
 
-/** Loads a world's moments and mounts the editor; `reload` refetches and discards unsaved edits. */
-export function MomentsEditor({ worldId }: { worldId: string }) {
-  const { data, error, refetch } = useGetMomentsQuery(worldId)
+/** Loads a chapter's moments and mounts the editor; `reload` refetches and discards unsaved edits. */
+export function MomentsEditor(props: MomentsProps) {
+  const { data, error, refetch } = useGetMomentsQuery(props.worldId)
   const [version, setVersion] = useState(0)
-  if (error) return <ProblemAlert error={error} />
-  if (!data) return <p className={styles.muted}>Loading moments...</p>
+  if (!data) return error ? <ProblemAlert error={error} /> : <p className={styles.muted}>Loading moments...</p>
   return (
-    <MomentsList
-      key={`${worldId}:${version}`}
-      worldId={worldId}
-      initial={data.map(fromServer)}
-      onReload={() => {
-        void refetch().then(() => setVersion((v) => v + 1))
-      }}
-    />
+    <>
+      {/* a failed refetch keeps the list, and its unsaved edits, on screen */}
+      <ProblemAlert error={error} />
+      <MomentsList
+        {...props}
+        key={`${props.worldId}:${version}`}
+        initial={data.map(fromServer)}
+        onReload={() => {
+          void refetch().then(() => setVersion((v) => v + 1))
+        }}
+      />
+    </>
   )
 }

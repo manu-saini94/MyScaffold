@@ -41,7 +41,8 @@ Optional tuning (`application.yml`, prefix `ourstory.`): `import-job.concurrency
 `import-job.max-download-bytes` (default 15 MiB per image), `import-job.max-attempts` (4, also used for Picker API
 calls), `import-job.backoff-base-millis` (500), `import-job.job-timeout` (2h, whole job; then FAILED "Import timed
 out"), `import-job.download-timeout` (2m, reading one image body), `import-job.min-free-bytes` (200 MB; below that
-items fail with `disk_full`), `post-login-url` (`/admin`, the admin UI; must match `^/(?!/)[A-Za-z0-9._~/-]*$`).
+items fail with `disk_full`), `post-login-url` (`/`, where the admin lands after a plain Google sign-in; must match
+`^/(?!/)[A-Za-z0-9._~/-]*$`).
 
 ### Startup checks
 
@@ -108,15 +109,18 @@ mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 Open the admin UI at **/admin** (Import tab): sign in with Google, create a picker session, open the link or scan the
-QR code, choose photos, then "Start import" and watch the progress bar. After the Google login the backend redirects to
-`ourstory.post-login-url` (`/admin`).
+QR code, choose photos, then "Start import" and watch the progress bar.
+
+Where the admin lands after Google: a plain sign-in goes to `ourstory.post-login-url` (`/`). The sign-in links on the
+admin and playground pages add `?from=admin` or `?from=playground` and come back to that page; no other value is
+followed. The Photos (`google-picker`) consent always returns to `/admin`.
 
 Dev flow (SPA on Vite, API on Spring): run `npm run dev` in `frontend/` and open **http://localhost:5173/admin**. The
-sign-in link goes to `/oauth2/authorization/google` on the same origin, which Vite proxies to `:8080`; because
-`post-login-url` is a relative path, the final redirect lands on `:5173/admin` again. Google redirects to
+sign-in link goes to `/oauth2/authorization/google?from=admin` on the same origin, which Vite proxies to `:8080`;
+because the redirect after login is a relative path, it lands on `:5173/admin` again. Google redirects to
 `{origin}/login/oauth2/code/google`, so register the `:5173` redirect URIs (both `google` and `google-picker`) and
 make sure Vite proxies `/login` as well as `/api` and `/oauth2` (`frontend/vite.config.ts`). Alternative without the
-`/login` proxy: sign in once on `http://localhost:8080/oauth2/authorization/google`; the session cookie is shared across
+`/login` proxy: sign in once on `http://localhost:8080/oauth2/authorization/google?from=admin`; the session cookie is shared across
 ports on `localhost`, so `http://localhost:5173/admin` then works (the redirect itself ends on a 401 at `:8080/admin`,
 ignore it). In production the SPA is served from the same origin as the API, so no proxy is involved.
 

@@ -291,7 +291,8 @@ An uploaded video wallpaper and its poster (`docs/wallpapers.md`, "Your own vide
 
 ### 4.1 Session
 - `GET /api/admin/me` -> `{"email","name","admin":true,"pickerConnected":false}`
-- Login: browser navigation to `/oauth2/authorization/google`. Non-admin Google accounts are signed out at once (403 page).
+- Login: browser navigation to `/oauth2/authorization/google` (lands on `/`; `?from=admin` or `?from=playground` lands
+  on that page instead). Non-admin Google accounts are signed out at once (403 page).
 - Logout: `POST /logout` (CSRF) -> `200`, also removes stored Google tokens.
 
 ### 4.2 Picker and imports (Google Photos; Google is never called in tests)

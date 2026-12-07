@@ -1,3 +1,4 @@
+import type { OrbRing } from '../features/launcher/ringTheme'
 import type { MediaRef } from './api'
 
 export type WorldLayout = 'polaroid' | 'filmstrip' | 'postcards' | 'memorywall' | 'envelope' | 'constellation'
@@ -14,6 +15,8 @@ export interface World {
   layout: WorldLayout
   /** Two CSS colours used for placeholder photo tiles until real media exists. */
   tint: readonly [string, string]
+  /** How the home draws the ring round this world's orb; absent means the plain site ring. */
+  ring?: OrbRing
   photoCount: number
   locked: boolean
   /** ISO-8601 UTC instant from the server; compare against serverNow(). */

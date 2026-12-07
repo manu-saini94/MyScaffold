@@ -1,250 +1,165 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  useCreateWorldMutation,
-  useDeleteWorldMutation,
-  useUpdateWorldMutation,
-} from '../../services/adminApi'
-import type { ApiLayout } from '../../types/api'
-import { ChapterPreview } from './ChapterPreview'
-import { MediaGrid, PickTile } from './MediaGrid'
-import { MomentsEditor } from './MomentsEditor'
-import { MusicPicker } from './MusicPicker'
+import { useCreateWorldMutation, useDeleteWorldMutation, useUpdateWorldMutation } from '../../services/adminApi'
+import { BasicsSection, CoverSection, LookSection, PublishSection, StorySection } from './ChapterSectionPanels'
+import { errorCounts, firstErrorSection, sectionOfField, SECTIONS, type SectionId } from './chapterSections'
+import { ChapterTabs, panelId, tabId } from './ChapterTabs'
+import { LeaveGuard } from './LeaveGuard'
+import { MomentsEditor, type MomentsHandle } from './MomentsEditor'
+import { CLEAN_MOMENTS, type MomentsStatus } from './momentsModel'
 import { fieldErrors } from './problem'
-import { ScenePickers } from './ScenePickers'
-import { useThemeLayers } from '../theme/useThemeLayers'
-import { ConfirmButton, Field, ProblemAlert } from './ui'
-import { mediaUrl } from '../../services/media'
+import { ConfirmButton, ProblemAlert } from './ui'
 import type { AdminWorld } from './types'
-import { AdminWallpaperPicker, useAdminVideos, wallpaperLabel } from './VideoWallpapers'
-import {
-  EMPTY_DRAFT,
-  LAYOUTS,
-  draftFromWorld,
-  slugify,
-  toWorldRequest,
-  validateDraft,
-  type WorldDraft,
-} from './worldForm'
-import styles from './Admin.module.scss'
+import { EMPTY_DRAFT, draftFromWorld, sameDraft, toWorldRequest, validateDraft, type WorldDraft } from './worldForm'
+import admin from './Admin.module.scss'
+import styles from './ChapterEditor.module.scss'
 
-/** Create (world omitted) or edit one world. Remounted per world through `key`, so the draft never leaks between worlds. */
-export function WorldEditor({ world }: { world?: AdminWorld }) {
-  const navigate = useNavigate()
-  const [draft, setDraft] = useState<WorldDraft>(world ? draftFromWorld(world) : EMPTY_DRAFT)
-  const [slugTouched, setSlugTouched] = useState(Boolean(world))
-  const [picking, setPicking] = useState(false)
+/** The draft, whether it differs from what the server last accepted, and the client's own field errors. */
+function useChapterDraft(world: AdminWorld | undefined) {
+  const [draft, setDraft] = useState<WorldDraft>(() => (world ? draftFromWorld(world) : EMPTY_DRAFT))
+  const [baseline, setBaseline] = useState(draft)
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({})
-  const [saved, setSaved] = useState(false)
-  const [previewing, setPreviewing] = useState(false)
-  const [pickingWallpaper, setPickingWallpaper] = useState(false)
-  const { mode } = useThemeLayers()
-  // the uploaded videos' tones reach the chapter preview's colours too
-  const videos = useAdminVideos()
-  const [create, creation] = useCreateWorldMutation()
-  const [update, updating] = useUpdateWorldMutation()
-  const [remove, removal] = useDeleteWorldMutation()
-
-  const saving = creation.isLoading || updating.isLoading
-  const saveError = world ? updating.error : creation.error
-  const errors = { ...fieldErrors(saveError), ...clientErrors }
-  const layout = LAYOUTS.find((l) => l.value === draft.layout)
-
   const set = <K extends keyof WorldDraft>(key: K, value: WorldDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }))
-    setSaved(false)
     setClientErrors((e) => (key in e ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== key)) : e))
   }
+  return { draft, set, dirty: !sameDraft(draft, baseline), setBaseline, clientErrors, setClientErrors }
+}
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    const found = validateDraft(draft)
-    setClientErrors(found)
-    if (Object.keys(found).length > 0) return
-    try {
-      if (world) {
-        await update({ id: world.id, body: toWorldRequest(draft) }).unwrap()
-        setSaved(true)
-      } else {
-        const created = await create(toWorldRequest(draft)).unwrap()
-        void navigate(`/admin/worlds/${created.id}`)
-      }
-    } catch {
-      /* shown from saveError */
-    }
+function DeleteZone({ world, onDeleted }: { world: AdminWorld; onDeleted: () => void }) {
+  const [remove, removal] = useDeleteWorldMutation()
+  return (
+    <div className={styles.danger}>
+      <h3>Delete this chapter</h3>
+      <p className={admin.muted}>Deleting removes its moments. Letters are kept without a chapter.</p>
+      <div>
+        <ConfirmButton
+          label="Delete chapter"
+          confirmLabel={`Yes, delete (${world.momentCount} moments)`}
+          busy={removal.isLoading}
+          onConfirm={() => void remove(world.id).unwrap().then(onDeleted, () => undefined)}
+        />
+      </div>
+      <ProblemAlert error={removal.error} />
+    </div>
+  )
+}
+
+/** Server field errors the editor has no field for, so none goes unseen. */
+function UnplacedErrors({ errors }: { errors: Record<string, string> }) {
+  const unplaced = Object.entries(errors).filter(([field]) => sectionOfField(field) === null)
+  if (unplaced.length === 0) return null
+  return (
+    <ul className={admin.alert}>
+      {unplaced.map(([field, message]) => (
+        <li key={field}>
+          {field}: {message}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Create (world omitted) or edit one chapter. Remounted per chapter through `key`, so the draft never leaks between them. */
+export function WorldEditor({ world }: { world?: AdminWorld }) {
+  const navigate = useNavigate()
+  const { draft, set, dirty, setBaseline, clientErrors, setClientErrors } = useChapterDraft(world)
+  const [slugTouched, setSlugTouched] = useState(Boolean(world))
+  const [section, setSection] = useState<SectionId>('basics')
+  const [saved, setSaved] = useState(false)
+  const [moments, setMoments] = useState<MomentsStatus>(CLEAN_MOMENTS)
+  const momentsRef = useRef<MomentsHandle>(null)
+  const leaving = useRef(false)
+  const [create, creation] = useCreateWorldMutation()
+  const [update, updating] = useUpdateWorldMutation()
+
+  const saving = creation.isLoading || updating.isLoading || moments.saving
+  const saveError = world ? updating.error : creation.error
+  const errors: Record<string, string> = { ...fieldErrors(saveError), ...clientErrors }
+  const counts = errorCounts(errors)
+  const problems = { ...counts, photos: counts.photos + moments.problems }
+  const unsaved = dirty || moments.dirty
+
+  /** Opens the first section with a problem, unless the open one already shows one. */
+  const reveal = (found: Record<string, string>) => {
+    const target = firstErrorSection(found)
+    if (target) setSection((open) => (errorCounts(found)[open] > 0 ? open : target))
   }
 
-  const text = (key: 'title' | 'subtitle' | 'tagline', label: string, extra?: { wide?: boolean; hint?: string }) => (
-    <Field label={label} error={errors[key]} hint={extra?.hint} className={extra?.wide ? styles.wide : undefined}>
-      {(p) => (
-        <input
-          {...p}
-          type="text"
-          value={draft[key]}
-          onChange={(e) => {
-            set(key, e.target.value)
-            if (key === 'title' && !slugTouched) set('slug', slugify(e.target.value))
-          }}
-        />
-      )}
-    </Field>
-  )
+  const leaveTo = (path: string) => {
+    leaving.current = true
+    void navigate(path)
+  }
+
+  /** The chapter first, then any unsaved moments (they have their own request). */
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (saving) return
+    setSaved(false)
+    const found = validateDraft(draft)
+    setClientErrors(found)
+    if (Object.keys(found).length > 0) return reveal(found)
+    try {
+      if (!world) {
+        const created = await create(toWorldRequest(draft)).unwrap()
+        return leaveTo(`/admin/worlds/${created.id}`)
+      }
+      await update({ id: world.id, body: toWorldRequest(draft) }).unwrap()
+      setBaseline(draft)
+    } catch (failure) {
+      // the message itself is shown from saveError
+      return reveal(fieldErrors(failure))
+    }
+    if (moments.dirty && !(await momentsRef.current?.save())) return setSection('photos')
+    setSaved(true)
+  }
+
+  const fields = { draft, set, errors }
+  const contents: Record<SectionId, ReactNode> = {
+    basics: <BasicsSection {...fields} slugFollowsTitle={!slugTouched} onSlugTyped={() => setSlugTouched(true)} />,
+    look: <LookSection {...fields} worldId={world?.id} />,
+    story: <StorySection {...fields} />,
+    photos: (
+      <>
+        <CoverSection {...fields} />
+        {world ? (
+          <MomentsEditor worldId={world.id} ref={momentsRef} onStatus={setMoments} />
+        ) : (
+          <p className={admin.muted}>Create the chapter first, then add its photos here.</p>
+        )}
+      </>
+    ),
+    publish: <PublishSection {...fields} danger={world && <DeleteZone world={world} onDeleted={() => leaveTo('/admin/worlds')} />} />,
+  }
 
   return (
-    <div className={styles.page} style={{ padding: 0 }}>
-      <form className={styles.panel} onSubmit={submit} noValidate aria-label={world ? 'Edit world' : 'New world'}>
-        <h2>{world ? `Edit: ${world.title}` : 'New world'}</h2>
-        <div className={styles.formGrid}>
-          {text('title', 'Title')}
-          <Field label="Slug" error={errors.slug} hint="Used in the address: /world/your-slug">
-            {(p) => (
-              <input
-                {...p}
-                type="text"
-                value={draft.slug}
-                onChange={(e) => {
-                  setSlugTouched(true)
-                  set('slug', e.target.value)
-                }}
-              />
-            )}
-          </Field>
-          {text('subtitle', 'Subtitle')}
-          {text('tagline', 'Tagline')}
-          <Field
-            label="Layout"
-            error={errors.layout}
-            hint={draft.layoutId ? 'Set by the scene layout below. Pick "None" there to choose here.' : undefined}
-          >
-            {(p) => (
-              // a scene layout owns this field while it is set, so the two can never disagree
-              <select
-                {...p}
-                value={draft.layout}
-                disabled={draft.layoutId !== ''}
-                onChange={(e) => set('layout', e.target.value as ApiLayout)}
-              >
-                {LAYOUTS.map((l) => (
-                  <option key={l.value} value={l.value}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-          <p className={styles.muted} aria-live="polite" data-testid="layout-preview">
-            <strong>{layout?.label}:</strong> {layout?.blurb}
-          </p>
-          <ScenePickers draft={draft} errors={errors} set={set} />
-          <details className={`${styles.picker} ${styles.wide}`} onToggle={(e) => setPickingWallpaper(e.currentTarget.open)}>
-            <summary>
-              Wallpaper: {wallpaperLabel(draft.wallpaper, videos)}
-              <span className={styles.muted}> (in place of the theme's background; it works without a theme too)</span>
-            </summary>
-            {pickingWallpaper && (
-              <AdminWallpaperPicker
-                label="Wallpaper"
-                mode={mode}
-                value={draft.wallpaper}
-                noneLabel="None: the theme's background"
-                onChange={(id) => set('wallpaper', id)}
-              />
-            )}
-          </details>
-          {/* outside the picker, so a refusal shows even while it is closed */}
-          {errors.wallpaper && (
-            <p className={`${styles.fieldError} ${styles.wide}`} role="alert">
-              {errors.wallpaper}
-            </p>
-          )}
-          <details className={`${styles.picker} ${styles.wide}`} onToggle={(e) => setPreviewing(e.currentTarget.open)}>
-            <summary>Preview this chapter</summary>
-            {previewing && <ChapterPreview worldId={world?.id} draft={draft} />}
-          </details>
-          <Field label="Accent colour" error={errors.themeAccent} hint="Hex like #b3122f. Empty uses the theme colour.">
-            {(p) => (
-              <span className={styles.row}>
-                <input {...p} type="text" value={draft.themeAccent} onChange={(e) => set('themeAccent', e.target.value)} />
-                <input
-                  type="color"
-                  aria-label="Pick accent colour"
-                  value={/^#[0-9a-fA-F]{6}$/.test(draft.themeAccent) ? draft.themeAccent : '#b3122f'}
-                  onChange={(e) => set('themeAccent', e.target.value)}
-                />
-              </span>
-            )}
-          </Field>
-          <Field label="Unlocks at" error={errors.unlockAt} hint="Empty means always open. Your local time.">
-            {(p) => <input {...p} type="datetime-local" value={draft.unlockAt} onChange={(e) => set('unlockAt', e.target.value)} />}
-          </Field>
-          <MusicPicker value={draft.musicUrl} error={errors.musicUrl} onChange={(url) => set('musicUrl', url)} />
-          <Field label="Intro text" error={errors.introText} className={styles.wide}>
-            {(p) => <textarea {...p} value={draft.introText} onChange={(e) => set('introText', e.target.value)} />}
-          </Field>
-          <Field label="Outro text" error={errors.outroText} className={styles.wide}>
-            {(p) => <textarea {...p} value={draft.outroText} onChange={(e) => set('outroText', e.target.value)} />}
-          </Field>
-          <div className={`${styles.field} ${styles.wide}`}>
-            <span id="cover-label">Cover photo</span>
-            <div className={styles.row}>
-              {draft.coverMediaId ? (
-                <img className={styles.thumb} src={mediaUrl(draft.coverMediaId, 'thumb')} alt="Current cover" width={80} height={80} />
-              ) : (
-                <span className={styles.muted}>No cover (the first photo is used).</span>
-              )}
-              <button type="button" className={styles.btnGhost} aria-expanded={picking} aria-describedby="cover-label" onClick={() => setPicking(!picking)}>
-                {picking ? 'Close library' : 'Choose cover'}
-              </button>
-              {draft.coverMediaId && (
-                <button type="button" className={styles.btnGhost} onClick={() => set('coverMediaId', '')}>
-                  Remove cover
-                </button>
-              )}
-            </div>
-            {errors.coverMediaId && <span className={styles.fieldError}>{errors.coverMediaId}</span>}
-            {picking && (
-              <MediaGrid
-                renderItem={(m) => (
-                  <PickTile
-                    media={m}
-                    selected={draft.coverMediaId === m.id}
-                    onPick={(picked) => {
-                      set('coverMediaId', picked.id)
-                      setPicking(false)
-                    }}
-                  />
-                )}
-              />
-            )}
+    <form className={styles.editor} onSubmit={submit} noValidate aria-label={world ? 'Edit chapter' : 'New chapter'}>
+      <h2>{world ? `Edit: ${world.title}` : 'New chapter'}</h2>
+      <ChapterTabs current={section} problems={problems} onSelect={setSection} />
+      {/* every panel stays mounted, so switching sections never loses an edit; locked only while creating */}
+      <fieldset className={styles.panels} disabled={creation.isLoading}>
+        {SECTIONS.map((s) => (
+          <div key={s.id} role="tabpanel" id={panelId(s.id)} aria-labelledby={tabId(s.id)} className={styles.panel} hidden={section !== s.id}>
+            {contents[s.id]}
           </div>
-          <label className={`${styles.row} ${styles.wide}`}>
-            <input type="checkbox" checked={draft.published} onChange={(e) => set('published', e.target.checked)} />
-            Published (visible to Anvi)
-          </label>
-        </div>
+        ))}
+      </fieldset>
+      <div className={styles.saveBar} data-testid="save-bar">
         <ProblemAlert error={saveError} />
-        <div className={styles.row}>
-          <button type="submit" className={styles.btn} disabled={saving}>
-            {saving ? 'Saving...' : world ? 'Save world' : 'Create world'}
+        <UnplacedErrors errors={errors} />
+        <LeaveGuard dirty={unsaved} leaving={leaving} />
+        <div className={styles.actions}>
+          <button type="submit" className={styles.primary} disabled={saving}>
+            {saving ? 'Saving...' : world ? 'Save chapter' : 'Create chapter'}
           </button>
-          {saved && (
-            <span role="status" className={styles.ok}>
-              World saved.
+          {unsaved && <span className={admin.muted}>Unsaved changes</span>}
+          {saved && !unsaved && (
+            <span role="status" className={admin.ok}>
+              Chapter saved.
             </span>
           )}
-          {world && (
-            <ConfirmButton
-              label="Delete world"
-              confirmLabel={`Yes, delete (${world.momentCount} moments)`}
-              busy={removal.isLoading}
-              onConfirm={() => void remove(world.id).unwrap().then(() => navigate('/admin/worlds'), () => undefined)}
-            />
-          )}
         </div>
-        <ProblemAlert error={removal.error} />
-        {world && <p className={styles.muted}>Deleting removes its moments. Letters are kept without a world.</p>}
-      </form>
-      {world && <MomentsEditor worldId={world.id} />}
-    </div>
+      </div>
+    </form>
   )
 }

@@ -4,6 +4,7 @@ import type { AdminMedia } from './types'
 import { ProblemAlert } from './ui'
 import { mediaUrl } from '../../services/media'
 import styles from './Admin.module.scss'
+import scenes from './Scenes.module.scss'
 
 export const MEDIA_PAGE_SIZE = 60
 
@@ -79,7 +80,7 @@ export function PickTile({
       disabled={disabled}
       onClick={() => onPick(media)}
     >
-      <img src={mediaUrl(media.id, 'thumb')} alt="" loading="lazy" width={120} height={120} />
+      <img className={scenes.whole} src={mediaUrl(media.id, 'thumb')} alt="" loading="lazy" width={120} height={120} />
     </button>
   )
 }

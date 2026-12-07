@@ -26,7 +26,7 @@ public record OurStoryProperties(
         @Valid @DefaultValue Google google,
         String viewerCookieSecret,
         String adminEmail,
-        @DefaultValue("/admin")
+        @DefaultValue("/")
         @Pattern(regexp = "^/(?!/)[A-Za-z0-9._~/-]*$", message = "must be a local path made of [A-Za-z0-9._~/-]")
         String postLoginUrl,
         @Valid @DefaultValue ImportJob importJob,

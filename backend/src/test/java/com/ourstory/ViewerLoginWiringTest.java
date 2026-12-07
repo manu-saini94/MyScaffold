@@ -112,11 +112,46 @@ class ViewerLoginWiringTest {
     }
 
     @Test
-    void theAdminLandsOnTheAdminWithATwelveHourSession() throws Exception {
+    void theAdminLandsOnTheHomePageWithATwelveHourSession() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockHttpServletRequest request = login("owner@example.com", true, response);
-        assertThat(response.getRedirectedUrl()).isEqualTo("/admin");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/");
         assertThat(request.getSession(false).getMaxInactiveInterval()).isEqualTo(12 * 3600);
+    }
+
+    /** A sign-in start through the real redirect filter. */
+    private void startSignIn(MockHttpSession session, String registrationId, String from) throws Exception {
+        var start = get("/oauth2/authorization/" + registrationId).session(session);
+        mvc.perform(from == null ? start : start.param("from", from)).andExpect(status().isFound());
+    }
+
+    private String adminLanding(MockHttpSession session) throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        login("owner@example.com", true, response, session);
+        return response.getRedirectedUrl();
+    }
+
+    @Test
+    void theFromMarkerOfTheRealSignInRequestBringsTheAdminBackToAnAllowlistedPageOnly() throws Exception {
+        String[][] cases = {{"admin", "/admin"}, {"playground", "/playground"}, {"https://evil.example", "/"},
+                {"//evil.example", "/"}, {"/admin", "/"}};
+        for (String[] c : cases) {
+            MockHttpSession session = new MockHttpSession();
+            startSignIn(session, "google", c[0]);
+            assertThat(adminLanding(session)).as(c[0]).isEqualTo(c[1]);
+        }
+    }
+
+    @Test
+    void aNewSignInRequestReplacesTheEarlierMarker() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        startSignIn(session, "google", "admin");
+        startSignIn(session, "google", null);
+        assertThat(adminLanding(session)).isEqualTo("/");
+
+        startSignIn(session, "google", "admin");
+        startSignIn(session, "google-picker", "playground"); // only the plain login may name a page
+        assertThat(adminLanding(session)).isEqualTo("/");
     }
 
     @Test

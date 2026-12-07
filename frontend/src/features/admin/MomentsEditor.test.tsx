@@ -129,3 +129,15 @@ describe('MomentsEditor', () => {
     expect((screen.getByLabelText('Caption (photo 1)') as HTMLInputElement).getAttribute('aria-invalid')).toBe('false')
   })
 })
+
+describe('MomentsEditor compact rows', () => {
+  it('keeps note, date and place behind "More details", and says chapter in its messages', async () => {
+    stubFetch(route('GET', momentsPath, () => json(SERVER)), route('PUT', momentsPath, () => problem('moments-conflict', 409)))
+    renderAdmin(<MomentsEditor worldId={WORLD} />)
+    const note = await screen.findByLabelText('Note (photo 1)')
+    expect(note.closest('details')!.open).toBe(false)
+    expect(screen.getByLabelText('Caption (photo 1)').closest('details')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save moments' }))
+    expect((await screen.findByRole('alert')).textContent).toMatch(/The chapter or its photos changed/)
+  })
+})

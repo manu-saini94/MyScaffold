@@ -110,6 +110,11 @@ export function draftFromWorld(world: AdminWorld): WorldDraft {
   }
 }
 
+/** Whether two drafts hold the same values: how the editor knows there is something unsaved. */
+export function sameDraft(a: WorldDraft, b: WorldDraft): boolean {
+  return (Object.keys(a) as (keyof WorldDraft)[]).every((key) => a[key] === b[key])
+}
+
 /** datetime-local has minutes only: while the input still equals the loaded value, keep the original instant. */
 function unlockInstant(draft: WorldDraft): string | null {
   if (draft.unlockAtSource && draft.unlockAt === toLocalInput(draft.unlockAtSource)) return draft.unlockAtSource

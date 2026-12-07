@@ -4,14 +4,15 @@ import { move } from './momentsModel'
 import { ProblemAlert } from './ui'
 import { WorldEditor } from './WorldEditor'
 import styles from './Admin.module.scss'
+import own from './ChapterEditor.module.scss'
 
 function EditById() {
   const { id } = useParams()
   const { data: worlds, error } = useListWorldsQuery()
-  if (error) return <ProblemAlert error={error} />
-  if (!worlds) return <p className={styles.muted}>Loading world...</p>
+  // a failed refetch keeps the open editor (and its unsaved edits); the list beside it shows the error
+  if (!worlds) return error ? <ProblemAlert error={error} /> : <p className={styles.muted}>Loading chapter...</p>
   const world = worlds.find((w) => w.id === id)
-  if (!world) return <p role="alert" className={styles.alert}>That world does not exist.</p>
+  if (!world) return <p role="alert" className={styles.alert}>That chapter does not exist.</p>
   return <WorldEditor key={world.id} world={world} />
 }
 
@@ -26,9 +27,9 @@ export function WorldsPage() {
     <section className={styles.page} aria-labelledby="worlds-h">
       <h1 id="worlds-h">Chapters</h1>
       <div className={styles.split}>
-        <nav aria-label="Chapters">
+        <nav aria-label="Chapters" className={own.chapterList}>
           <NavLink to="/admin/worlds/new" className={styles.btn} end>
-            New world
+            New chapter
           </NavLink>
           <ProblemAlert error={error ?? reordering.error} />
           <ul className={styles.list} style={{ marginTop: 'var(--space-3)' }}>
@@ -51,10 +52,10 @@ export function WorldsPage() {
               </li>
             ))}
           </ul>
-          {worlds?.length === 0 && <p className={styles.muted}>No worlds yet.</p>}
+          {worlds?.length === 0 && <p className={styles.muted}>No chapters yet.</p>}
         </nav>
         <Routes>
-          <Route index element={<p className={styles.muted}>Choose a world, or create a new one.</p>} />
+          <Route index element={<p className={styles.muted}>Choose a chapter, or create a new one.</p>} />
           <Route path="new" element={<WorldEditor key="new" />} />
           <Route path=":id" element={<EditById />} />
         </Routes>

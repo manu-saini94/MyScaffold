@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -17,12 +18,14 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.InMemoryOAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 
 class AdminLoginHandlersTest {
 
@@ -65,15 +68,15 @@ class AdminLoginHandlersTest {
     }
 
     @Test
-    void adminIsRedirectedAndKeepsTheirSessionAndTokens() throws Exception {
+    void adminLandsOnTheHomePageAndKeepsTheirSessionAndTokens() throws Exception {
         storeTokensFor("admin-sub");
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpSession session = new MockHttpSession();
         request.setSession(session);
         MockHttpServletResponse response = new MockHttpServletResponse();
         Authentication admin = new TestingAuthenticationToken("admin-sub", "n/a", "ROLE_ADMIN");
-        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, admin);
-        assertThat(response.getRedirectedUrl()).isEqualTo("/admin");
+        AdminLoginHandlers.success("/", cleaner, gate).onAuthenticationSuccess(request, response, admin);
+        assertThat(response.getRedirectedUrl()).isEqualTo("/");
         assertThat(session.isInvalid()).isFalse();
         assertThat(session.getMaxInactiveInterval()).isEqualTo(12 * 3600);
         assertThat(hasTokens("admin-sub")).isTrue();
@@ -86,7 +89,7 @@ class AdminLoginHandlersTest {
         MockHttpSession session = new MockHttpSession();
         request.setSession(session);
         Authentication admin = new TestingAuthenticationToken("admin-sub", "n/a", "ROLE_ADMIN", "ROLE_VIEWER");
-        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, new MockHttpServletResponse(),
+        AdminLoginHandlers.success("/", cleaner, gate).onAuthenticationSuccess(request, new MockHttpServletResponse(),
                 admin);
         assertThat(session.getMaxInactiveInterval()).isEqualTo(12 * 3600);
     }
@@ -99,7 +102,7 @@ class AdminLoginHandlersTest {
         request.setSession(session);
         MockHttpServletResponse response = new MockHttpServletResponse();
         Authentication viewer = new TestingAuthenticationToken("viewer-sub", "n/a", "OIDC_USER", "ROLE_VIEWER");
-        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, viewer);
+        AdminLoginHandlers.success("/", cleaner, gate).onAuthenticationSuccess(request, response, viewer);
         assertThat(response.getRedirectedUrl()).isEqualTo("/");
         assertThat(session.isInvalid()).isFalse();
         assertThat(session.getMaxInactiveInterval()).isEqualTo(14 * 24 * 3600);
@@ -115,15 +118,81 @@ class AdminLoginHandlersTest {
         request.setSession(session);
         MockHttpServletResponse response = new MockHttpServletResponse();
         var authorities = List.of(new SimpleGrantedAuthority("ROLE_VIEWER"));
-        var token = new org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken(
-                new org.springframework.security.oauth2.core.user.DefaultOAuth2User(authorities,
-                        java.util.Map.of("sub", "viewer-sub"), "sub"),
+        var token = new OAuth2AuthenticationToken(
+                new DefaultOAuth2User(authorities, Map.of("sub", "viewer-sub"), "sub"),
                 authorities, "google-picker");
-        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, token);
+        AdminLoginHandlers.success("/", cleaner, gate).onAuthenticationSuccess(request, response, token);
         assertThat(response.getRedirectedUrl()).isEqualTo("/private");
         assertThat(session.isInvalid()).isTrue();
         assertThat(hasTokens("viewer-sub")).isFalse();
         org.mockito.Mockito.verifyNoInteractions(gate);
+    }
+
+    private static OAuth2AuthenticationToken login(String registrationId, String role) {
+        var authorities = List.of(new SimpleGrantedAuthority(role));
+        return new OAuth2AuthenticationToken(
+                new DefaultOAuth2User(authorities, Map.of("sub", "someone-sub"), "sub"), authorities, registrationId);
+    }
+
+    /** The callback request of a sign-in that was started on this session with {@code ?from=marker}. */
+    private static MockHttpServletRequest startedFrom(MockHttpSession session, String marker) {
+        MockHttpServletRequest start = new MockHttpServletRequest();
+        start.setSession(session);
+        LoginReturn.remember(start, marker);
+        MockHttpServletRequest callback = new MockHttpServletRequest();
+        callback.setSession(session);
+        return callback;
+    }
+
+    private String landing(MockHttpServletRequest request, Authentication authentication) throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        AdminLoginHandlers.success("/", cleaner, gate).onAuthenticationSuccess(request, response, authentication);
+        return response.getRedirectedUrl();
+    }
+
+    @Test
+    void thePhotosConsentReturnsTheAdminToTheAdmin() throws Exception {
+        assertThat(landing(new MockHttpServletRequest(), login("google-picker", "ROLE_ADMIN"))).isEqualTo("/admin");
+    }
+
+    @Test
+    void aSignInStartedOnAnAllowlistedPageReturnsThereOnce() throws Exception {
+        for (String page : new String[] {"admin", "playground"}) {
+            MockHttpServletRequest request = startedFrom(new MockHttpSession(), page);
+            assertThat(landing(request, login("google", "ROLE_ADMIN"))).isEqualTo("/" + page);
+            assertThat(landing(request, login("google", "ROLE_ADMIN"))).isEqualTo("/"); // used up
+        }
+    }
+
+    @Test
+    void aMarkerOutsideTheAllowlistIsNeverFollowed() throws Exception {
+        for (String bad : new String[] {"", "Admin", "/admin", "//evil.example", "https://evil.example",
+                "admin/../x", "settings"}) {
+            MockHttpServletRequest request = startedFrom(new MockHttpSession(), bad);
+            assertThat(landing(request, login("google", "ROLE_ADMIN"))).as(bad).isEqualTo("/");
+        }
+    }
+
+    @Test
+    void aLaterSignInWithoutAMarkerForgetsTheEarlierOne() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        startedFrom(session, "admin"); // abandoned at Google
+        assertThat(landing(startedFrom(session, null), login("google", "ROLE_ADMIN"))).isEqualTo("/");
+    }
+
+    @Test
+    void aViewerGoesHomeWhateverTheMarkerSaysAndTheMarkerIsDropped() throws Exception {
+        MockHttpServletRequest request = startedFrom(new MockHttpSession(), "admin");
+        assertThat(landing(request, login("google", "ROLE_VIEWER"))).isEqualTo("/");
+        assertThat(landing(request, login("google", "ROLE_ADMIN"))).isEqualTo("/");
+    }
+
+    @Test
+    void aFailedLoginDropsTheMarker() throws Exception {
+        MockHttpServletRequest request = startedFrom(new MockHttpSession(), "playground");
+        AdminLoginHandlers.failure().onAuthenticationFailure(request, new MockHttpServletResponse(),
+                new OAuth2AuthenticationException(new OAuth2Error("access_denied")));
+        assertThat(landing(request, login("google", "ROLE_ADMIN"))).isEqualTo("/");
     }
 
     @Test
@@ -136,7 +205,7 @@ class AdminLoginHandlersTest {
         Authentication stranger = new TestingAuthenticationToken("stranger-sub", "n/a", "OIDC_USER");
         SecurityContextHolder.getContext().setAuthentication(stranger);
 
-        AdminLoginHandlers.success("/admin", cleaner, gate).onAuthenticationSuccess(request, response, stranger);
+        AdminLoginHandlers.success("/", cleaner, gate).onAuthenticationSuccess(request, response, stranger);
 
         assertThat(response.getRedirectedUrl()).isEqualTo("/private");
         assertThat(session.isInvalid()).isTrue();

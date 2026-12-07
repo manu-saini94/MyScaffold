@@ -8,7 +8,8 @@ Everyone signs in with Google, and only the accounts you list get in. Viewers th
 1. A visitor opens the site and lands on `/login`, which shows one "Sign in with Google" button.
 2. The button goes to `/oauth2/authorization/google` (the `google` registration, scopes `openid email profile`).
 3. Google sends the browser back to `/login/oauth2/code/google`. The app reads the verified email:
-   - an address in `ADMIN_EMAILS` signs in as admin (and viewer) and lands on `/admin`;
+   - an address in `ADMIN_EMAILS` signs in as admin (and viewer) and lands on `/` (the header there has an "Admin"
+     link). A sign-in started on `/admin` or `/playground` (`?from=admin`, `?from=playground`) returns to that page;
    - an address in `ALLOWED_EMAILS` signs in as a viewer and lands on `/`;
    - any other account, or one whose email Google has not verified, is signed out at once and sent to `/private`.
 4. If Google fails, or the visitor cancels, the browser returns to `/login?error`.
@@ -21,8 +22,8 @@ viewer's session lasts 14 days without activity, an admin's 12 hours. The sessio
 out. Sessions live in server memory, so a restart signs everyone out; signing in again takes one click. A viewer
 never keeps Google tokens: they are removed right after sign-in.
 
-The Photos import uses a second registration, `google-picker`, with its own redirect URI. Nothing on this page
-changes it.
+The Photos import uses a second registration, `google-picker`, with its own redirect URI. Its consent always returns
+to `/admin`.
 
 ## Create the Google Cloud OAuth client
 

@@ -85,7 +85,7 @@ function ImageField({ draft, mode, mediaId }: ThemeSectionProps & { mode: Mode; 
       {(p) => (
         <div className={scenes.list}>
           {mediaId ? (
-            <img className={styles.thumb} src={mediaUrl(mediaId, 'thumb')} alt={`${modeName(mode)} background`} width={80} height={80} />
+            <img className={`${styles.thumb} ${scenes.whole}`} src={mediaUrl(mediaId, 'thumb')} alt={`${modeName(mode)} background`} width={80} height={80} />
           ) : (
             <span className={styles.muted}>No photo yet.</span>
           )}

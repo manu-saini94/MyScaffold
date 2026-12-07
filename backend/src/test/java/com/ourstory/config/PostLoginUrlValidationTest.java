@@ -21,6 +21,7 @@ class PostLoginUrlValidationTest {
 
     @Test
     void acceptsOnlyLocalPathsMadeOfSafeCharacters() {
+        assertThat(violations("/")).isZero();
         assertThat(violations("/admin")).isZero();
         assertThat(violations("/admin/x_y-z~1.2")).isZero();
         for (String bad : List.of("//evil.example", "https://evil.example", "/a?b=1", "/a b", "/a\\b", "/a#f",
