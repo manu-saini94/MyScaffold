@@ -4,10 +4,10 @@ import { LAYOUT_KINDS, layoutDefinitionSchema, sceneLayoutSchema } from './schem
 const ok = (value: unknown) => layoutDefinitionSchema.safeParse(value).success
 
 describe('layout schema', () => {
-  it('lists the 25 presets once each', () => {
-    expect(LAYOUT_KINDS).toHaveLength(25)
-    expect(new Set(LAYOUT_KINDS).size).toBe(25)
-    expect(LAYOUT_KINDS.slice(-4)).toEqual(['photo-booth', 'clothesline', 'calendar', 'filmstrip-reel'])
+  it('lists the 31 presets once each', () => {
+    expect(LAYOUT_KINDS).toHaveLength(31)
+    expect(new Set(LAYOUT_KINDS).size).toBe(31)
+    expect(LAYOUT_KINDS.slice(-6)).toEqual(['hero-spotlight', 'justified-rows', 'mosaic-quilt', 'flower-bloom', 'wave-ribbon', 'diary-pages'])
   })
 
   it('accepts a preset with an optional mobile fallback and params', () => {

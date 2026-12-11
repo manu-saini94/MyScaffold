@@ -1,0 +1,14 @@
+.shape {
+  display: block;
+  max-width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--layout-radius, 12px);
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  // small boxes are shorter than the photo frame's 4rem fallback height
+  min-height: 0;
+}

@@ -42,6 +42,7 @@ describe('mapExperienceWorlds', () => {
       layout: 'filmstrip',
       tint: ['#a1b2c3', '#d6304f'],
       ring: readOrbRing(null, '#d6304f'),
+      kind: 'PHOTO',
       photoCount: 12,
       locked: false,
       unlockAt: null,

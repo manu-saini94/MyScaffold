@@ -11,16 +11,18 @@ export interface WallpaperArtProps {
   still: boolean
   /** Holds the falling layer during a transition. */
   hold: Hold
+  /** Draws one part alone: the border (a chapter's frame), or the falling layer (under a chosen frame). */
+  only?: 'frame' | 'falling'
 }
 
 /** A wallpaper's lazy chunk: its border frame and its falling layer (the wash is painted by LiveWallpaper). */
 export function defineWallpaper(id: WallpaperId, pieces: FramePieces): ComponentType<WallpaperArtProps> {
   const { falling, frame } = WALLPAPERS[id]
-  function WallpaperArt({ mode, still, hold }: WallpaperArtProps) {
+  function WallpaperArt({ mode, still, hold, only }: WallpaperArtProps) {
     return (
       <>
-        <Frame pieces={pieces} inks={frame[mode]} />
-        <Falling spec={falling} mode={mode} still={still} hold={hold} />
+        {only !== 'falling' && <Frame pieces={pieces} inks={frame[mode]} />}
+        {only !== 'frame' && <Falling spec={falling} mode={mode} still={still} hold={hold} />}
       </>
     )
   }

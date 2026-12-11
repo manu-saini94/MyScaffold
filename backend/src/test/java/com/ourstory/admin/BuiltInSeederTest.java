@@ -26,8 +26,8 @@ class BuiltInSeederTest extends ScenesTestBase {
                         .definition()));
             });
         }
-        assertThat(scenes.findAll(SceneKind.THEME)).hasSize(20);
-        assertThat(scenes.findAll(SceneKind.LAYOUT)).hasSize(25);
+        assertThat(scenes.findAll(SceneKind.THEME)).hasSize(28);
+        assertThat(scenes.findAll(SceneKind.LAYOUT)).hasSize(31);
     }
 
     @Test

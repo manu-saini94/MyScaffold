@@ -112,7 +112,7 @@ class ThemeContrastTest {
     }
 
     @Test
-    void theTwentyBuiltInsMatchTheTypeScriptReport() throws Exception {
+    void theBuiltInsMatchTheTypeScriptReport() throws Exception {
         JsonNode fixture;
         try (InputStream in = getClass().getResourceAsStream("/contrast-parity.json")) {
             fixture = MAPPER.readTree(in).get("themes");

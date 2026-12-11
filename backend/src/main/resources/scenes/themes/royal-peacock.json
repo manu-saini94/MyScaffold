@@ -1,0 +1,91 @@
+{
+  "id": "royal-peacock",
+  "name": "Royal Peacock",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f0f8f6",
+        "bgAlt": "#dceeea",
+        "surface": "#fbfefd",
+        "accent": "#00666b",
+        "accent2": "#2f3f8f",
+        "text": "#0f2b33",
+        "glow": "#12897f"
+      },
+      "dark": {
+        "bg": "#071c24",
+        "bgAlt": "#0a2530",
+        "surface": "#0f2e39",
+        "accent": "#4fd6c4",
+        "accent2": "#e8c15a",
+        "text": "#e6f6f3",
+        "glow": "#2fb5a5"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 160,
+          "stops": [
+            {
+              "color": "#f0f8f6",
+              "at": 0
+            },
+            {
+              "color": "#dceeea",
+              "at": 55
+            },
+            {
+              "color": "#dfe6f4",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 160,
+          "stops": [
+            {
+              "color": "#071c24",
+              "at": 0
+            },
+            {
+              "color": "#0a2530",
+              "at": 55
+            },
+            {
+              "color": "#101a3a",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "bokeh",
+      "density": 0.35,
+      "speed": 0.2,
+      "color": {
+        "light": "#12897f",
+        "dark": "#e8c15a"
+      }
+    },
+    "overlays": [
+      {
+        "fx": "vignette",
+        "intensity": 0.25
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "color-morph",
+    "defaultTransitionMs": 1200,
+    "motion": "medium",
+    "frame": "lotus-pond"
+  }
+}

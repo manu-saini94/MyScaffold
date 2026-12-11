@@ -26,6 +26,9 @@ public class SettingsService {
 
     private static final Logger log = LoggerFactory.getLogger(SettingsService.class);
     private static final TypeReference<List<String>> STRING_LIST = new TypeReference<>() { };
+    private static final String DEFAULT_HOVER_SOUND = "fairy-sparkle";
+    private static final String DEFAULT_CLICK_SOUND = "music-box";
+    private static final int DEFAULT_SOUND_VOLUME = 40;
 
     private final SettingsRepository repository;
     private final ObjectMapper mapper;
@@ -77,6 +80,21 @@ public class SettingsService {
         return repository.find(SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN).map(v -> !"false".equals(v)).orElse(true);
     }
 
+    /** The sound a pointer makes over a button or a link on the public pages. */
+    public String hoverSound() {
+        return repository.find(SettingKeys.HOVER_SOUND).orElse(DEFAULT_HOVER_SOUND);
+    }
+
+    /** The sound of pressing one. */
+    public String clickSound() {
+        return repository.find(SettingKeys.CLICK_SOUND).orElse(DEFAULT_CLICK_SOUND);
+    }
+
+    /** 0 (silent) to 100. */
+    public int soundVolume() {
+        return repository.find(SettingKeys.SOUND_VOLUME).map(Integer::parseInt).orElse(DEFAULT_SOUND_VOLUME);
+    }
+
     /** Current viewer epoch; viewer cookies carrying another value are invalid. */
     public long viewerEpoch() {
         return Long.parseLong(required(SettingKeys.VIEWER_EPOCH));
@@ -110,6 +128,9 @@ public class SettingsService {
         view.put("easterEggNicknames", easterEggNicknames());
         view.put("heroMediaIds", heroMediaIds());
         view.put("requireQuestionAfterLogin", requireQuestionAfterLogin());
+        view.put("hoverSound", hoverSound());
+        view.put("clickSound", clickSound());
+        view.put("soundVolume", soundVolume());
         return view;
     }
 

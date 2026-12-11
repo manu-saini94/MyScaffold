@@ -47,7 +47,7 @@ public final class ConfigTransferDtos {
             @NotNull JsonNode definition) {
     }
 
-    /** A chapter's six scene settings; null clears one. */
+    /** A chapter's scene settings; null (or an absent key) clears one. */
     public record ChapterEntry(
             @NotBlank @Size(max = 64) @Pattern(regexp = SceneDefinitions.SLUG,
                     message = "must be kebab-case (a-z, 0-9, hyphens)") String slug,
@@ -58,7 +58,9 @@ public final class ConfigTransferDtos {
             TransitionId transitionIn,
             @Min(SceneDefinitions.TRANSITION_MS_MIN) @Max(SceneDefinitions.TRANSITION_MS_MAX) Integer transitionMs,
             EasingId transitionEasing,
-            WallpaperRef wallpaper) {
+            WallpaperRef wallpaper,
+            FrameChoice frame,
+            Boolean videoParticles) {
     }
 
     /** What an import did, or (dry run) would do. Lists hold ids or chapter slugs. */

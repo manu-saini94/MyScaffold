@@ -43,7 +43,7 @@ abstract class ScenesTestBase {
     @AfterEach
     void cleanScenes() {
         jdbc.sql("UPDATE world SET theme_id = NULL, layout_id = NULL, transition_in = NULL, transition_ms = NULL, "
-                + "transition_easing = NULL, wallpaper = NULL").update();
+                + "transition_easing = NULL, wallpaper = NULL, frame = NULL, video_particles = NULL").update();
         jdbc.sql("DELETE FROM moment").update();
         jdbc.sql("DELETE FROM scene_theme WHERE built_in = FALSE").update();
         jdbc.sql("DELETE FROM scene_layout WHERE built_in = FALSE").update();

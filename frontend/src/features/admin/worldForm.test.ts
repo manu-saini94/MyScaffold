@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { AdminWorld } from './types'
-import { EMPTY_DRAFT, GITHUB_MUSIC_ERROR, draftFromWorld, fromLocalInput, slugify, toLocalInput, toWorldRequest, validateDraft } from './worldForm'
+import { EMPTY_DRAFT, GITHUB_MUSIC_ERROR, draftFromWorld, fromLocalInput, sameSavedChapter, slugify, toLocalInput, toWorldRequest, validateDraft } from './worldForm'
+
+describe('sameSavedChapter', () => {
+  it('ignores trimming and the spelling of the unlock instant, not a real change', () => {
+    const typed = { ...EMPTY_DRAFT, title: 'Trip ', unlockAt: toLocalInput('2026-03-01T10:00:00Z') }
+    const readBack = { ...typed, title: 'Trip', unlockAtSource: '2026-03-01T10:00:00Z' }
+    expect(sameSavedChapter(typed, readBack)).toBe(true)
+    expect(sameSavedChapter(typed, { ...readBack, title: 'Other' })).toBe(false)
+  })
+})
 
 describe('slugify', () => {
   it('makes kebab-case slugs', () => {

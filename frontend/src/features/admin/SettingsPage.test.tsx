@@ -4,6 +4,13 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { SettingsPage } from './SettingsPage'
 import { json, renderAdmin, route, stubFetch } from './testSupport'
 
+const played = vi.hoisted(() => vi.fn())
+vi.mock('../../components/SoundEffects/soundEngine', async (original) => ({
+  ...(await original<typeof import('../../components/SoundEffects/soundEngine')>()),
+  unlockAudio: () => undefined,
+  playSound: played,
+}))
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
@@ -20,6 +27,9 @@ const SETTINGS = {
   unlockQuestion: 'Sample question?',
   unlockAnswersConfigured: 2,
   requireQuestionAfterLogin: true,
+  hoverSound: 'fairy-sparkle',
+  clickSound: 'music-box',
+  soundVolume: 40,
 }
 
 describe('SettingsPage', () => {
@@ -112,5 +122,33 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save settings' }))
     await screen.findByText('each answer needs at least 4 characters')
     expect(screen.getByLabelText('New unlock answers (one per line)').getAttribute('aria-invalid')).toBe('true')
+  })
+})
+
+describe('interface sounds', () => {
+  it('previews the chosen sound at the chosen volume and saves all three', async () => {
+    const calls = stubFetch(
+      route('GET', '/api/admin/settings', () => json(SETTINGS)),
+      route('PUT', '/api/admin/settings', () => json(SETTINGS)),
+    )
+    renderAdmin(<SettingsPage />)
+    fireEvent.change(await screen.findByLabelText('Hover sound'), { target: { value: 'wind-chime' } })
+    fireEvent.change(screen.getByLabelText('Click sound'), { target: { value: 'off' } })
+    fireEvent.change(screen.getByLabelText('Sound volume'), { target: { value: '65' } })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Preview hover sound' }))
+    expect(played).toHaveBeenLastCalledWith('wind-chime', 65)
+    expect((screen.getByRole('button', { name: 'Preview click sound' }) as HTMLButtonElement).disabled).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save settings' }))
+    await screen.findByText('Settings saved.')
+    expect(calls.find((c) => c.method === 'PUT')!.body).toMatchObject({ hoverSound: 'wind-chime', clickSound: 'off', soundVolume: 65 })
+  })
+
+  it('says why a preview is quiet when this device is muted', async () => {
+    localStorage.setItem('our-story-music-muted', '1')
+    stubFetch(route('GET', '/api/admin/settings', () => json(SETTINGS)))
+    renderAdmin(<SettingsPage />)
+    expect(await screen.findByText(/muted on this device/)).toBeTruthy()
   })
 })

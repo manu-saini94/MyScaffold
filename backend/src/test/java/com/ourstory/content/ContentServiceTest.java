@@ -32,6 +32,7 @@ class ContentServiceTest extends ContentTestBase {
     @Autowired SceneRepository scenes;
     @Autowired ChapterLayouts chapterLayouts;
     @Autowired ChapterWallpapers chapterWallpapers;
+    @Autowired ChapterClips clips;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean WorldRepository spyWorlds;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean LetterRepository spyLetters;
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean MomentRepository spyMoments;
@@ -178,7 +179,7 @@ class ContentServiceTest extends ContentTestBase {
         Instant fixed = Instant.parse("2030-05-06T07:08:09.123Z");
         java.time.Clock frozen = java.time.Clock.fixed(fixed, java.time.ZoneOffset.UTC);
         WorldResponse created = new WorldService(worlds, moments, media, scenes, chapterLayouts, chapterWallpapers, ulids,
-                frozen).create(req("clocked"));
+                frozen, clips).create(req("clocked"));
         assertThat(created.createdAt()).isEqualTo(fixed);
         assertThat(created.updatedAt()).isEqualTo(fixed);
         LetterResponse letter = new LetterService(letters, worlds, ulids, frozen)

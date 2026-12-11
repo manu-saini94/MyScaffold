@@ -1,29 +1,15 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { Mode } from '../../../themes/registry'
-import { useLiveSlot, useNearScreen, type SlotPool } from '../preview/liveSlots'
+import type { SlotPool } from '../preview/liveSlots'
 import { WALLPAPER_IDS, WALLPAPERS } from './catalog'
 import { LiveWallpaper } from './LiveWallpaper'
+import { PickerThumb } from './PickerThumb'
 import { videoRef, type WallpaperRef } from './videos'
 import styles from './WallpaperPicker.module.scss'
 
-/**
- * A wallpaper's miniature: the wallpaper drawn at four times the tile and scaled down, decorative. It builds only near
- * the screen and moves only while it holds a slot of the admin's shared pool (preview/liveSlots.ts, LIVE_THUMB_CAP),
- * so a page of pickers never animates more than the cap; the others hold one still frame.
- */
+/** A wallpaper's miniature (PickerThumb). */
 function WallpaperThumb({ id, mode, pool }: { id: WallpaperRef; mode: Mode; pool?: SlotPool }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const near = useNearScreen(ref)
-  const live = useLiveSlot(ref, pool)
-  return (
-    <div ref={ref} className={styles.thumb} data-wallpaper-thumb="" aria-hidden="true" inert>
-      {(near || live) && (
-        <div className={styles.thumbInner}>
-          <LiveWallpaper id={id} mode={mode} still={!live} />
-        </div>
-      )}
-    </div>
-  )
+  return <PickerThumb pool={pool}>{(live) => <LiveWallpaper id={id} mode={mode} still={!live} />}</PickerThumb>
 }
 
 /** An uploaded video as the picker offers it (the admin's list); only a ready one (poster and tones set) is offered. */

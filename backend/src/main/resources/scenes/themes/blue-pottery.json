@@ -1,0 +1,91 @@
+{
+  "id": "blue-pottery",
+  "name": "Blue Pottery",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f5f8fd",
+        "bgAlt": "#e4edf9",
+        "surface": "#ffffff",
+        "accent": "#14509e",
+        "accent2": "#00656e",
+        "text": "#10233f",
+        "glow": "#2c6fc4"
+      },
+      "dark": {
+        "bg": "#0a1426",
+        "bgAlt": "#0f1c33",
+        "surface": "#15243f",
+        "accent": "#7fb2ff",
+        "accent2": "#5fd3d0",
+        "text": "#eaf1fd",
+        "glow": "#4b8ae6"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 135,
+          "stops": [
+            {
+              "color": "#ffffff",
+              "at": 0
+            },
+            {
+              "color": "#f5f8fd",
+              "at": 55
+            },
+            {
+              "color": "#e4edf9",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 135,
+          "stops": [
+            {
+              "color": "#15243f",
+              "at": 0
+            },
+            {
+              "color": "#0f1c33",
+              "at": 55
+            },
+            {
+              "color": "#0a1426",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "none",
+      "density": 0,
+      "speed": 0,
+      "color": {
+        "light": "#2c6fc4",
+        "dark": "#7fb2ff"
+      }
+    },
+    "overlays": [
+      {
+        "fx": "grain",
+        "intensity": 0.15
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 500
+    },
+    "cursor": "magnetic",
+    "defaultTransition": "page-turn",
+    "defaultTransitionMs": 1000,
+    "motion": "low",
+    "frame": "winter-rose"
+  }
+}

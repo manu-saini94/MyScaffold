@@ -9,7 +9,7 @@ import { useOnVisible } from './useOnVisible'
 import styles from './World.module.scss'
 
 /** End of a world: outro text, the letters slot, and the way on. Scrolls itself into view when it appears. */
-export function Outro({ world }: { world: OpenWorldDetail }) {
+export function Outro({ world, preview = false }: { world: OpenWorldDetail; preview?: boolean }) {
   const ref = useRef<HTMLElement>(null)
   const [seen, setSeen] = useState(false)
   useOnVisible(ref, useCallback(() => setSeen(true), []))
@@ -32,14 +32,20 @@ export function Outro({ world }: { world: OpenWorldDetail }) {
 
       <LettersSlot world={world} />
 
-      {world.nextSlug ? (
-        <NextChapter slug={world.nextSlug} active={seen} />
+      {preview ? (
+        <p className={styles.sub}>The test ends here: the way on and the way home are not shown.</p>
       ) : (
-        <p className={styles.sub}>That is every chapter, for now.</p>
+        <>
+          {world.nextSlug ? (
+            <NextChapter slug={world.nextSlug} active={seen} />
+          ) : (
+            <p className={styles.sub}>That is every chapter, for now.</p>
+          )}
+          <Link to="/" className={styles.cta}>
+            Back to all chapters
+          </Link>
+        </>
       )}
-      <Link to="/" className={styles.cta}>
-        Back to all chapters
-      </Link>
     </m.section>
   )
 }

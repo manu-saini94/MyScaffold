@@ -86,7 +86,12 @@ export function fadeTo(audio: HTMLAudioElement, to: number, durationMs: number, 
   return () => window.clearInterval(id)
 }
 
+const muteListeners = new Set<() => void>()
+// what was last asked for when storage refused it (private mode)
+let unsavedMute: boolean | null = null
+
 export function readMuted(): boolean {
+  if (unsavedMute !== null) return unsavedMute
   try {
     return localStorage.getItem(MUTE_KEY) === '1'
   } catch {
@@ -97,7 +102,16 @@ export function readMuted(): boolean {
 export function writeMuted(muted: boolean): void {
   try {
     localStorage.setItem(MUTE_KEY, muted ? '1' : '0')
+    unsavedMute = null
   } catch {
-    // storage blocked (private mode): the switch still works for this visit
+    // storage blocked: the switch still works for this visit
+    unsavedMute = muted
   }
+  for (const listener of muteListeners) listener()
+}
+
+/** For useSyncExternalStore: told whenever any control here flips the mute. */
+export function subscribeMuted(listener: () => void): () => void {
+  muteListeners.add(listener)
+  return () => muteListeners.delete(listener)
 }

@@ -1,6 +1,7 @@
 package com.ourstory.content;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.ourstory.admin.FrameChoice;
 import com.ourstory.admin.SceneDefinitions.EasingId;
 import com.ourstory.admin.SceneDefinitions.TransitionId;
 import com.ourstory.admin.WallpaperRef;
@@ -67,14 +68,18 @@ public final class ContentDtos {
             @JsonDeserialize(using = Presence.Deserializer.class) Presence<TransitionId> transitionIn,
             @JsonDeserialize(using = Presence.Deserializer.class) Presence<Integer> transitionMs,
             @JsonDeserialize(using = Presence.Deserializer.class) Presence<EasingId> transitionEasing,
-            @JsonDeserialize(using = Presence.Deserializer.class) Presence<WallpaperRef> wallpaper) {
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<WallpaperRef> wallpaper,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<FrameChoice> frame,
+            @JsonDeserialize(using = Presence.Deserializer.class) Presence<Boolean> videoParticles,
+            // PHOTO when omitted on create; fixed afterwards (checked in WorldService)
+            WorldKind kind) {
 
         /** A request without scene settings (they all keep their stored values). */
         public WorldRequest(String slug, String title, String subtitle, String tagline, WorldLayout layout,
                 String coverMediaId, String themeAccent, Presence<Instant> unlockAt, String introText,
                 String outroText, String musicUrl, Boolean published) {
             this(slug, title, subtitle, tagline, layout, coverMediaId, themeAccent, unlockAt, introText, outroText,
-                    musicUrl, published, null, null, null, null, null, null);
+                    musicUrl, published, null, null, null, null, null, null, null, null, null);
         }
 
         /** unlockAt as sent, or {@code fallback} when the field was omitted (explicit null yields null). */
@@ -89,7 +94,9 @@ public final class ContentDtos {
                     Presence.orElse(transitionIn, fallback.transitionIn()),
                     Presence.orElse(transitionMs, fallback.transitionMs()),
                     Presence.orElse(transitionEasing, fallback.transitionEasing()),
-                    Presence.orElse(wallpaper, fallback.wallpaper()));
+                    Presence.orElse(wallpaper, fallback.wallpaper()),
+                    Presence.orElse(frame, fallback.frame()),
+                    Presence.orElse(videoParticles, fallback.videoParticles()));
         }
     }
 
@@ -97,14 +104,16 @@ public final class ContentDtos {
             WorldLayout layout, String coverMediaId, String themeAccent, int sortOrder, Instant unlockAt,
             String introText, String outroText, String musicUrl, boolean published, int momentCount,
             Instant createdAt, Instant updatedAt, String themeId, String layoutId, TransitionId transitionIn,
-            Integer transitionMs, EasingId transitionEasing, WallpaperRef wallpaper) {
+            Integer transitionMs, EasingId transitionEasing, WallpaperRef wallpaper, FrameChoice frame,
+            Boolean videoParticles, WorldKind kind, int videoCount) {
 
-        static WorldResponse of(World w, int momentCount) {
+        static WorldResponse of(World w, int momentCount, int videoCount) {
             ChapterScene s = w.scene();
             return new WorldResponse(w.id(), w.slug(), w.title(), w.subtitle(), w.tagline(), w.layout(),
                     w.coverMediaId(), w.themeAccent(), w.sortOrder(), w.unlockAt(), w.introText(), w.outroText(),
                     w.musicUrl(), w.published(), momentCount, w.createdAt(), w.updatedAt(), s.themeId(),
-                    s.layoutId(), s.transitionIn(), s.transitionMs(), s.transitionEasing(), s.wallpaper());
+                    s.layoutId(), s.transitionIn(), s.transitionMs(), s.transitionEasing(), s.wallpaper(),
+                    s.frame(), s.videoParticles(), w.kind(), videoCount);
         }
     }
 

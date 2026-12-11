@@ -1,0 +1,69 @@
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  width: min(100%, 60rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.hero {
+  @include photo-button;
+  @include card-hover;
+  background: transparent;
+
+  > span {
+    @include card-shadow;
+  }
+}
+
+.caption {
+  @include caption-type;
+  text-align: center;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: var(--layout-gap, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  min-width: 0;
+}
+
+// a square mat; the photo sits whole inside it
+.card {
+  @include photo-button;
+  @include card-hover;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  padding: 0.2rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+
+  &[aria-current] {
+    border-color: var(--accent);
+  }
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

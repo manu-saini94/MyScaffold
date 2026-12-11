@@ -5,12 +5,28 @@ export const MEDIA_WIDTHS: Readonly<Record<MediaSize, number>> = { thumb: 480, m
 
 const SIZES: readonly MediaSize[] = ['thumb', 'medium', 'full']
 
+/**
+ * A video's poster stands where a photo would: `clip:<id>` is a media id every layout, orb and preview can show.
+ * It has one size only (the server's 720p frame).
+ */
+const CLIP_PREFIX = 'clip:'
+
+export const clipMediaId = (clipId: string): string => CLIP_PREFIX + clipId
+
+export const isClipMedia = (mediaId: string): boolean => mediaId.startsWith(CLIP_PREFIX)
+
+export const clipVideoUrl = (clipId: string): string => `/api/media/clips/${encodeURIComponent(clipId)}/video`
+
+export const clipPosterUrl = (clipId: string): string => `/api/media/clips/${encodeURIComponent(clipId)}/poster`
+
 export function mediaUrl(mediaId: string, size: MediaSize): string {
+  if (isClipMedia(mediaId)) return clipPosterUrl(mediaId.slice(CLIP_PREFIX.length))
   return `/api/media/${encodeURIComponent(mediaId)}/${size}`
 }
 
 /** `srcset` value covering every variant, smallest first. */
 export function mediaSrcSet(mediaId: string): string {
+  if (isClipMedia(mediaId)) return `${mediaUrl(mediaId, 'medium')} ${MEDIA_WIDTHS.medium}w`
   return SIZES.map((s) => `${mediaUrl(mediaId, s)} ${MEDIA_WIDTHS[s]}w`).join(', ')
 }
 

@@ -15,7 +15,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pins every built-in theme to the owner's 20-theme table (docs/our-world-plan.md, "The owner's 20-theme table"):
+ * Pins every built-in theme to the owner's 20-theme table (docs/our-world-plan.md, "The owner's 20-theme table")
+ * and the eight added in UX round 3:
  * ambient layer, overlay effects and default transition. A change to a built-in that drifts from the table fails here.
  * Also checks that body text stays readable (WCAG AA, 4.5:1) on every background tone in both modes.
  */
@@ -42,7 +43,16 @@ class BuiltInThemeTableTest {
             Map.entry("nebula-dream", List.of("nebula", "portal", "bloom")),
             Map.entry("candlelight", List.of("embers", "bloom", "vignette")), // candle flicker glow points
             Map.entry("paper-hearts", List.of("hearts", "page-turn", "grain")), // origami param, paper texture
-            Map.entry("minimal-blush", List.of("none", "crossfade")));
+            Map.entry("minimal-blush", List.of("none", "crossfade")),
+            // UX round 3 (docs/ux-round3-plan.md, Phase 5)
+            Map.entry("royal-peacock", List.of("bokeh", "color-morph", "vignette")),
+            Map.entry("marigold-mandap", List.of("petals", "bloom", "bokeh")),
+            Map.entry("mehndi-night", List.of("fireflies", "particle-dissolve", "vignette")),
+            Map.entry("lavender-dusk", List.of("dust", "crossfade", "bloom")),
+            Map.entry("emerald-forest", List.of("fireflies", "zoom-through", "lightLeak", "vignette")),
+            Map.entry("midnight-roses", List.of("petals", "letter-reveal", "vignette")),
+            Map.entry("desert-dunes", List.of("dust", "camera-parallax", "grain", "lightLeak")),
+            Map.entry("blue-pottery", List.of("none", "page-turn", "grain")));
 
     private static ValidatorFactory factory;
     private static BuiltInScenes builtIns;
@@ -64,7 +74,7 @@ class BuiltInThemeTableTest {
     }
 
     @Test
-    void theBuiltInsAreExactlyTheTablesTwenty() {
+    void theBuiltInsAreExactlyTheTables() {
         assertThat(builtIns.all(SceneKind.THEME).keySet()).containsExactlyInAnyOrderElementsOf(TABLE.keySet());
     }
 

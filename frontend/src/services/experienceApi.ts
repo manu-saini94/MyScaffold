@@ -1,3 +1,4 @@
+import { clipMoments } from '../features/world/clips'
 import type { Experience, WorldDetail } from '../types/api'
 import { api } from './api'
 import { setServerClock } from './serverClock'
@@ -19,7 +20,8 @@ export const experienceApi = api.injectEndpoints({
       query: (slug) => `/worlds/${encodeURIComponent(slug)}`,
       transformResponse: (res: WorldDetail) => {
         setServerClock(res.serverTime)
-        return res
+        // a video chapter arrives with clips and no moments: its posters stand in, for every reader of the chapter
+        return 'moments' in res && res.kind === 'VIDEO' ? { ...res, moments: clipMoments(res.clips ?? []) } : res
       },
       providesTags: (_r, _e, slug) => [{ type: 'World', id: slug }],
       keepUnusedDataFor: 5,

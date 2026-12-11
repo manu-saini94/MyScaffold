@@ -1,0 +1,91 @@
+{
+  "id": "midnight-roses",
+  "name": "Midnight Roses",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fbf1f3",
+        "bgAlt": "#f5e0e5",
+        "surface": "#fffafb",
+        "accent": "#9d1b3f",
+        "accent2": "#5d3a86",
+        "text": "#33101b",
+        "glow": "#c22d55"
+      },
+      "dark": {
+        "bg": "#13080f",
+        "bgAlt": "#1d0c16",
+        "surface": "#260f1c",
+        "accent": "#ff7f9c",
+        "accent2": "#d3a6e8",
+        "text": "#fbe9ee",
+        "glow": "#d8365f"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#fffafb",
+              "at": 0
+            },
+            {
+              "color": "#fbf1f3",
+              "at": 55
+            },
+            {
+              "color": "#f5e0e5",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#260f1c",
+              "at": 0
+            },
+            {
+              "color": "#13080f",
+              "at": 55
+            },
+            {
+              "color": "#0a0409",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "petals",
+      "density": 0.35,
+      "speed": 0.25,
+      "color": {
+        "light": "#c22d55",
+        "dark": "#a8203f"
+      }
+    },
+    "overlays": [
+      {
+        "fx": "vignette",
+        "intensity": 0.25
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-hearts",
+    "defaultTransition": "letter-reveal",
+    "defaultTransitionMs": 1400,
+    "motion": "medium",
+    "frame": "rose-garden"
+  }
+}

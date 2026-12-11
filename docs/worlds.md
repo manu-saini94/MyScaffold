@@ -7,9 +7,8 @@ pick any world. Approved plan: `docs/worlds-plan.md`. Code: `frontend/src/featur
 
 `VITE_FEATURE_WORLDS` (documented in `frontend/.env.example`, default off). Only the string `true` turns it on.
 
-- Off: no `/journey` route, no home link, no extra chunk (the router reads the flag inline,
-  so the build drops the lazy imports).
-- On: `/journey` (lazy chunk) and the small "Enter our worlds" link under "Play our story" on the home.
+- Off: no `/journey` route and no extra chunk (the router reads the flag inline, so the build drops the lazy imports).
+- On: `/journey` (lazy chunk). The home does not link to it (removed 2026-12-10); open the address directly.
 - The transition playground moved to the admin-only `/playground` (Our World Phase 6); `/worlds-playground` redirects there.
 
 To try it locally: `VITE_FEATURE_WORLDS=true npx vite`, or put `VITE_FEATURE_WORLDS=true` in

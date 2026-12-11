@@ -122,6 +122,36 @@ class AdminSettingsApiTest {
     }
 
     @Test
+    void soundSettingsHaveDefaultsAndCanBeChanged() throws Exception {
+        JsonNode before = getSettings();
+        assertThat(before.get("hoverSound").asText()).isEqualTo("fairy-sparkle");
+        assertThat(before.get("clickSound").asText()).isEqualTo("music-box");
+        assertThat(before.get("soundVolume").asInt()).isEqualTo(40);
+
+        mvc.perform(csrfPut(mvc, "/api/admin/settings",
+                        "{\"hoverSound\":\"off\",\"clickSound\":\"soft-kiss\",\"soundVolume\":0}").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hoverSound").value("off"))
+                .andExpect(jsonPath("$.clickSound").value("soft-kiss"))
+                .andExpect(jsonPath("$.soundVolume").value(0));
+        mvc.perform(get("/api/experience").with(admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.sounds.hover").value("off"))
+                .andExpect(jsonPath("$.sounds.click").value("soft-kiss"))
+                .andExpect(jsonPath("$.sounds.volume").value(0));
+    }
+
+    @Test
+    void soundSettingsOutsideTheirListOrRangeAreRejected() throws Exception {
+        for (String[] bad : new String[][] {{"hoverSound", "\"trumpet\""}, {"hoverSound", "1"}, {"clickSound", "null"},
+                {"clickSound", "\"Off\""}, {"soundVolume", "-1"}, {"soundVolume", "101"}, {"soundVolume", "1.5"},
+                {"soundVolume", "\"50\""}, {"soundVolume", "4294967297"}}) {
+            mvc.perform(csrfPut(mvc, "/api/admin/settings", "{\"" + bad[0] + "\":" + bad[1] + "}").with(admin()))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[?(@.field=='" + bad[0] + "')]").exists());
+        }
+    }
+
+    @Test
     void invalidAnswersAreRejected() throws Exception {
         for (String body : new String[] {"{\"unlockAnswers\":[]}", "{\"unlockAnswers\":\"Sample\"}",
                 "{\"unlockAnswers\":[\"\"]}", "{\"unlockAnswers\":[1]}", "{\"unlockAnswers\":[\"abc\"]}",

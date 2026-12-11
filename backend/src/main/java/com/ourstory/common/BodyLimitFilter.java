@@ -15,6 +15,7 @@ import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -23,7 +24,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Caps request bodies by the bytes ACTUALLY read (so chunked uploads without Content-Length are limited too):
  * 4 KiB on the unauthenticated /api/auth/** and 1 MiB on /api/admin/**, except the video wallpaper upload
- * (POST /api/admin/videos exactly: 50 MiB; still ADMIN-only and CSRF-checked). A declared Content-Length over the
+ * (POST /api/admin/videos exactly: 50 MiB) and a chapter's video upload (POST
+ * /api/admin/worlds/{id}/videos: 500 MiB); both still ADMIN-only and CSRF-checked. A declared Content-Length over the
  * limit is refused before anything is read; otherwise the stream fails once the limit is exceeded. Both cases
  * answer 413 with a ProblemDetail body.
  */
@@ -32,7 +34,10 @@ public final class BodyLimitFilter extends OncePerRequestFilter {
     public static final long AUTH_LIMIT_BYTES = 4096;
     public static final long ADMIN_LIMIT_BYTES = 1024 * 1024;
     public static final long VIDEO_LIMIT_BYTES = 50L * 1024 * 1024;
+    public static final long CLIP_LIMIT_BYTES = 500L * 1024 * 1024;
     static final String VIDEO_UPLOAD_PATH = "/api/admin/videos";
+    private static final Pattern CLIP_UPLOAD_PATH =
+            Pattern.compile("/api/admin/worlds/[0-7][0-9A-HJKMNP-TV-Z]{25}/videos");
     private static final Set<String> BODY_METHODS = Set.of("POST", "PUT", "PATCH");
 
     private final ObjectMapper mapper;
@@ -51,6 +56,9 @@ public final class BodyLimitFilter extends OncePerRequestFilter {
         }
         if ("POST".equals(request.getMethod()) && VIDEO_UPLOAD_PATH.equals(path)) {
             return VIDEO_LIMIT_BYTES;
+        }
+        if ("POST".equals(request.getMethod()) && CLIP_UPLOAD_PATH.matcher(path).matches()) {
+            return CLIP_LIMIT_BYTES;
         }
         return path.startsWith("/api/admin/") ? ADMIN_LIMIT_BYTES : -1;
     }

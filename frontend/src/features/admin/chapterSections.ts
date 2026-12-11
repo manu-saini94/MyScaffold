@@ -23,6 +23,8 @@ const FIELD_SECTION: Record<Exclude<keyof WorldDraft, 'unlockAtSource'>, Section
   transitionMs: 'look',
   transitionEasing: 'look',
   wallpaper: 'look',
+  frame: 'look',
+  videoParticles: 'look',
   themeAccent: 'look',
   introText: 'story',
   outroText: 'story',

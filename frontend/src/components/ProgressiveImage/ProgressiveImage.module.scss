@@ -56,6 +56,23 @@
   }
 }
 
+// a video's poster says it can be played: a round badge with a triangle, over the picture
+.frame[data-video]::after {
+  content: '▶';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 22%, 3.5rem);
+  aspect-ratio: 1;
+  padding-left: 0.15em;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  color: var(--accent);
+  pointer-events: none;
+}
+
 .broken {
   position: absolute;
   inset: 0;

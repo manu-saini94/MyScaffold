@@ -1,10 +1,12 @@
 import type {
+  AdminClip,
   AdminLetter,
   AdminMe,
   AdminMoment,
   AdminSettings,
   AdminVideo,
   AdminWorld,
+  ClipCapabilities,
   ImportJob,
   LetterRequest,
   MediaPage,
@@ -14,12 +16,13 @@ import type {
   SettingsUpdate,
   WorldRequest,
 } from '../features/admin/types'
+import type { ClipEffects } from '../types/api'
 import { api } from './api'
 
 const tagged = api.enhanceEndpoints({
   addTagTypes: [
     'AdminMe', 'AdminMedia', 'AdminWorlds', 'AdminMoments', 'AdminLetters', 'AdminSettings', 'ImportJob', 'Theme', 'Layout',
-    'AdminVideos',
+    'AdminVideos', 'AdminClips',
   ],
 })
 
@@ -83,6 +86,44 @@ export const adminApi = tagged.injectEndpoints({
     deleteVideo: build.mutation<void, string>({
       query: (id) => ({ url: `/admin/videos/${encodeURIComponent(id)}`, method: 'DELETE' }),
       invalidatesTags: ['AdminVideos'],
+    }),
+
+    // Video memories (the upload itself is videoUpload.ts: it needs progress events)
+    clipCapabilities: build.query<ClipCapabilities, void>({
+      query: () => '/admin/clips/capabilities',
+    }),
+    listClips: build.query<AdminClip[], string>({
+      query: (worldId) => `/admin/worlds/${encodeURIComponent(worldId)}/videos`,
+      providesTags: (_r, _e, worldId) => [{ type: 'AdminClips', id: worldId }],
+    }),
+    setClipCaption: build.mutation<AdminClip, { worldId: string; id: string; caption: string }>({
+      query: ({ id, caption }) => ({ url: `/admin/clips/${encodeURIComponent(id)}`, method: 'PATCH', body: { caption } }),
+      invalidatesTags: (_r, _e, { worldId }) => [{ type: 'AdminClips', id: worldId }, ...VIEWER_TAGS],
+    }),
+    setClipEffects: build.mutation<AdminClip, { worldId: string; id: string; effects: ClipEffects }>({
+      query: ({ id, effects }) => ({ url: `/admin/clips/${encodeURIComponent(id)}/effects`, method: 'PUT', body: effects }),
+      invalidatesTags: (_r, _e, { worldId }) => [{ type: 'AdminClips', id: worldId }, ...VIEWER_TAGS],
+    }),
+    setClipPoster: build.mutation<AdminClip, { worldId: string; id: string; poster: Blob }>({
+      query: ({ id, poster }) => ({
+        url: `/admin/clips/${encodeURIComponent(id)}/poster`,
+        method: 'POST',
+        body: poster,
+        headers: { 'Content-Type': poster.type },
+      }),
+      invalidatesTags: (_r, _e, { worldId }) => [{ type: 'AdminClips', id: worldId }, ...VIEWER_TAGS],
+    }),
+    reorderClips: build.mutation<AdminClip[], { worldId: string; orderedIds: string[] }>({
+      query: ({ worldId, orderedIds }) => ({
+        url: `/admin/worlds/${encodeURIComponent(worldId)}/videos/order`,
+        method: 'PUT',
+        body: { orderedIds },
+      }),
+      invalidatesTags: (_r, _e, { worldId }) => [{ type: 'AdminClips', id: worldId }, ...VIEWER_TAGS],
+    }),
+    deleteClip: build.mutation<void, { worldId: string; id: string }>({
+      query: ({ id }) => ({ url: `/admin/clips/${encodeURIComponent(id)}`, method: 'DELETE' }),
+      invalidatesTags: (_r, _e, { worldId }) => [{ type: 'AdminClips', id: worldId }, 'AdminWorlds', ...VIEWER_TAGS],
     }),
 
     // Worlds
@@ -185,4 +226,11 @@ export const {
   useSetVideoPosterMutation,
   useRenameVideoMutation,
   useDeleteVideoMutation,
+  useClipCapabilitiesQuery,
+  useListClipsQuery,
+  useSetClipCaptionMutation,
+  useSetClipEffectsMutation,
+  useSetClipPosterMutation,
+  useReorderClipsMutation,
+  useDeleteClipMutation,
 } = adminApi

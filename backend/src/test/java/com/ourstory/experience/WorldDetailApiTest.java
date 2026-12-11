@@ -18,10 +18,10 @@ class WorldDetailApiTest extends ExperienceTestBase {
     private static final java.util.Set<String> OPEN = set("slug", "title", "subtitle", "tagline", "layout",
             "themeAccent", "locked", "introText", "outroText", "musicUrl", "nextSlug", "serverTime", "moments",
             "letters", "sceneTheme", "sceneLayout", "transitionIn", "transitionMs", "transitionEasing", "wallpaper",
-            "videos");
+            "frame", "videoParticles", "videos", "kind", "clips");
     private static final java.util.Set<String> LOCKED = set("slug", "title", "subtitle", "layout", "themeAccent",
             "locked", "unlockAt", "serverTime", "sceneTheme", "transitionIn", "transitionMs", "transitionEasing",
-            "wallpaper");
+            "wallpaper", "frame", "kind");
     // lat and lng (the map layout) are always sent, null when the moment has no coordinates
     private static final java.util.Set<String> MOMENT = set("id", "sortOrder", "caption", "note", "happenedOn",
             "place", "favourite", "media", "lat", "lng");

@@ -1,0 +1,89 @@
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: var(--space-5);
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+// a square the slots are placed in by percentage, so the whole flower scales together
+.flower {
+  position: relative;
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  list-style: none;
+}
+
+// a 28% square centred on its spot (index.tsx keeps the spots far enough apart)
+.slot {
+  position: absolute;
+  width: 28%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+
+  // the petal lies behind the photo, pointing at the middle; it cuts nothing
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -5% 0;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+    transform: rotate(var(--petal-turn, 0deg));
+  }
+
+  &[data-centre]::before {
+    inset: -4%;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 38%, var(--surface));
+    box-shadow: 0 0 28px 4px var(--glow);
+  }
+
+  &:focus-within,
+  &:hover {
+    z-index: 1;
+  }
+}
+
+// one photo alone is the whole flower
+.flower[data-single] .slot {
+  width: 70%;
+}
+
+.petal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.card {
+  @include photo-button;
+  @include card-hover;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  background: transparent;
+
+  > span {
+    @include card-shadow;
+  }
+}
+
+.caption {
+  @include caption-chip;
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.end {
+  grid-column: 1 / -1;
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

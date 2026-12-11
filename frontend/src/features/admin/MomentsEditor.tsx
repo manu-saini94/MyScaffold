@@ -21,6 +21,7 @@ import { CLEAN_MOMENTS, fromMedia, fromServer, move, sameMoments, toMomentInputs
 import { fieldErrors, readAdminProblem } from './problem'
 import { ProblemAlert } from './ui'
 import { mediaUrl } from '../../services/media'
+import { HeartGlyph } from '../../components/WorldIcon/WorldGlyph'
 import styles from './Admin.module.scss'
 import own from './ChapterEditor.module.scss'
 
@@ -118,35 +119,36 @@ function MomentRow({ item, index, count, errors, onChange, onMove, onRemove }: R
   const label = (text: string) => `${text} (photo ${index + 1})`
   return (
     <li ref={setNodeRef} className={own.moment} data-dragging={isDragging} style={{ transform: CSS.Transform.toString(transform), transition }}>
-      <img className={own.photo} src={mediaUrl(item.mediaId, 'thumb')} alt="" width={80} height={80} loading="lazy" />
-      <div className={own.momentBody}>
-        <div className={styles.field}>
+      <div className={own.momentLine}>
+        <button type="button" ref={setActivatorNodeRef} className={`${styles.btnGhost} ${own.iconButton} ${own.handle}`} aria-label={label('Drag to reorder')} title="Drag to reorder" {...attributes} {...listeners}>
+          ⠿
+        </button>
+        <img className={own.photo} src={mediaUrl(item.mediaId, 'thumb')} alt="" width={56} height={56} loading="lazy" />
+        <div className={`${styles.field} ${own.captionCell}`}>
           <label>
-            <Named text="Caption" index={index} />
-            <input type="text" value={item.caption} aria-invalid={Boolean(captionError)} onChange={(e) => onChange({ caption: e.target.value })} />
+            <span className={styles.visuallyHidden}>Caption (photo {index + 1})</span>
+            <input type="text" className={own.caption} placeholder="Caption" value={item.caption} aria-invalid={Boolean(captionError)} onChange={(e) => onChange({ caption: e.target.value })} />
           </label>
           {captionError && <span className={styles.fieldError}>{captionError}</span>}
         </div>
         <div className={own.momentTools}>
-          <button type="button" ref={setActivatorNodeRef} className={styles.btnGhost} aria-label={label('Drag to reorder')} {...attributes} {...listeners}>
-            Drag
+          <button type="button" className={`${styles.btnGhost} ${own.iconButton}`} aria-label={label('Move up')} title="Move up" disabled={index === 0} onClick={() => onMove(index - 1)}>
+            ↑
           </button>
-          <button type="button" className={styles.btnGhost} aria-label={label('Move up')} disabled={index === 0} onClick={() => onMove(index - 1)}>
-            Up
+          <button type="button" className={`${styles.btnGhost} ${own.iconButton}`} aria-label={label('Move down')} title="Move down" disabled={index === count - 1} onClick={() => onMove(index + 1)}>
+            ↓
           </button>
-          <button type="button" className={styles.btnGhost} aria-label={label('Move down')} disabled={index === count - 1} onClick={() => onMove(index + 1)}>
-            Down
-          </button>
-          <label className={own.check}>
+          <label className={`${own.check} ${own.favourite}`} title="Favourite">
             <input type="checkbox" checked={item.favourite} onChange={(e) => onChange({ favourite: e.target.checked })} />
-            <Named text="Favourite" index={index} />
+            <HeartGlyph className={own.heart} />
+            <span className={styles.visuallyHidden}>Favourite (photo {index + 1})</span>
           </label>
-          <button type="button" className={`${styles.btnDanger} ${own.pushEnd}`} aria-label={label('Remove')} onClick={onRemove}>
-            Remove
+          <button type="button" className={`${styles.btnDanger} ${own.iconButton}`} aria-label={label('Remove')} title="Remove" onClick={onRemove}>
+            ✕
           </button>
         </div>
-        <MomentDetails item={item} index={index} errors={errors} onChange={onChange} />
       </div>
+      <MomentDetails item={item} index={index} errors={errors} onChange={onChange} />
     </li>
   )
 }

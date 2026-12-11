@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -34,9 +35,15 @@ public class VideoStorage {
     private final Path root;
     private final long minFreeBytes;
 
+    @Autowired
     public VideoStorage(OurStoryProperties props) {
-        this.root = Path.of(props.dataDir(), "videos").toAbsolutePath().normalize();
-        this.minFreeBytes = props.importJob().minFreeBytes();
+        this(Path.of(props.dataDir(), "videos").toAbsolutePath().normalize(), props.importJob().minFreeBytes());
+    }
+
+    /** The same rules for another folder (video memories). */
+    VideoStorage(Path root, long minFreeBytes) {
+        this.root = root;
+        this.minFreeBytes = minFreeBytes;
     }
 
     /**

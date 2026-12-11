@@ -1,5 +1,6 @@
 package com.ourstory.content;
 
+import com.ourstory.admin.FrameChoice;
 import com.ourstory.admin.SceneDefinitions;
 import com.ourstory.admin.SceneDefinitions.EasingId;
 import com.ourstory.admin.SceneDefinitions.TransitionId;
@@ -66,10 +67,10 @@ public class WorldRepository {
                 INSERT INTO world (id, slug, title, subtitle, tagline, layout, cover_media_id, theme_accent,
                                    sort_order, unlock_at, intro_text, outro_text, music_url, published,
                                    created_at, updated_at, theme_id, layout_id, transition_in, transition_ms,
-                                   transition_easing, wallpaper)
+                                   transition_easing, wallpaper, frame, video_particles, kind)
                 VALUES (:id, :slug, :title, :subtitle, :tagline, :layout, :cover, :accent, :sort, :unlock,
                         :intro, :outro, :music, :published, :created, :updated, :themeId, :layoutId,
-                        :transitionIn, :transitionMs, :transitionEasing, :wallpaper)
+                        :transitionIn, :transitionMs, :transitionEasing, :wallpaper, :frame, :videoParticles, :kind)
                 """)
             .param("id", w.id()).param("slug", w.slug()).param("title", w.title())
             .param("subtitle", w.subtitle()).param("tagline", w.tagline()).param("layout", w.layout().name())
@@ -78,6 +79,7 @@ public class WorldRepository {
             .param("outro", w.outroText()).param("music", w.musicUrl()).param("published", w.published())
             .param("created", Times.toDb(w.createdAt())).param("updated", Times.toDb(w.updatedAt()))
             .params(sceneParams(w.scene()))
+            .param("kind", w.kind().name())
             .update();
     }
 
@@ -89,7 +91,8 @@ public class WorldRepository {
                        intro_text = :intro, outro_text = :outro, music_url = :music, published = :published,
                        updated_at = :updated, theme_id = :themeId, layout_id = :layoutId,
                        transition_in = :transitionIn, transition_ms = :transitionMs,
-                       transition_easing = :transitionEasing, wallpaper = :wallpaper
+                       transition_easing = :transitionEasing, wallpaper = :wallpaper, frame = :frame,
+                       video_particles = :videoParticles
                 WHERE id = :id
                 """)
             .param("id", w.id()).param("slug", w.slug()).param("title", w.title())
@@ -110,7 +113,8 @@ public class WorldRepository {
         return jdbc.sql("""
                 UPDATE world SET theme_id = :themeId, layout_id = :layoutId, transition_in = :transitionIn,
                        transition_ms = :transitionMs, transition_easing = :transitionEasing,
-                       wallpaper = :wallpaper, layout = :layout, updated_at = :updated
+                       wallpaper = :wallpaper, frame = :frame, video_particles = :videoParticles, layout = :layout,
+                       updated_at = :updated
                 WHERE id = :id
                 """)
             .param("id", id).param("layout", layout.name()).param("updated", Times.toDb(updated))
@@ -149,7 +153,10 @@ public class WorldRepository {
                         SceneDefinitions.fromWire(TransitionId.class, rs.getString("transition_in")),
                         (Integer) rs.getObject("transition_ms"),
                         SceneDefinitions.fromWire(EasingId.class, rs.getString("transition_easing")),
-                        WallpaperRef.ofStored(rs.getString("wallpaper"))));
+                        WallpaperRef.ofStored(rs.getString("wallpaper")),
+                        FrameChoice.ofStored(rs.getString("frame")),
+                        rs.getObject("video_particles", Boolean.class)),
+                WorldKind.valueOf(rs.getString("kind")));
     }
 
     private static Map<String, Object> sceneParams(ChapterScene scene) {
@@ -160,6 +167,8 @@ public class WorldRepository {
         params.put("transitionMs", scene.transitionMs());
         params.put("transitionEasing", SceneDefinitions.wire(scene.transitionEasing()));
         params.put("wallpaper", scene.wallpaper() == null ? null : scene.wallpaper().value());
+        params.put("frame", scene.frame() == null ? null : scene.frame().value());
+        params.put("videoParticles", scene.videoParticles());
         return params;
     }
 }

@@ -6,10 +6,11 @@ import java.time.Instant;
 public record World(String id, String slug, String title, String subtitle, String tagline, WorldLayout layout,
         String coverMediaId, String themeAccent, int sortOrder, Instant unlockAt, String introText,
         String outroText, String musicUrl, boolean published, Instant createdAt, Instant updatedAt,
-        ChapterScene scene) {
+        ChapterScene scene, WorldKind kind) {
 
     public World {
         scene = scene == null ? ChapterScene.NONE : scene;
+        kind = kind == null ? WorldKind.PHOTO : kind;
     }
 
     /** A world without scene settings. */
@@ -17,6 +18,7 @@ public record World(String id, String slug, String title, String subtitle, Strin
             String coverMediaId, String themeAccent, int sortOrder, Instant unlockAt, String introText,
             String outroText, String musicUrl, boolean published, Instant createdAt, Instant updatedAt) {
         this(id, slug, title, subtitle, tagline, layout, coverMediaId, themeAccent, sortOrder, unlockAt, introText,
-                outroText, musicUrl, published, createdAt, updatedAt, ChapterScene.NONE);
+                outroText, musicUrl, published, createdAt, updatedAt, ChapterScene.NONE,
+                WorldKind.PHOTO);
     }
 }

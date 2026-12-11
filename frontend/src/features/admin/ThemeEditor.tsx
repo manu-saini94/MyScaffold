@@ -13,6 +13,12 @@ import { ThemeBackgroundSection } from './themeSections/ThemeBackgroundSection'
 import { ThemeExtrasSection } from './themeSections/ThemeExtrasSection'
 import { modeName, ThemePaletteSection } from './themeSections/ThemePaletteSection'
 import { DefinitionErrors } from './sceneControls'
+import { applyBlockedReason } from './testMode/applyBlocked'
+import { DraftNotice } from './testMode/DraftNotice'
+import { FullScreenTest } from './testMode/FullScreenTest'
+import { TryFullScreenButton } from './testMode/TryFullScreenButton'
+import { parseKeptTheme } from './testMode/keptDrafts'
+import { sameData, usePersistTestDraft, useTestSession } from './testMode/useTestDraft'
 import { Field, ProblemAlert } from './ui'
 import type { AdminTheme } from './types'
 import { useAdminVideos } from './VideoWallpapers'
@@ -67,8 +73,12 @@ function SaveWarning({ warnings, onSave, onCancel }: { warnings: ContrastWarning
 
 /** Edits one custom theme: the form in sections, the contrast check, a live preview, and the Advanced JSON. */
 export function ThemeEditor({ theme }: { theme: AdminTheme }) {
-  const draft = useSceneDraft(themeDefinitionSchema, theme.definition)
-  const [name, setName] = useState(theme.name)
+  // what the draft started from: the theme as opened, then as the server stored each save
+  const [baseline, setBaseline] = useState(() => ({ name: theme.name, definition: theme.definition }))
+  const session = useTestSession('theme', theme.id, parseKeptTheme, baseline)
+  const draft = useSceneDraft(themeDefinitionSchema, session.restored?.definition ?? theme.definition)
+  const [name, setName] = useState(session.restored?.name ?? theme.name)
+  const { testing, setTesting } = session
   // the draft the warning was raised for: any later edit closes it (it would list stale colours)
   const [askedFor, setAskedFor] = useState<ThemeDefinition | null>(null)
   const [saved, setSaved] = useState<AdminTheme | null>(null)
@@ -86,17 +96,50 @@ export function ThemeEditor({ theme }: { theme: AdminTheme }) {
     // the dialog's "Save anyway" may outlive the state that allowed it
     if (blocked) return
     setSaved(null)
+    const sentText = draft.text
     try {
-      setSaved(await update({ id: theme.id, body: { name: name.trim(), definition: draft.value } }).unwrap())
+      const stored = await update({ id: theme.id, body: { name: name.trim(), definition: draft.value } }).unwrap()
+      setSaved(stored)
+      setBaseline({ name: stored.name, definition: stored.definition })
+      // the stored version becomes the draft, except where it was edited while the save was on its way
+      setName((current) => (current === name ? stored.name : current))
+      draft.settle(sentText, stored.definition)
+      session.dismissNotice()
     } catch {
       /* shown from saving.error */
     }
   }
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
+  const requestSave = () => {
     if (blocked) return
     if (report && report.warnings.length > 0) setAskedFor(draft.value)
     else void save()
+  }
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    requestSave()
+  }
+
+  // the unsaved draft is kept for the tab session while it differs from the saved theme (or the test is open)
+  const kept = useMemo(() => ({ name, definition: draft.value }), [name, draft.value])
+  const dirty = !sameData(kept, baseline)
+  usePersistTestDraft('theme', theme.id, kept, baseline, dirty, session)
+  // as the preview beside the form: a draft that does not pass its schema yet shows the saved theme
+  const trial = useMemo(
+    () => ({ theme: { id: theme.id, name: name.trim() || theme.name, definition: draft.valid ? draft.value : theme.definition } }),
+    [theme.id, theme.name, theme.definition, name, draft.value, draft.valid],
+  )
+  // Apply is Save: back in the editor, with the contrast question and any error where they always show
+  const apply = () => {
+    setTesting(false)
+    requestSave()
+  }
+  const discard = () => {
+    draft.replace(baseline.definition)
+    setName(baseline.name)
+    setAskedFor(null)
+    setSaved(null)
+    session.dismissNotice()
+    setTesting(false)
   }
   const cancel = () => {
     setAskedFor(null)
@@ -107,6 +150,7 @@ export function ThemeEditor({ theme }: { theme: AdminTheme }) {
     <form className={scenes.editor} onSubmit={submit} noValidate aria-label={`Edit theme ${theme.name}`}>
       <div className={scenes.form}>
         <h2>Edit: {theme.name}</h2>
+        <DraftNotice notice={session.notice} />
         <Field label="Name" error={server.name ?? (name.trim() ? undefined : 'A name is needed.')}>
           {(p) => <input {...p} type="text" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}
         </Field>
@@ -128,12 +172,26 @@ export function ThemeEditor({ theme }: { theme: AdminTheme }) {
           <button ref={saveButton} type="submit" className={styles.btn} disabled={blocked || saving.isLoading}>
             {saving.isLoading ? 'Saving...' : 'Save theme'}
           </button>
+          <TryFullScreenButton onClick={() => setTesting(true)} />
           <span role="status" className={saved ? styles.ok : undefined} data-testid="theme-save-status">
             {saved && 'Theme saved.'}
             {saved?.contrastWarnings && saved.contrastWarnings.length > 0 && ` The server confirms ${saved.contrastWarnings.length} adjusted colour(s).`}
           </span>
         </div>
       </div>
+      {testing && (
+        <FullScreenTest
+          title={`Theme: ${name.trim() || theme.name}`}
+          overrides={trial}
+          applyLabel="Apply: save this theme"
+          applyNote="Nothing is saved until you Apply. This look is on trial in every chapter."
+          applying={saving.isLoading}
+          applyBlocked={applyBlockedReason('theme', name, draft.valid, !!report?.unreadable)}
+          onApply={apply}
+          onDiscard={discard}
+          onBack={() => setTesting(false)}
+        />
+      )}
       <div className={scenes.aside}>
         <ContrastPanel report={report} />
         <ScenePreview label="Theme preview" scene={{ theme: draft.valid ? draft.value : theme.definition, layout: null, title: name || theme.name }} photos={photos} />

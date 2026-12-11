@@ -391,6 +391,40 @@ class VideoWallpaperApiTest extends ScenesTestBase {
         assertThat(home.getResponse().getContentAsString()).doesNotContain(id);
     }
 
+    /**
+     * Every video a chapter could show at once (its own wallpaper and its theme's background), under both frames: the
+     * locked chapter's responses name neither, so no video URL can be built from them.
+     */
+    @Test
+    void aLockedFramedChapterNeverNamesAVideo() throws Exception {
+        // dark tones: readable under the theme in both modes
+        String own = ready("#202020", "#202020", "#202020");
+        String themed = ready("#202020", "#202020", "#202020");
+        send(post("/api/admin/themes/minimal-blush/duplicate"), Map.of("id", "sea-live")).andExpect(status().isCreated());
+        send(put("/api/admin/themes/sea-live"), Map.of("name", "Sea", "definition", liveTheme("video:" + themed,
+                "video:" + themed).put("frame", "winter-rose"))).andExpect(status().isOk());
+        send(put("/api/admin/worlds/" + FIRST_WORLD), worldBody().put("themeId", "sea-live")
+                .put("wallpaper", "video:" + own).put("frame", "lotus-pond").put("published", true))
+                .andExpect(status().isOk());
+        lockFirstChapter();
+
+        for (String path : List.of("/api/worlds/" + FIRST_SLUG, "/api/experience")) {
+            String sent = mvc.perform(get(path).with(viewer())).andExpect(status().isOk()).andReturn().getResponse()
+                    .getContentAsString();
+            assertThat(sent).as(path).contains("winter-rose").doesNotContain(own, themed, "video:", "/video",
+                    "/poster");
+        }
+        mvc.perform(get("/api/worlds/" + FIRST_SLUG).with(viewer()))
+                .andExpect(jsonPath("$.locked").value(true))
+                .andExpect(jsonPath("$.wallpaper").isEmpty())
+                .andExpect(jsonPath("$.frame").value("lotus-pond"))
+                .andExpect(jsonPath("$.videos").doesNotExist());
+        for (String id : List.of(own, themed)) {
+            mvc.perform(get("/api/media/" + id + "/video").with(viewer())).andExpect(status().isNotFound());
+            mvc.perform(get("/api/media/" + id + "/poster").with(viewer())).andExpect(status().isNotFound());
+        }
+    }
+
     /** A chapter's own wallpaper replaces its theme's background: the theme's video is then not shown, nor served. */
     @Test
     void aThemesVideoUnderAChaptersOwnWallpaperIsNotServed() throws Exception {

@@ -1,0 +1,71 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+
+  @include up($bp-md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--layout-gap, 10px);
+}
+
+// flex-basis 0 and a grow of each photo's aspect: widths in proportion, so the heights come out equal
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap, 10px);
+}
+
+.item,
+.spare {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.item {
+  position: relative;
+}
+
+.card {
+  @include photo-button;
+  @include card-shadow;
+  @include card-hover;
+}
+
+.caption {
+  @include caption-chip;
+  position: absolute;
+  inset: auto 0.4rem 0.4rem;
+
+  [data-caption='overlay'] & {
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  [data-caption='overlay'] .card:hover &,
+  [data-caption='overlay'] .card:focus-visible & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    [data-caption='overlay'] & {
+      opacity: 1;
+    }
+  }
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

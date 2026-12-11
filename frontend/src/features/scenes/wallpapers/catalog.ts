@@ -333,3 +333,7 @@ export function wallpaperTones(id: WallpaperId, mode: Mode): string[] {
   const { top, centre, bottom } = WALLPAPERS[id].wash[mode]
   return [...new Set([top, centre, bottom])]
 }
+
+/** A chapter's way of taking its theme's frame off. Saying nothing keeps the theme's. */
+export const NO_FRAME = 'none'
+export type FrameChoice = WallpaperId | typeof NO_FRAME

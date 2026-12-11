@@ -69,14 +69,14 @@ describe('readOrbRing', () => {
   })
 
   it('every built-in theme reads fully, and no two of them make the same ring', () => {
-    expect(builtIns).toHaveLength(20)
+    expect(builtIns).toHaveLength(28)
     const rings = builtIns.map((t) => {
       const ring = readOrbRing(t, null)
       expect(Object.keys(ring.light ?? {}), t.id).toHaveLength(4)
       expect(Object.keys(ring.dark ?? {}), t.id).toHaveLength(4)
       return JSON.stringify(ring)
     })
-    expect(new Set(rings).size).toBe(20)
+    expect(new Set(rings).size).toBe(28)
   })
 
   it('reads a locked theme (definition only)', () => {

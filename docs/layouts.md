@@ -1,6 +1,6 @@
 # Chapter layouts
 
-How a chapter lays out its photos. There are 25 layouts. Each built-in is a JSON file in
+How a chapter lays out its photos. There are 31 layouts. Each built-in is a JSON file in
 `backend/src/main/resources/scenes/layouts/` (copied into the database on every start, read-only there). The code is
 in `frontend/src/features/scenes/layouts/` (`registry.ts`, `schema.ts`, one folder per new layout) and
 `frontend/src/worlds/` (the six original layouts).
@@ -21,8 +21,8 @@ in `frontend/src/features/scenes/layouts/` (`registry.ts`, `schema.ts`, one fold
 ```
 
 - `id`: kebab-case (`a-z`, `0-9`, hyphens), at most 64 characters. `name`: 1 to 80 characters.
-- `definition.layout`: which of the 25 layouts draws it (the table below).
-- `definition.mobileFallback` (optional): another of the 25, drawn instead on a phone. "Phone" means
+- `definition.layout`: which of the 31 layouts draws it (the table below).
+- `definition.mobileFallback` (optional): another of the 31, drawn instead on a phone. "Phone" means
   `(pointer: coarse), (max-width: 600px)` (`NARROW_QUERY`, `useNarrowViewport.ts`). The fallback draws with its own
   defaults, since the params were written for the main layout.
 - `definition.params` (optional): at most 24 keys, camelCase. Values are numbers, true/false, or short plain strings
@@ -47,7 +47,7 @@ in `frontend/src/features/scenes/layouts/` (`registry.ts`, `schema.ts`, one fold
 
 Not every layout reads every shared key: the "Built-in params" column shows the keys each built-in sets.
 
-## The 25 layouts
+## The 31 layouts
 
 "Own params" are the keys only that layout reads, with their limits. "Phone fallback" is the built-in's
 `mobileFallback`. A copy you make can name a different one, or none.
@@ -79,6 +79,12 @@ Not every layout reads every shared key: the "Built-in params" column shows the 
 | `clothesline` | Clothesline | gap 24, shadow soft, captionPosition below, captionStyle static, hoverEffect lift, entranceAnimation fade, perLine 4, swing 3 | `perLine` 2 to 8 (photos on a string; a phone hangs 2); `swing` 0 to 8 (degrees each photo sways, 0 hangs still) | none |
 | `calendar` | Calendar | gap 6, cardRadius 8, captionPosition hidden, hoverEffect zoom, entranceAnimation fade, weekStart sunday | `weekStart` `sunday`, `monday` | `timeline` |
 | `filmstrip-reel` | Filmstrip Reel | aspectRatio 3/2, gap 14, cardRadius 4, captionPosition below, captionStyle static, hoverEffect zoom, entranceAnimation fade, sprockets true, frameNumbers true | `sprockets`, `frameNumbers` true/false | none (a phone shows one frame, the next peeking in) |
+| `hero-spotlight` | Hero Spotlight | gap 10, cardRadius 14, shadow soft, captionPosition below, hoverEffect lift, entranceAnimation fade | none (`gap` spaces the thumbnails) | none |
+| `justified-rows` | Justified Rows | gap 10, cardRadius 6, shadow soft, captionPosition hidden, hoverEffect lift, entranceAnimation fade, rowHeight 240 | `rowHeight` 120 to 480 (px a row aims for) | none |
+| `mosaic-quilt` | Mosaic Quilt | columns 4, gap 8, cardRadius 8, captionPosition overlay, hoverEffect lift, entranceAnimation stagger, stitches true | `stitches` true/false (`columns` is for wide screens; under 820 px it shows 2) | none |
+| `flower-bloom` | Flower Bloom | cardRadius 10, shadow soft, captionPosition hidden, hoverEffect lift, entranceAnimation scale, petals 6 | `petals` 3 to 6 (most photos round a centre) | none |
+| `wave-ribbon` | Wave Ribbon | gap 8, cardRadius 14, shadow soft, captionPosition below, hoverEffect tilt, entranceAnimation rise, ribbon true | `ribbon` true/false | none |
+| `diary-pages` | Diary Pages | cardRadius 4, shadow soft, captionPosition below, hoverEffect none, entranceAnimation rise, perPage 2, ruled true | `perPage` 1 to 4; `ruled` true/false | none |
 
 ### Fallbacks inside a layout (any screen)
 - **heart-mosaic** draws `masonry` with fewer than `minPhotos` photos or more than 120.
@@ -117,6 +123,10 @@ Colours: the four use only theme tokens. The strips, prints and pegs are `--pape
 calendar's months are `--surface` cards with `--text`; the reel is `--night` with `--night-ink` text. Those are the
 pairs the theme engine checks at AA in every theme, light and dark.
 
+### The six of UX round 3
+All six show every photo whole. A `hoverEffect` of `zoom` on them lifts instead, because a zoom inside the frame
+would cut the edges. The Mosaic Quilt leaves cloth around a photo whose shape differs from its patch.
+
 ### The six original layouts
 A chapter saved before scene layouts has a `layout` value instead. It maps to: `POLAROID_TABLE` → `polaroid-scatter`,
 `FILM_STRIP` → `film-strip`, `MEMORY_WALL` → `gallery-wall`, `ENVELOPE` → `envelopes`, `CONSTELLATION` →
@@ -131,7 +141,7 @@ before. A chapter with neither draws `gallery-wall`.
     the card names those chapters).
 - The layout editor has "Layout", "Mobile fallback", a control for each of the layout's params, and "Advanced JSON".
   The "Layout preview" beside it shows the chapter with your library's photos ("Preview in theme" picks the theme).
-- A chapter picks its layout in the chapter editor (the "Scene layout" picker). The 25 are grouped by kind (Grids &
+- A chapter picks its layout in the chapter editor (the "Scene layout" picker). The 31 are grouped by kind (Grids &
   walls, Film & slideshow, Story, Playful, Maps & orbits), each with a one-line hint; a copy you made sits with the
   kind it copies and names it in its hint. Inside a group the order is the server's: the built-ins first, then your
   copies, each in alphabetical order of their ids. The Chapter preview beside the form draws the chosen layout. While one is

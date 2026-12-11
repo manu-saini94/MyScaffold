@@ -140,6 +140,7 @@ One call that paints the whole home screen.
   "tagline": "Love you till eternity and back",
   "specialDate": "2027-02-14",
   "easterEggNicknames": ["anvi"],
+  "sounds": { "hover": "fairy-sparkle", "click": "music-box", "volume": 40 },
   "profiles": [
     {"id": "her", "name": "Anvi", "role": "viewer"},
     {"id": "me",  "name": "Manu", "role": "decoy"}
@@ -165,7 +166,7 @@ One call that paints the whole home screen.
 
 Exact field sets (a test fails if anything else appears):
 
-- top level: `serverTime, appTitle, tagline, specialDate, easterEggNicknames, profiles, hero, worlds`,
+- top level: `serverTime, appTitle, tagline, specialDate, easterEggNicknames, sounds, profiles, hero, worlds`,
   plus `adminPreview` (always `true`, only for admins).
 - unlocked world: `slug, title, subtitle, tagline, layout, themeAccent, sortOrder, locked (false), momentCount, cover, previewMediaIds`.
   `cover` is `null` when the world has none. `previewMediaIds` holds at most 3 ids (first moments in display order).
@@ -196,7 +197,7 @@ Rules:
 
 - Unknown slug, and (for viewers) an unpublished world: `404` with an IDENTICAL body (no existence leak).
 - LOCKED world (viewers): `200`, teaser only:
-  `{"slug","title","subtitle","layout","themeAccent","locked":true,"unlockAt","serverTime","sceneTheme","transitionIn","transitionMs","transitionEasing","wallpaper"}`.
+  `{"slug","title","subtitle","layout","themeAccent","locked":true,"unlockAt","serverTime","sceneTheme","transitionIn","transitionMs","transitionEasing","wallpaper","frame"}`.
   Field set (locked): `slug, title, subtitle, layout, themeAccent, locked, unlockAt, serverTime, sceneTheme,
   transitionIn, transitionMs, transitionEasing, wallpaper`. `sceneTheme` is the LOOK of the chapter's theme only
   (`{"definition": {...}}`: no id, name, song or photo background; a `live` background of drawn wallpapers stays, it
@@ -232,7 +233,7 @@ Rules:
 }
 ```
 
-Field set (open): `slug, title, subtitle, tagline, layout, themeAccent, locked, introText, outroText, musicUrl, nextSlug, serverTime, moments, letters, sceneTheme, sceneLayout, transitionIn, transitionMs, transitionEasing, wallpaper, videos` (+ `adminPreview` for admins only when the world is locked or unpublished).
+Field set (open): `slug, title, subtitle, tagline, layout, themeAccent, locked, introText, outroText, musicUrl, nextSlug, serverTime, moments, letters, sceneTheme, sceneLayout, transitionIn, transitionMs, transitionEasing, wallpaper, frame, videoParticles, videos` (+ `adminPreview` for admins only when the world is locked or unpublished).
 
 - `sceneTheme` / `sceneLayout`: the chapter's RESOLVED scene theme and layout (`{id, name, definition}`), each `null`
   when the chapter has none (then `layout` applies, and the chapter looks as before).
@@ -243,6 +244,11 @@ Field set (open): `slug, title, subtitle, tagline, layout, themeAccent, locked, 
 - `wallpaper`: the chapter's live wallpaper (one of the 15 ids in `docs/wallpapers.md`, or `video:<id>` for an
   uploaded video), `null` when unset. It is UNRESOLVED like the transition: the client draws the theme with its
   background replaced by the wallpaper in both modes, or, with no theme, the plain look over the wallpaper.
+- `frame`: the chapter's own 4-edge frame (one of the 15 wallpaper ids, meaning that wallpaper's border, or `"none"`
+  to take the theme's frame off), or `null` to wear the theme's. It overrides `sceneTheme.definition.frame`. Sent for a
+  locked chapter too (the app's own drawing).
+- `videoParticles`: `true`/`false` when the chapter says whether particles fall over a video wallpaper, `null` to follow
+  `sceneTheme.definition.videoParticles` (absent there means no). Open chapters only: a locked one never gets a video.
 - `videos`: the uploaded videos the chapter shows (its own wallpaper and its theme's live background), each
   `{"id","width","height","tones":["#rrggbb","#rrggbb","#rrggbb"]}` (top, centre and bottom of the first frame, which
   the client counts in the contrast check through the veil). Empty when there are none.
@@ -255,7 +261,7 @@ Field set (open): `slug, title, subtitle, tagline, layout, themeAccent, locked, 
 - `revealTrigger`: `WORLD_OUTRO` (reveal after the outro) or `SEALED_ICON` (reveal by opening a sealed icon).
 - **Letter bodies are RAW markdown.** The server never renders HTML. The client MUST render it with a safe renderer
   (no raw HTML, no `innerHTML`/`dangerouslySetInnerHTML` with unsanitised output).
-- `musicUrl` is an `https` URL, a same-origin bundled song path (`/assets/music/<name>.mp3`, see 4.4), or `null`. Nullable fields: `subtitle, tagline, themeAccent, introText, outroText, musicUrl, nextSlug, caption, note, happenedOn, place, takenAt, lat, lng, sceneTheme, sceneLayout, transitionIn, transitionMs, transitionEasing, wallpaper`.
+- `musicUrl` is an `https` URL, a same-origin bundled song path (`/assets/music/<name>.mp3`, see 4.4), or `null`. Nullable fields: `subtitle, tagline, themeAccent, introText, outroText, musicUrl, nextSlug, caption, note, happenedOn, place, takenAt, lat, lng, sceneTheme, sceneLayout, transitionIn, transitionMs, transitionEasing, wallpaper, frame, videoParticles`.
 - ADMIN: locked or unpublished worlds come back in the open shape with `"adminPreview": true`; `locked` is `false`.
 
 ### 3.3 `GET /api/media/{id}/{size}`
@@ -274,6 +280,16 @@ Field set (open): `slug, title, subtitle, tagline, layout, themeAccent, locked, 
 Use `<img src="/api/media/{id}/thumb">` (cookie authenticated). Use `lqip` as the blur placeholder.
 
 ---
+
+### 3.5 Video chapters
+
+A chapter has a `kind`, `PHOTO` or `VIDEO`, on both experience cards and both world details. An open card of a video
+chapter also has `videoCount` (ready videos) and `previewClipIds` (up to 3 with a poster). An open world detail has
+`clips`: `[{id, caption, width, height, durationMs, hasAudio, hasPoster, effects}]` (`effects` as in 4.10), ready videos only, in display order. A
+locked chapter sends neither.
+
+`GET /api/media/clips/{id}/video` (single byte ranges) and `GET /api/media/clips/{id}/poster`. A viewer gets them only
+while the clip's chapter is published and open; otherwise 404, as for an unknown id.
 
 ## 4. Admin API (`/api/admin/**`: admin session; viewers get 403, anonymous 401; mutating calls need CSRF)
 
@@ -309,7 +325,7 @@ An uploaded video wallpaper and its poster (`docs/wallpapers.md`, "Your own vide
 - `DELETE /api/admin/media/{id}` -> `204` (row and files; its moments go with it; a cover is cleared; the id is also removed from the `heroMediaIds` setting). `404` unknown.
 
 ### 4.4 Worlds
-World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, coverMediaId, themeAccent, sortOrder, unlockAt, introText, outroText, musicUrl, published, momentCount, createdAt, updatedAt, themeId, layoutId, transitionIn, transitionMs, transitionEasing, wallpaper` (the scene settings are `null` when unset).
+World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, coverMediaId, themeAccent, sortOrder, unlockAt, introText, outroText, musicUrl, published, momentCount, createdAt, updatedAt, themeId, layoutId, transitionIn, transitionMs, transitionEasing, wallpaper, frame, videoParticles` (the scene settings are `null` when unset).
 
 - `GET /api/admin/worlds` -> list (all worlds, published or not, by sort order).
 - `GET /api/admin/worlds/{id}` -> one. `404` unknown.
@@ -329,7 +345,7 @@ World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, cov
   |---|---|---|---|
   | `published` | keeps the stored value | same as omitted (keeps) | sets it |
   | `unlockAt` | keeps the stored value | CLEARS it (always open) | sets it |
-  | `themeId`, `layoutId`, `transitionIn`, `transitionMs`, `transitionEasing`, `wallpaper` | keeps the stored value | CLEARS it | sets it |
+  | `themeId`, `layoutId`, `transitionIn`, `transitionMs`, `transitionEasing`, `wallpaper`, `frame`, `videoParticles` | keeps the stored value | CLEARS it | sets it |
 
   Every other field is replaced by what is sent (omitted = cleared). The scene settings are accepted on `POST` too.
   `wallpaper` is one of the 15 wallpaper ids (`docs/wallpapers.md`), by its exact name, or `video:<id>` with an
@@ -339,6 +355,10 @@ World object (`WorldResponse`): `id, slug, title, subtitle, tagline, layout, cov
   "wallpaper", ...}]`. A chapter whose theme cannot be read on its wallpaper's wash (a video: its tones through the
   veil), not even in black or white, is refused: `422 unreadable-palette` with `modes` and
   `errors: [{"field": "wallpaper", ...}]`. `404` when the world does not exist.
+  `frame` is one of the 15 wallpaper ids by its exact name (never a video) or `"none"`; anything else is
+  `400 validation-failed` with `field: "frame"` (the CHECK, V16, says the same). A theme's optional `definition.frame`
+  takes the 15 ids only (it has no frame by leaving the field out). A frame is not counted in the contrast check.
+  `videoParticles` is a boolean (V16); a theme's optional `definition.videoParticles` is too.
 - `DELETE /api/admin/worlds/{id}?confirm=true` -> `204`. Removes the world and its moments; its letters are KEPT with
   `worldId: null` (and are not shown to viewers). Without `confirm=true`: `400 confirmation-required`
   (`momentCount`, and a `detail` saying moments will be removed and letters kept). Unknown id `404`.
@@ -359,8 +379,9 @@ Letter: `{id, worldId (nullable), title (<=160), body (<=20000, raw markdown), r
   Letters without a `worldId` exist in the admin API but are not returned by the viewer API.
 
 ### 4.7 Settings
-- `GET /api/admin/settings` -> `{"appTitle","tagline","specialDate","herName","myName","easterEggNicknames":[],"heroMediaIds":[],"unlockQuestion","unlockAnswersConfigured":2}`. Answers and hashes are never returned.
-- `PUT /api/admin/settings` partial update of any of `appTitle, tagline, specialDate (YYYY-MM-DD), herName, myName, easterEggNicknames (<=10), heroMediaIds (<=10 ULIDs), unlockQuestion`, plus write-only `unlockAnswers` (1 to 10 strings; replaces all). Returns the same view as GET. Changing the question or answers to DIFFERENT values signs every viewer out; sending the same ones again changes nothing. `unlockAnswers` entries need at least 4 characters once case and spaces are ignored (max 100). `heroMediaIds` must be unique ids of existing photos. Unknown keys (including the removed `defaultTheme` and `defaultPalette`) and invalid values: `400` with the `errors` array (`field` is the setting name).
+- `GET /api/admin/settings` -> `{"appTitle","tagline","specialDate","herName","myName","easterEggNicknames":[],"heroMediaIds":[],"unlockQuestion","unlockAnswersConfigured":2,"requireQuestionAfterLogin":true,"hoverSound":"fairy-sparkle","clickSound":"music-box","soundVolume":40}`. Answers and hashes are never returned.
+- `PUT /api/admin/settings` partial update of any of `appTitle, tagline, specialDate (YYYY-MM-DD), herName, myName, easterEggNicknames (<=10), heroMediaIds (<=10 ULIDs), unlockQuestion, requireQuestionAfterLogin (boolean), hoverSound, clickSound, soundVolume (whole number 0 to 100)`, plus write-only `unlockAnswers` (1 to 10 strings; replaces all). Returns the same view as GET. Changing the question or answers to DIFFERENT values signs every viewer out; sending the same ones again changes nothing. `unlockAnswers` entries need at least 4 characters once case and spaces are ignored (max 100). `heroMediaIds` must be unique ids of existing photos. Unknown keys (including the removed `defaultTheme` and `defaultPalette`) and invalid values: `400` with the `errors` array (`field` is the setting name).
+- Sounds: `hoverSound` and `clickSound` are one of `fairy-sparkle, wind-chime, music-box, heartbeat, soft-kiss, off` (defaults `fairy-sparkle`, `music-box`; volume 40). They are synthesised in the browser (no audio files) and delivered to viewers as `sounds {hover, click, volume}` in `GET /api/experience` (3.1).
 - `POST /api/admin/settings/sign-out-everyone` -> `204`; every viewer cookie stops working (this is the revoke).
 - `POST /api/admin/auth/reset-rate-limits` -> `204`. Clears the per-client and global unlock failure counters (use after a lockout; otherwise it clears when the window slides).
 
@@ -390,13 +411,15 @@ responses have no `contrastWarnings` member.
   `POST /api/admin/config/import` refuses the same palettes as `400 validation-failed` at
   `themes[i].definition.palette.<mode>`.
 - Config export/import (`/api/admin/config/export`, `/api/admin/config/import`): each `chapters[]` entry carries
-  `slug, themeId, layoutId, transitionIn, transitionMs, transitionEasing, wallpaper`; an import refuses a chapter whose
+  `slug, themeId, layoutId, transitionIn, transitionMs, transitionEasing, wallpaper, frame, videoParticles` (a file
+  without `frame` or `videoParticles` clears it on every chapter it lists); an import refuses a chapter whose
   theme (from the file or stored) cannot be read on its wallpaper at `chapters[i].wallpaper`, and an imported theme
   that would leave a stored chapter (one the file does not list) unreadable over its wallpaper at
   `themes[i].definition`. A file exported before wallpapers has no `wallpaper` key: importing it clears the
   wallpaper of every chapter it lists. Videos are files and are NOT in the export: a `video:<id>` travels as that
   reference only, and an import refuses one this server does not have (`chapters[i].wallpaper`,
-  `themes[i].definition.background.value.<mode>`).
+  `themes[i].definition.background.value.<mode>`). A video chapter's look travels the same way; the file carries neither a chapter's
+  `kind` nor its videos.
 
 ### 4.9 Video wallpapers (`/api/admin/videos`)
 
@@ -421,6 +444,30 @@ responses have no `contrastWarnings` member.
   `usedBy: {"themes": [...], "chapters": [...]}` while a theme or a chapter shows it; `404` when unknown.
 
 ---
+
+### 4.10 Video memories
+
+`POST /api/admin/worlds` takes `kind` (`PHOTO` when omitted); it cannot change later (422 `kind-fixed`). World
+responses carry `kind` and `videoCount`. Moments on a video chapter, or videos on a photo chapter: 422
+`wrong-chapter-kind`.
+
+| Request | Body | Answer |
+|---|---|---|
+| `GET /clips/capabilities` | | `{conversion, maxBytes, maxSeconds, maxPerChapter}` |
+| `GET /worlds/{id}/videos` | | list of clips |
+| `POST /worlds/{id}/videos?caption=` | raw file, `video/*` or `application/octet-stream`, at most 500 MiB | 201 clip |
+| `PUT /worlds/{id}/videos/order` | `{orderedIds}` | list of clips |
+| `PATCH /clips/{id}` | `{caption}` (at most 200) | clip |
+| `PUT /clips/{id}/effects` | `{filter, transition, trimStartMs, trimEndMs}`: filter `NONE WARM COOL MONO SEPIA VIVID DREAM`, transition (into the next video) `CUT FADE SLIDE ZOOM WIPE`, end `null` = to the end, at least 1 s left. Applied by the browser; the file is unchanged. READY only (`409 video-not-ready`) | clip |
+| `POST /clips/{id}/poster` | JPEG or PNG | clip |
+| `DELETE /clips/{id}` | | 204 |
+
+A clip is `{id, caption, status, failure, width, height, durationMs, hasAudio, sizeBytes, hasPoster, sortOrder,
+createdAt}`. `status` is `PROCESSING`, `READY` or `FAILED` (`failure` says why); poll the list while any is
+`PROCESSING`. With ffmpeg the upload (MP4, MOV, MKV, WebM or AVI, at most 10 minutes) is converted to 720p H.264/AAC
+and only that copy is kept. Without it (`conversion: false`) only H.264 MP4 is accepted, kept as it is, `READY` at
+once and without a poster. Errors: 422 `unsupported-video` with `reason`, 422 `too-many-videos`, 409
+`upload-in-progress`, 413, 507 `disk-full`.
 
 ## 5. Frontend flow cheat sheet
 

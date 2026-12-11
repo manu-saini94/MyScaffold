@@ -3,6 +3,8 @@ import { legacyLayoutFor, REGISTERED_LAYOUT_IDS } from '../scenes/layouts/regist
 import type { ApiLayout } from '../../types/api'
 import { mediaUrl } from '../../services/media'
 import { useThemeLayers } from '../theme/useThemeLayers'
+import { NO_FRAME, WALLPAPERS } from '../scenes/wallpapers/catalog'
+import { FramePicker } from '../scenes/wallpapers/FramePicker'
 import { ChapterPreview } from './ChapterPreview'
 import { LayoutThumb } from './LayoutThumb'
 import { MediaGrid, PickTile } from './MediaGrid'
@@ -94,9 +96,13 @@ function LegacyLayout({ draft, errors, set }: SectionProps) {
   )
 }
 
+const frameName = (frame: WorldDraft['frame']): string =>
+  frame === '' ? "the theme's" : frame === NO_FRAME ? 'no frame' : WALLPAPERS[frame].label
+
 export function LookSection({ draft, errors, set, worldId }: SectionProps & { worldId?: string }) {
   const [previewing, setPreviewing] = useState(false)
   const [pickingWallpaper, setPickingWallpaper] = useState(false)
+  const [pickingFrame, setPickingFrame] = useState(false)
   const { mode } = useThemeLayers()
   // the uploaded videos' tones reach the chapter preview's colours too
   const videos = useAdminVideos()
@@ -125,6 +131,36 @@ export function LookSection({ draft, errors, set, worldId }: SectionProps & { wo
           {errors.wallpaper}
         </p>
       )}
+      <details className={`${admin.picker} ${admin.wide}`} onToggle={(e) => setPickingFrame(e.currentTarget.open)}>
+        <summary>
+          Frame: {frameName(draft.frame)}
+          <span className={admin.muted}> (a drawn border on all four edges, over the background)</span>
+        </summary>
+        {pickingFrame && (
+          <FramePicker
+            label="Frame"
+            mode={mode}
+            value={draft.frame}
+            noneLabel="The theme's frame, if any"
+            offLabel="No frame"
+            onChange={(id) => set('frame', id)}
+          />
+        )}
+      </details>
+      {errors.frame && (
+        <p className={`${admin.fieldError} ${admin.wide}`} role="alert">
+          {errors.frame}
+        </p>
+      )}
+      <Field label="Particles over a video wallpaper" error={errors.videoParticles} hint="Not drawn on phones or with reduced motion.">
+        {(p) => (
+          <select {...p} value={draft.videoParticles} onChange={(e) => set('videoParticles', e.target.value as WorldDraft['videoParticles'])}>
+            <option value="">As the theme says</option>
+            <option value="on">On</option>
+            <option value="off">Off</option>
+          </select>
+        )}
+      </Field>
       <Field label="Accent colour" error={errors.themeAccent} hint="Hex like #b3122f. Empty uses the theme colour.">
         {(p) => (
           <span className={admin.row}>
@@ -161,7 +197,12 @@ export function StorySection({ draft, errors, set }: SectionProps) {
   )
 }
 
-export function CoverSection({ draft, errors, set }: SectionProps) {
+interface CoverProps extends SectionProps {
+  /** A video chapter falls back to its clips' posters rather than its first photo. */
+  video?: boolean
+}
+
+export function CoverSection({ draft, errors, set, video = false }: CoverProps) {
   const [picking, setPicking] = useState(false)
   return (
     <div className={`${admin.field} ${styles.library}`}>
@@ -170,7 +211,7 @@ export function CoverSection({ draft, errors, set }: SectionProps) {
         {draft.coverMediaId ? (
           <img className={styles.photo} src={mediaUrl(draft.coverMediaId, 'thumb')} alt="Current cover" width={80} height={80} />
         ) : (
-          <span className={admin.muted}>No cover (the first photo is used).</span>
+          <span className={admin.muted}>{video ? "No cover (the videos' posters are used)." : 'No cover (the first photo is used).'}</span>
         )}
         <button type="button" className={admin.btnGhost} aria-expanded={picking} aria-describedby="cover-label" onClick={() => setPicking(!picking)}>
           {picking ? 'Close library' : 'Choose cover'}

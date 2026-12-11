@@ -58,10 +58,21 @@ class FakeXhr {
   }
 }
 
+/**
+ * Never reports anything on screen, so no tile builds its wallpaper. Without this, jsdom (no IntersectionObserver)
+ * draws all fifteen, and every role query walks them: past the 5s timeout in a full run. WallpaperPicker.test.tsx
+ * covers the tiles.
+ */
+class NothingOnScreen {
+  observe() {}
+  disconnect() {}
+}
+
 beforeEach(() => {
   window.matchMedia = vi.fn((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never
   FakeXhr.last = null
   vi.stubGlobal('XMLHttpRequest', FakeXhr)
+  vi.stubGlobal('IntersectionObserver', NothingOnScreen)
 })
 
 afterEach(() => {

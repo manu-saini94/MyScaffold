@@ -3,6 +3,8 @@ import type { ApiLayout } from '../../types/api'
 import { REGISTERED_LAYOUT_IDS } from '../scenes/layouts/registry'
 import type { LayoutKind } from '../scenes/layouts/schema'
 import { TRANSITION_MS_MAX, TRANSITION_MS_MIN, type EasingId, type SceneTransitionId } from '../scenes/theme/schema'
+import type { FrameChoice } from '../scenes/wallpapers/catalog'
+import { parseFrame } from '../scenes/wallpapers/chapterTheme'
 import { isWallpaperRef, type WallpaperRef } from '../scenes/wallpapers/videos'
 import type { AdminWorld, WorldRequest } from './types'
 
@@ -45,7 +47,17 @@ export interface WorldDraft {
   transitionEasing: EasingId | ''
   /** The chapter's live wallpaper; '' is none (the theme's background, or the plain look). */
   wallpaper: WallpaperRef | ''
+  /** The chapter's own frame; '' is the theme's, 'none' takes the theme's off. */
+  frame: FrameChoice | ''
+  /** Particles over a video wallpaper; '' is the theme's say. */
+  videoParticles: 'on' | 'off' | ''
 }
+
+/** The form's particles field as the API's value. */
+export const particlesChoice = (field: WorldDraft['videoParticles']): boolean | null => (field === '' ? null : field === 'on')
+
+const particlesField = (stored: boolean | null | undefined): WorldDraft['videoParticles'] =>
+  typeof stored === 'boolean' ? (stored ? 'on' : 'off') : ''
 
 export const EMPTY_DRAFT: WorldDraft = {
   title: '',
@@ -67,6 +79,8 @@ export const EMPTY_DRAFT: WorldDraft = {
   transitionMs: '',
   transitionEasing: '',
   wallpaper: '',
+  frame: '',
+  videoParticles: '',
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -107,12 +121,26 @@ export function draftFromWorld(world: AdminWorld): WorldDraft {
     transitionMs: world.transitionMs == null ? '' : String(world.transitionMs),
     transitionEasing: world.transitionEasing ?? '',
     wallpaper: isWallpaperRef(world.wallpaper) ? world.wallpaper : '',
+    frame: parseFrame(world.frame) ?? '',
+    videoParticles: particlesField(world.videoParticles),
   }
 }
 
 /** Whether two drafts hold the same values: how the editor knows there is something unsaved. */
 export function sameDraft(a: WorldDraft, b: WorldDraft): boolean {
   return (Object.keys(a) as (keyof WorldDraft)[]).every((key) => a[key] === b[key])
+}
+
+/**
+ * Whether two drafts would save the same chapter: trimming and the spelling of the unlock instant do not count, so a
+ * draft saved here matches the one read back from the server.
+ */
+export function sameSavedChapter(a: WorldDraft, b: WorldDraft): boolean {
+  const saved = (draft: WorldDraft) => {
+    const request = toWorldRequest(draft)
+    return JSON.stringify({ ...request, unlockAt: request.unlockAt && Date.parse(request.unlockAt) })
+  }
+  return saved(a) === saved(b)
 }
 
 /** datetime-local has minutes only: while the input still equals the loaded value, keep the original instant. */
@@ -147,6 +175,8 @@ export function toWorldRequest(draft: WorldDraft): WorldRequest {
     transitionMs: draft.transitionMs.trim() === '' ? null : Number(draft.transitionMs),
     transitionEasing: draft.transitionEasing || null,
     wallpaper: draft.wallpaper || null,
+    frame: draft.frame || null,
+    videoParticles: particlesChoice(draft.videoParticles),
   }
 }
 

@@ -4,7 +4,7 @@ import { contrastReport, type ContrastReport, type ModeReport } from './contrast
 import { sceneThemeSchema, themeDefinitionSchema, type ThemeDefinition } from './schema'
 import { rememberVideoTones } from '../wallpapers/videos'
 
-// backend/src/test/resources/contrast-parity.json holds this report for the 20 built-ins and for a few crafted themes
+// backend/src/test/resources/contrast-parity.json holds this report for the built-ins and for a few crafted themes
 // that reach the paths the built-ins never do. ThemeContrastTest pins the Java mirror to the same file, so the
 // server's check and the editor's cannot drift apart. Regenerate it with UPDATE_CONTRAST_PARITY=1 after a deliberate
 // change to readableText.ts (and port the change to ThemeContrast.java).
@@ -105,9 +105,19 @@ describe('contrast parity with the server', () => {
     writeFileSync(FILE, `${JSON.stringify({ themes: computed, synthetic, videos: VIDEOS }, null, 2)}\n`)
   }
 
-  it('covers the 20 built-ins, none unreadable', () => {
-    expect(Object.keys(computed)).toHaveLength(20)
+  it('covers the 28 built-ins, none unreadable', () => {
+    expect(Object.keys(computed)).toHaveLength(28)
     expect(Object.values(computed).filter((t) => t.unreadable)).toEqual([])
+  })
+
+  // the engine would repair a weak colour; a new built-in must not need repairing
+  it.each([
+    'royal-peacock', 'marigold-mandap', 'mehndi-night', 'lavender-dusk', 'emerald-forest', 'midnight-roses', 'desert-dunes',
+    'blue-pottery',
+  ])('%s: text, links, headings and buttons keep their own colours in light and dark', (id) => {
+    const report = contrastReport(builtIns().find((t) => t.id === id)!.definition)
+    expect(report.warnings.filter((w) => w.role !== 'muted')).toEqual([])
+    expect(report.unreadable).toBe(false)
   })
 
   it('the crafted themes are valid themes, and each reaches the path it was built for', () => {

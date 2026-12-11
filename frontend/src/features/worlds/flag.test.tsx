@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Hero } from '../launcher/Hero'
 
-// VITE_FEATURE_WORLDS gates the journey: off means no /journey and no home link. The admin playground (/playground)
+// VITE_FEATURE_WORLDS gates the /journey route only: the home never links to it. The admin playground (/playground)
 // is routed either way, and the old /worlds-playground only redirects to it.
 
 afterEach(() => {
@@ -41,10 +41,10 @@ describe('VITE_FEATURE_WORLDS', () => {
     expect(router.routes.find((r) => r.path === '/playground')?.caseSensitive).toBe(true)
   })
 
-  it('on: one link to /journey on the home; /journey routed in dev and prod', async () => {
+  it('on: still no link on the home, but /journey is routed in dev and prod', async () => {
     vi.stubEnv('VITE_FEATURE_WORLDS', 'true')
     hero()
-    expect(screen.getByRole('link', { name: /enter our worlds/i }).getAttribute('href')).toBe('/journey')
+    expect(screen.queryByRole('link', { name: /enter our worlds/i })).toBeNull()
 
     vi.stubEnv('DEV', true)
     expect(await routePaths()).toEqual(expect.arrayContaining(['/journey', '/playground']))

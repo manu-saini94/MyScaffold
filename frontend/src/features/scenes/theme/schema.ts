@@ -11,6 +11,7 @@
 import { z } from 'zod'
 import { isSongPath } from '../../../services/music'
 import { colorSchema, paramsSchema, sceneSchema } from '../schemaShared'
+import { WALLPAPER_IDS } from '../wallpapers/catalog'
 import { isWallpaperRef, type WallpaperRef } from '../wallpapers/videos'
 
 export const SCENE_AMBIENT_IDS = [
@@ -118,6 +119,10 @@ export const themeDefinitionSchema = z.strictObject({
   defaultTransition: z.enum(SCENE_TRANSITION_IDS),
   defaultTransitionMs: z.number().int().min(TRANSITION_MS_MIN).max(TRANSITION_MS_MAX).nullish(),
   motion: z.enum(MOTION_LEVELS),
+  /** A 4-edge frame over the background: a drawn wallpaper's border. A chapter's own frame overrides it. */
+  frame: z.enum(WALLPAPER_IDS).nullish(),
+  /** Particles fall over a video wallpaper; absent is off. A chapter's own setting overrides it. */
+  videoParticles: z.boolean().nullish(),
 })
 
 /** A theme with its id and name: a built-in file, or a chapter's resolved theme from the viewer API. */

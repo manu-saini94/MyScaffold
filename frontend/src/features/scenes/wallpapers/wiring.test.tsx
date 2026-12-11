@@ -62,11 +62,11 @@ describe('a chapter wallpaper', () => {
 
   it('a chapter wears its theme with the wallpaper in place, or the wallpaper alone over the plain look', () => {
     const raw = { id: 'aurora-night', name: 'Aurora', definition: AURORA }
-    expect(chapterLook(raw, 'lotus-pond')).toEqual({ theme: withWallpaper(AURORA, 'lotus-pond'), plainWallpaper: null })
-    expect(chapterLook(raw, null)).toEqual({ theme: AURORA, plainWallpaper: null })
-    expect(chapterLook(null, 'lotus-pond')).toEqual({ theme: null, plainWallpaper: 'lotus-pond' })
-    expect(chapterLook(null, 'nope')).toEqual({ theme: null, plainWallpaper: null })
-    expect(chapterLook({ junk: true }, null)).toEqual({ theme: null, plainWallpaper: null })
+    expect(chapterLook(raw, 'lotus-pond')).toEqual({ theme: withWallpaper(AURORA, 'lotus-pond'), plainWallpaper: null, plainFrame: null })
+    expect(chapterLook(raw, null)).toEqual({ theme: AURORA, plainWallpaper: null, plainFrame: null })
+    expect(chapterLook(null, 'lotus-pond')).toEqual({ theme: null, plainWallpaper: 'lotus-pond', plainFrame: null })
+    expect(chapterLook(null, 'nope')).toEqual({ theme: null, plainWallpaper: null, plainFrame: null })
+    expect(chapterLook({ junk: true }, null)).toEqual({ theme: null, plainWallpaper: null, plainFrame: null })
   })
 })
 

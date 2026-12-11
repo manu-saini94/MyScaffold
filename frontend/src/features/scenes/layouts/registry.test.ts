@@ -17,7 +17,7 @@ const scene = (layout: string, params?: Record<string, unknown> | null, mobileFa
 const world = (layout: string, sceneLayout?: SceneLayout | null) => ({ layout: layout as ApiLayout, sceneLayout })
 
 describe('scene layout registry', () => {
-  it('registers every one of the 25 layout kinds', () => {
+  it('registers every one of the 31 layout kinds', () => {
     expect([...REGISTERED_LAYOUT_IDS].sort()).toEqual([...LAYOUT_KINDS].sort())
     expect(DEFAULT_LAYOUT_ID).toBe('gallery-wall')
   })
@@ -159,7 +159,7 @@ describe('scene layout registry', () => {
     expect(resolveParams(coverflow, { angle: 30 }).angle).toBe(30)
   })
 
-  // it transforms all 25 layout chunks on first import: past vitest's 5s default when other files share the machine
+  // it transforms all 31 layout chunks on first import: past vitest's 5s default when other files share the machine
   it('each lazy layout resolves to a module with a default component', { timeout: 30_000 }, async () => {
     for (const id of REGISTERED_LAYOUT_IDS) {
       const mod = (await SCENE_LAYOUTS[id]!.load()) as { default: unknown }

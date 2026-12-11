@@ -13,14 +13,18 @@ import com.ourstory.content.LetterRepository;
 import com.ourstory.content.MomentRepository;
 import com.ourstory.content.MomentWithMedia;
 import com.ourstory.content.World;
+import com.ourstory.content.WorldKind;
 import com.ourstory.content.WorldRepository;
 import com.ourstory.experience.ExperienceDtos.ChapterVideo;
+import com.ourstory.experience.ExperienceDtos.ClipRef;
 import com.ourstory.experience.ExperienceDtos.LetterView;
 import com.ourstory.experience.ExperienceDtos.LockedWorldDetail;
 import com.ourstory.experience.ExperienceDtos.MomentMedia;
 import com.ourstory.experience.ExperienceDtos.MomentView;
 import com.ourstory.experience.ExperienceDtos.OpenWorldDetail;
 import com.ourstory.experience.ExperienceDtos.WorldDetail;
+import com.ourstory.video.Clip;
+import com.ourstory.video.ClipRepository;
 import com.ourstory.video.WallpaperVideo;
 import com.ourstory.video.WallpaperVideoRepository;
 import java.time.Clock;
@@ -46,10 +50,12 @@ public class WorldViewService {
     private final LetterRepository letters;
     private final SceneService scenes;
     private final WallpaperVideoRepository videos;
+    private final ClipRepository clips;
     private final Clock clock;
 
     public WorldViewService(WorldRepository worlds, MomentRepository moments, LetterRepository letters,
-            SceneService scenes, WallpaperVideoRepository videos, Clock clock) {
+            SceneService scenes, WallpaperVideoRepository videos, ClipRepository clips, Clock clock) {
+        this.clips = clips;
         this.videos = videos;
         this.worlds = worlds;
         this.moments = moments;
@@ -76,7 +82,7 @@ public class WorldViewService {
             return new LockedWorldDetail(world.slug(), world.title(), world.subtitle(), world.layout(),
                     world.themeAccent(), true, world.unlockAt(), now, SceneService.teaser(theme),
                     chapter.transitionIn(), chapter.transitionMs(), chapter.transitionEasing(),
-                    drawnOnly(chapter.wallpaper()));
+                    drawnOnly(chapter.wallpaper()), chapter.frame(), world.kind());
         }
         boolean preview = admin && (timeLocked || !world.published());
         return new OpenWorldDetail(world.slug(), world.title(), world.subtitle(), world.tagline(), world.layout(),
@@ -86,7 +92,18 @@ public class WorldViewService {
                 letters.findByWorld(world.id()).stream().map(WorldViewService::letter).toList(),
                 preview ? Boolean.TRUE : null, theme, scene(SceneKind.LAYOUT, chapter.layoutId()),
                 chapter.transitionIn(), chapter.transitionMs(), chapter.transitionEasing(), chapter.wallpaper(),
-                videos(theme, chapter.wallpaper()));
+                chapter.frame(), chapter.videoParticles(), videos(theme, chapter.wallpaper()), world.kind(),
+                clips(world));
+    }
+
+    /** A video chapter's ready videos in display order; a photo chapter has none (no query then). */
+    private List<ClipRef> clips(World world) {
+        if (world.kind() != WorldKind.VIDEO) {
+            return List.of();
+        }
+        return clips.findByWorld(world.id()).stream().filter(c -> c.status() == Clip.Status.READY)
+                .map(c -> new ClipRef(c.id(), c.caption(), c.width(), c.height(), c.durationMs(), c.hasAudio(),
+                        c.posterType() != null, c.effects())).toList();
     }
 
     /** A locked chapter's wallpaper: a drawn one is the app's own look; an uploaded video is never sent. */

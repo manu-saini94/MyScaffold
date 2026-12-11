@@ -15,13 +15,18 @@ import { calendarParams, CALENDAR_DEFAULTS } from './calendar/params'
 import { cardStackParams, CARD_STACK_DEFAULTS } from './card-stack/params'
 import { clotheslineParams, CLOTHESLINE_DEFAULTS } from './clothesline/params'
 import { coverflowParams, COVERFLOW_DEFAULTS } from './coverflow/params'
+import { diaryPagesParams, DIARY_PAGES_DEFAULTS } from './diary-pages/params'
 import { filmstripReelParams, FILMSTRIP_REEL_DEFAULTS } from './filmstrip-reel/params'
+import { flowerBloomParams, FLOWER_BLOOM_DEFAULTS } from './flower-bloom/params'
 import { heartMosaicParams, HEART_MOSAIC_DEFAULTS } from './heart-mosaic/params'
+import { heroSpotlightParams, HERO_SPOTLIGHT_DEFAULTS } from './hero-spotlight/params'
+import { justifiedRowsParams, JUSTIFIED_ROWS_DEFAULTS } from './justified-rows/params'
 import { kenBurnsParams, KEN_BURNS_DEFAULTS } from './ken-burns/params'
 import { letterboxParams, LETTERBOX_DEFAULTS } from './letterbox/params'
 import { magazineParams, MAGAZINE_DEFAULTS } from './magazine/params'
 import { mapJourneyParams, MAP_JOURNEY_DEFAULTS } from './map-journey/params'
 import { masonryParams, MASONRY_DEFAULTS } from './masonry/params'
+import { mosaicQuiltParams, MOSAIC_QUILT_DEFAULTS } from './mosaic-quilt/params'
 import { netflixRowsParams, NETFLIX_ROWS_DEFAULTS } from './netflix-rows/params'
 import { orbitParams, ORBIT_DEFAULTS } from './orbit/params'
 import { parallaxScrollParams, PARALLAX_SCROLL_DEFAULTS } from './parallax-scroll/params'
@@ -44,6 +49,7 @@ import type { LayoutKind, LayoutParams, SceneLayout } from './schema'
 import { scrapbookParams, SCRAPBOOK_DEFAULTS } from './scrapbook/params'
 import { splitStoryParams, SPLIT_STORY_DEFAULTS } from './split-story/params'
 import { timelineParams, TIMELINE_DEFAULTS } from './timeline/params'
+import { waveRibbonParams, WAVE_RIBBON_DEFAULTS } from './wave-ribbon/params'
 
 /**
  * What a scene layout gets: the world shell's props plus its validated params, defaults filled in, and `paused`: true
@@ -127,6 +133,12 @@ const ENTRIES: readonly LayoutEntry[] = [
   sceneEntry('clothesline', () => import('./clothesline/index'), clotheslineParams, CLOTHESLINE_DEFAULTS),
   sceneEntry('calendar', () => import('./calendar/index'), calendarParams, CALENDAR_DEFAULTS, 'timeline'),
   sceneEntry('filmstrip-reel', () => import('./filmstrip-reel/index'), filmstripReelParams, FILMSTRIP_REEL_DEFAULTS),
+  sceneEntry('hero-spotlight', () => import('./hero-spotlight/index'), heroSpotlightParams, HERO_SPOTLIGHT_DEFAULTS),
+  sceneEntry('justified-rows', () => import('./justified-rows/index'), justifiedRowsParams, JUSTIFIED_ROWS_DEFAULTS),
+  sceneEntry('mosaic-quilt', () => import('./mosaic-quilt/index'), mosaicQuiltParams, MOSAIC_QUILT_DEFAULTS),
+  sceneEntry('flower-bloom', () => import('./flower-bloom/index'), flowerBloomParams, FLOWER_BLOOM_DEFAULTS),
+  sceneEntry('wave-ribbon', () => import('./wave-ribbon/index'), waveRibbonParams, WAVE_RIBBON_DEFAULTS),
+  sceneEntry('diary-pages', () => import('./diary-pages/index'), diaryPagesParams, DIARY_PAGES_DEFAULTS),
 ]
 
 export const SCENE_LAYOUTS: Readonly<Partial<Record<LayoutKind, LayoutEntry>>> = Object.fromEntries(ENTRIES.map((e) => [e.id, e]))

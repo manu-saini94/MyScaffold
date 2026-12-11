@@ -26,28 +26,28 @@ export function WorldsPage() {
   return (
     <section className={styles.page} aria-labelledby="worlds-h">
       <h1 id="worlds-h">Chapters</h1>
-      <div className={styles.split}>
+      <div className={`${styles.split} ${own.chapterSplit}`}>
         <nav aria-label="Chapters" className={own.chapterList}>
           <NavLink to="/admin/worlds/new" className={styles.btn} end>
             New chapter
           </NavLink>
           <ProblemAlert error={error ?? reordering.error} />
-          <ul className={styles.list} style={{ marginTop: 'var(--space-3)' }}>
+          <ul className={own.chapterRows}>
             {worlds?.map((w, i) => (
-              <li key={w.id}>
-                <NavLink to={`/admin/worlds/${w.id}`} className={styles.listLink}>
-                  {w.title}
-                  <span className={styles.muted}>
-                    {' '}
+              <li key={w.id} className={own.chapterRow}>
+                <NavLink to={`/admin/worlds/${w.id}`} className={`${styles.listLink} ${own.chapterLink}`} title={w.title}>
+                  <span className={own.chapterName}>{w.title}</span>{' '}
+                  <span className={`${styles.muted} ${own.chapterMeta}`}>
                     {w.published ? '' : '(draft) '}
-                    {w.momentCount} photos
+                    {w.kind === 'VIDEO' ? (w.videoCount ?? 0) : w.momentCount}{' '}
+                    <span className={own.chapterUnit}>{w.kind === 'VIDEO' ? 'videos' : 'photos'}</span>
                   </span>
                 </NavLink>
-                <button type="button" className={styles.btnGhost} aria-label={`Move ${w.title} up`} disabled={i === 0 || reordering.isLoading} onClick={() => shift(i, i - 1)}>
-                  Up
+                <button type="button" className={styles.btnGhost} aria-label={`Move ${w.title} up`} title="Move up" disabled={i === 0 || reordering.isLoading} onClick={() => shift(i, i - 1)}>
+                  ↑
                 </button>
-                <button type="button" className={styles.btnGhost} aria-label={`Move ${w.title} down`} disabled={i === worlds.length - 1 || reordering.isLoading} onClick={() => shift(i, i + 1)}>
-                  Down
+                <button type="button" className={styles.btnGhost} aria-label={`Move ${w.title} down`} title="Move down" disabled={i === worlds.length - 1 || reordering.isLoading} onClick={() => shift(i, i + 1)}>
+                  ↓
                 </button>
               </li>
             ))}

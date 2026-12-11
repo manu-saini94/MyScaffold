@@ -1,0 +1,4 @@
+{
+  "filters": ["NONE", "WARM", "COOL", "MONO", "SEPIA", "VIVID", "DREAM"],
+  "transitions": ["CUT", "FADE", "SLIDE", "ZOOM", "WIPE"]
+}

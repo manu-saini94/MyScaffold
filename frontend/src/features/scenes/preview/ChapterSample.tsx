@@ -10,7 +10,8 @@ import { useSceneLayer } from '../sceneLayer'
 import { SceneScope } from '../theme/SceneScope'
 import type { ThemeDefinition } from '../theme/schema'
 import type { LayoutDefinition } from '../layouts/schema'
-import { withWallpaper } from '../wallpapers/chapterTheme'
+import type { FrameChoice } from '../wallpapers/catalog'
+import { drawnFrame, dressed } from '../wallpapers/chapterTheme'
 import type { WallpaperRef } from '../wallpapers/videos'
 import { WallpaperScope } from '../wallpapers/WallpaperScope'
 import { sampleWorld, type SamplePhoto } from './sampleChapter'
@@ -23,11 +24,16 @@ export interface PreviewScene {
   tagline?: string | null
   /** The chapter's own wallpaper: in place of the theme's background, or behind the plain look. */
   wallpaper?: WallpaperRef | null
+  /** The chapter's own frame: in place of the theme's, or 'none' to take it off. */
+  frame?: FrameChoice | null
+  /** The chapter's say on particles over a video; unset is the theme's. */
+  videoParticles?: boolean | null
 }
 
-/** The theme a preview wears, its wallpaper in place (null: the plain look). */
+/** The theme a preview wears, its wallpaper and frame in place (null: the plain look). */
 export function previewTheme(scene: PreviewScene): ThemeDefinition | null {
-  return scene.theme && scene.wallpaper ? withWallpaper(scene.theme, scene.wallpaper) : scene.theme
+  const { theme, wallpaper = null, frame = null, videoParticles = null } = scene
+  return theme && dressed(theme, { wallpaper, frame, videoParticles })
 }
 
 interface ChapterSampleProps {
@@ -109,8 +115,8 @@ export function ChapterSample({ scene, photos, mode, withLayout = true, still = 
   }
   return (
     <PlainScope mode={mode}>
-      {scene.wallpaper ? (
-        <WallpaperScope id={scene.wallpaper} mode={mode} still={!animated}>
+      {scene.wallpaper || drawnFrame(scene.frame) ? (
+        <WallpaperScope id={scene.wallpaper ?? null} frame={drawnFrame(scene.frame)} particles={!!scene.videoParticles} mode={mode} still={!animated}>
           {content}
         </WallpaperScope>
       ) : (
@@ -125,7 +131,7 @@ export function ChapterSample({ scene, photos, mode, withLayout = true, still = 
  * set for that mode is written on this element (applyTokens, as on <html>), so a "Light" pane stays light while the
  * site toggle is dark.
  */
-function PlainScope({ mode, children }: { mode?: Mode; children: ReactNode }) {
+export function PlainScope({ mode, children }: { mode?: Mode; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const site = useThemeLayers()
   const shown = mode ?? site.mode

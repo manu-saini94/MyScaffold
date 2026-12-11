@@ -56,6 +56,11 @@
   z-index: 1;
 }
 
+// A chosen frame (FrameLayer.tsx): the same layer, see-through, over whatever is behind.
+.root.frameRoot {
+  background: none;
+}
+
 // While the wallpaper's own chunk loads: the wash (on .root) and a soft tint of its inks in the corners.
 .still {
   position: absolute;

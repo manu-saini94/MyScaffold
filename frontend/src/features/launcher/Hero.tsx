@@ -41,11 +41,6 @@ export function Hero({ title, tagline }: { title: string | null; tagline: string
         </svg>
         Play our story
       </Link>
-      {import.meta.env.VITE_FEATURE_WORLDS === 'true' && (
-        <Link to="/journey" className={styles.worlds}>
-          Enter our worlds <span aria-hidden="true">✨</span>
-        </Link>
-      )}
     </header>
   )
 }

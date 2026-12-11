@@ -1,0 +1,15 @@
+{
+  "id": "hero-spotlight",
+  "name": "Hero Spotlight",
+  "definition": {
+    "layout": "hero-spotlight",
+    "params": {
+      "gap": 10,
+      "cardRadius": 14,
+      "shadow": "soft",
+      "captionPosition": "below",
+      "hoverEffect": "lift",
+      "entranceAnimation": "fade"
+    }
+  }
+}

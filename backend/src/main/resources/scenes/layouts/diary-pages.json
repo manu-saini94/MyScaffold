@@ -1,0 +1,16 @@
+{
+  "id": "diary-pages",
+  "name": "Diary Pages",
+  "definition": {
+    "layout": "diary-pages",
+    "params": {
+      "cardRadius": 4,
+      "shadow": "soft",
+      "captionPosition": "below",
+      "hoverEffect": "none",
+      "entranceAnimation": "rise",
+      "perPage": 2,
+      "ruled": true
+    }
+  }
+}

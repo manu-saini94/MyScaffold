@@ -182,7 +182,7 @@ public class VideoService {
     }
 
     /** The type the bytes say (never the request's Content-Type): JPEG or PNG, or 400. */
-    private static String imageType(byte[] d) {
+    static String imageType(byte[] d) {
         if (d.length > 3 && (d[0] & 0xFF) == 0xFF && (d[1] & 0xFF) == 0xD8 && (d[2] & 0xFF) == 0xFF) {
             return "image/jpeg";
         }
@@ -193,7 +193,7 @@ public class VideoService {
     }
 
     /** Reads the size from the header before decoding anything, then decodes once to prove it is a picture. */
-    private static void requireImageWithin(byte[] data, int maxSide) throws IOException {
+    static void requireImageWithin(byte[] data, int maxSide) throws IOException {
         ApiException notAnImage = ApiException.badRequest("The poster must be a JPEG or PNG image");
         try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(in);

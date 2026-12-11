@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SignOutButton } from '../components/SignOutButton/SignOutButton'
+import { SoundToggle } from '../components/SoundToggle/SoundToggle'
 import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle'
 import { useGetAuthStatusQuery } from '../services/authApi'
 import styles from './Header.module.scss'
@@ -14,6 +15,7 @@ export function Header() {
           Admin
         </Link>
       )}
+      <SoundToggle />
       <ThemeToggle />
       <SignOutButton />
     </header>

@@ -238,8 +238,8 @@ $target: 2.75rem; // 44px: the smallest comfortable touch target
 
 // photos are never cropped: the whole picture, letterboxed in its square
 .photo {
-  width: 5rem;
-  height: 5rem;
+  width: 3.5rem;
+  height: 3.5rem;
   flex: none;
   object-fit: contain;
   border-radius: calc(var(--radius) / 2);
@@ -257,10 +257,9 @@ $target: 2.75rem; // 44px: the smallest comfortable touch target
 }
 
 .moment {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
   padding: var(--space-2);
   background: var(--bg);
@@ -273,28 +272,54 @@ $target: 2.75rem; // 44px: the smallest comfortable touch target
     z-index: var(--z-overlay);
   }
 
-  // narrow screens: the photo above, the fields get the full width
-  @media (max-width: 560px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
-.momentBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.momentTools {
+// handle, photo, caption and tools on one line; on a phone the tools move, together, under the caption
+.momentLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
-.pushEnd {
+.captionCell {
+  flex: 1 1 5rem;
+}
+
+.caption {
+  text-overflow: ellipsis;
+}
+
+.momentTools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
   margin-left: auto;
+}
+
+// an arrow or a cross in a square 44px button; the name is in aria-label
+.moment .iconButton {
+  flex: none;
+  width: $target;
+  padding: 0;
+}
+
+.moment .handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.favourite {
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+
+.heart {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
 }
 
 .details {
@@ -310,5 +335,62 @@ $target: 2.75rem; // 44px: the smallest comfortable touch target
 
   button {
     min-width: $target;
+  }
+}
+
+// the chapter column is a touch wider than the shared split, so a name keeps some room beside its two arrows
+.chapterSplit.chapterSplit {
+  @include up($bp-lg) {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+}
+
+.chapterRows {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+// one line at every width: the name takes what the count and the arrows leave
+.chapterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-1);
+  align-items: center;
+  min-width: 0;
+
+  button {
+    width: $target;
+    padding-inline: 0;
+  }
+}
+
+.chapterRow .chapterLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  container-type: inline-size;
+}
+
+.chapterName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapterMeta {
+  flex: none;
+  white-space: nowrap;
+}
+
+// a narrow row keeps the number and drops the word (screen readers still hear it)
+.chapterUnit {
+  @container (max-width: 17rem) {
+    @include visually-hidden;
   }
 }

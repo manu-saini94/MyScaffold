@@ -44,7 +44,8 @@ public class ChapterWallpapers {
         String id = wallpaper.value();
         return new ThemeDefinition(theme.palette(), new Background(BackgroundType.LIVE, new BackgroundValue(id, id), null),
                 theme.ambient(), theme.overlays(), theme.typography(), theme.cursor(), theme.audio(),
-                theme.defaultTransition(), theme.defaultTransitionMs(), theme.motion());
+                theme.defaultTransition(), theme.defaultTransitionMs(), theme.motion(), theme.frame(),
+                theme.videoParticles());
     }
 
     /**

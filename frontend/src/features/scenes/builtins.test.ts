@@ -19,16 +19,17 @@ const THEMES = files('themes')
 const LAYOUTS = files('layouts')
 
 describe('backend built-in scenes', () => {
-  it('ships the twenty themes and twenty-five layouts of the plans', () => {
+  it('ships the twenty-eight themes and thirty-one layouts of the plans', () => {
     expect(THEMES.map(([name]) => name.replace('.json', ''))).toEqual(
       [
         'twilight-blend', 'starlit-portal', 'floating-isles', 'firefly-forest', 'cotton-candy-sky', 'golden-hour',
         'love-letter', 'rose-petal-drift', 'aurora-night', 'moonlit-lake', 'sakura-breeze', 'monsoon-window',
         'festival-of-lights', 'vintage-film', 'ocean-sunset', 'winter-snowfall', 'nebula-dream', 'candlelight',
-        'paper-hearts', 'minimal-blush',
+        'paper-hearts', 'minimal-blush', 'royal-peacock', 'marigold-mandap', 'mehndi-night', 'lavender-dusk',
+        'emerald-forest', 'midnight-roses', 'desert-dunes', 'blue-pottery',
       ].sort(),
     )
-    expect(LAYOUTS).toHaveLength(25)
+    expect(LAYOUTS).toHaveLength(31)
   })
 
   it.each(THEMES)('%s parses with the zod theme schema, with a light and a dark look', (name, file) => {

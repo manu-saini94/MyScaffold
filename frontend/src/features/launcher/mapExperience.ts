@@ -1,5 +1,6 @@
 import type { ApiLayout, WorldSummary } from '../../types/api'
 import type { World, WorldLayout } from '../../types/world'
+import { clipMediaId } from '../../services/media'
 import { readOrbRing } from './ringTheme'
 
 const LAYOUTS: Record<ApiLayout, WorldLayout> = {
@@ -44,6 +45,8 @@ export function mapExperienceWorlds(summaries: readonly WorldSummary[]): World[]
     .map((w, i) => {
       const fallback = FALLBACK_TINTS[hash(w.slug) % FALLBACK_TINTS.length]!
       const cover = w.locked ? null : w.cover
+      const kind = w.kind ?? 'PHOTO'
+      const video = kind === 'VIDEO'
       return {
         id: w.slug,
         chapter: i + 1,
@@ -53,11 +56,12 @@ export function mapExperienceWorlds(summaries: readonly WorldSummary[]): World[]
         layout: pickLayout(w.layout),
         tint: [colourOr(cover?.dominantColor, fallback[0]), colourOr(w.themeAccent, fallback[1])] as const,
         ring: readOrbRing(w.sceneTheme, w.themeAccent),
-        photoCount: w.locked ? 0 : w.momentCount,
+        kind,
+        photoCount: w.locked ? 0 : video ? (w.videoCount ?? 0) : w.momentCount,
         locked: w.locked,
         unlockAt: w.locked ? w.unlockAt : null,
         cover,
-        previewMediaIds: w.locked ? [] : w.previewMediaIds,
+        previewMediaIds: w.locked ? [] : video ? (w.previewClipIds ?? []).map(clipMediaId) : w.previewMediaIds,
       }
     })
 }

@@ -1,0 +1,16 @@
+{
+  "id": "mosaic-quilt",
+  "name": "Mosaic Quilt",
+  "definition": {
+    "layout": "mosaic-quilt",
+    "params": {
+      "columns": 4,
+      "gap": 8,
+      "cardRadius": 8,
+      "captionPosition": "overlay",
+      "hoverEffect": "lift",
+      "entranceAnimation": "stagger",
+      "stitches": true
+    }
+  }
+}

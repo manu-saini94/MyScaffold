@@ -1,5 +1,5 @@
 /**
- * How the admin pickers present the 25 layouts: grouped by kind, each with a readable label and a one-line hint.
+ * How the admin pickers present the 31 layouts: grouped by kind, each with a readable label and a one-line hint.
  * Pure data; catalog.test.ts checks that every layout kind sits in exactly one group.
  */
 import type { LayoutKind } from './schema'
@@ -35,6 +35,12 @@ const INFO: Record<LayoutKind, LayoutInfo> = {
   'map-journey': { label: 'Map journey', hint: 'Your trip drawn on a map, stop by stop' },
   orbit: { label: 'Orbit', hint: 'Photos circling the favourite in the middle' },
   constellation: { label: 'Constellation', hint: 'Photos as stars joined in the night sky' },
+  'hero-spotlight': { label: 'Hero spotlight', hint: 'One large photo, the rest as small ones' },
+  'justified-rows': { label: 'Justified rows', hint: 'Even rows filled edge to edge, nothing cut' },
+  'mosaic-quilt': { label: 'Mosaic quilt', hint: 'Photos on stitched patches of cloth' },
+  'flower-bloom': { label: 'Flower bloom', hint: 'Photos as the petals of flowers' },
+  'wave-ribbon': { label: 'Wave ribbon', hint: 'Photos swaying along a flowing ribbon' },
+  'diary-pages': { label: 'Diary pages', hint: 'Ruled pages with photos, dates and notes' },
 }
 
 export interface LayoutGroup {
@@ -43,13 +49,13 @@ export interface LayoutGroup {
 }
 
 export const LAYOUT_GROUPS: readonly LayoutGroup[] = [
-  { label: 'Grids & walls', kinds: ['masonry', 'gallery-wall', 'bento', 'heart-mosaic', 'calendar'] },
+  { label: 'Grids & walls', kinds: ['masonry', 'gallery-wall', 'bento', 'heart-mosaic', 'calendar', 'justified-rows', 'mosaic-quilt'] },
   {
     label: 'Film & slideshow',
-    kinds: ['film-strip', 'filmstrip-reel', 'ken-burns', 'letterbox', 'coverflow', 'card-stack', 'netflix-rows'],
+    kinds: ['film-strip', 'filmstrip-reel', 'ken-burns', 'letterbox', 'coverflow', 'card-stack', 'netflix-rows', 'hero-spotlight'],
   },
-  { label: 'Story', kinds: ['timeline', 'split-story', 'magazine', 'parallax-scroll', 'envelopes', 'postcards'] },
-  { label: 'Playful', kinds: ['polaroid-scatter', 'scrapbook', 'photo-booth', 'clothesline'] },
+  { label: 'Story', kinds: ['timeline', 'split-story', 'magazine', 'parallax-scroll', 'envelopes', 'postcards', 'wave-ribbon', 'diary-pages'] },
+  { label: 'Playful', kinds: ['polaroid-scatter', 'scrapbook', 'photo-booth', 'clothesline', 'flower-bloom'] },
   { label: 'Maps & orbits', kinds: ['map-journey', 'orbit', 'constellation'] },
 ]
 

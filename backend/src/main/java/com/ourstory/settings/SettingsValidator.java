@@ -27,6 +27,10 @@ public class SettingsValidator {
     static final int MAX_LIST = 10;
     static final int MAX_NICKNAME = 40;
     public static final String QUESTION_NAME = "unlockQuestion";
+    /** The sound presets the frontend can synthesise (pinned to it by sound-vocabulary.json). */
+    static final List<String> SOUNDS =
+            List.of("fairy-sparkle", "wind-chime", "music-box", "heartbeat", "soft-kiss", "off");
+    static final int MAX_VOLUME = 100;
 
     private final ObjectMapper mapper;
 
@@ -94,6 +98,8 @@ public class SettingsValidator {
             case SettingKeys.EASTER_EGG_NICKNAMES -> list(node, 1, MAX_NICKNAME, false);
             case SettingKeys.HERO_MEDIA_IDS -> list(node, 26, 26, true);
             case SettingKeys.REQUIRE_QUESTION_AFTER_LOGIN -> bool(node);
+            case SettingKeys.HOVER_SOUND, SettingKeys.CLICK_SOUND -> sound(node);
+            case SettingKeys.SOUND_VOLUME -> volume(node);
             default -> throw new IllegalArgumentException("Unknown setting");
         };
     }
@@ -118,6 +124,21 @@ public class SettingsValidator {
             throw new IllegalArgumentException("Must be true or false");
         }
         return Boolean.toString(node.booleanValue());
+    }
+
+    private static String sound(JsonNode node) {
+        if (node == null || !node.isTextual() || !SOUNDS.contains(node.asText())) {
+            throw new IllegalArgumentException("Must be one of " + String.join(", ", SOUNDS));
+        }
+        return node.asText();
+    }
+
+    private static String volume(JsonNode node) {
+        if (node == null || !node.isIntegralNumber() || !node.canConvertToInt()
+                || node.intValue() < 0 || node.intValue() > MAX_VOLUME) {
+            throw new IllegalArgumentException("Must be a whole number from 0 to " + MAX_VOLUME);
+        }
+        return Integer.toString(node.intValue());
     }
 
     private static String date(JsonNode node) {

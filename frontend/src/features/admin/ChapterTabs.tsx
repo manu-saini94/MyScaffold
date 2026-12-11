@@ -10,10 +10,12 @@ interface ChapterTabsProps {
   /** Problems per section, so one in a hidden section shows on its tab. */
   problems: Record<SectionId, number>
   onSelect: (id: SectionId) => void
+  /** A video chapter calls its photos tab "Videos". */
+  video?: boolean
 }
 
 /** The section tabs: arrow keys, Home and End move between them. */
-export function ChapterTabs({ current, problems, onSelect }: ChapterTabsProps) {
+export function ChapterTabs({ current, problems, onSelect, video = false }: ChapterTabsProps) {
   const list = useRef<HTMLDivElement>(null)
 
   const onKeyDown = (event: KeyboardEvent, index: number) => {
@@ -46,7 +48,7 @@ export function ChapterTabs({ current, problems, onSelect }: ChapterTabsProps) {
           onClick={() => onSelect(s.id)}
           onKeyDown={(e) => onKeyDown(e, index)}
         >
-          {s.label}
+          {video && s.id === 'photos' ? 'Videos' : s.label}
           {problems[s.id] > 0 && (
             <span className={styles.problemBadge}>
               {' '}

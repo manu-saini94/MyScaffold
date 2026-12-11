@@ -10,6 +10,8 @@ import { IntroCard } from './IntroCard'
 import { LayoutBoundary } from './LayoutBoundary'
 import { Outro } from './Outro'
 import { recordProgress } from '../../services/progress'
+import { clipMoments } from './clips'
+import { VideoPlayer } from './VideoPlayer'
 import styles from './World.module.scss'
 import { useSceneLayer } from '../scenes/sceneLayer'
 
@@ -19,25 +21,37 @@ export const STARTED_PROGRESS = 0.05
 const PHOTOS_SHARE = 0.95
 
 /**
- * An open world: intro card, then the lazy layout, then (once the layout reports the end) the outro. The layout is the
+ * An open world: intro card, then the lazy layout, then (once the layout reports the end) the outro. A video chapter
+ * draws its posters in the same layouts, and a tap opens the video player instead of the photo viewer. The layout is the
  * chapter's scene layout when the viewer has it, else the legacy `layout`, else gallery-wall (scenes/layouts/registry).
+ * `preview` is the admin's full-screen test: the chapter plays as it does for the viewer but records no viewing
+ * progress, and the outro leads nowhere (no next chapter, no way home).
  */
-export function OpenWorld({ world }: { world: OpenWorldDetail }) {
+export function OpenWorld({ world, preview = false }: { world: OpenWorldDetail; preview?: boolean }) {
   // the old chapter of a running transition pauses its layout like an open photo does
   const { headingId, paused: stagePaused } = useSceneLayer()
-  const { slug, moments } = world
+  const video = world.kind === 'VIDEO'
+  const shown = useMemo(() => (video ? { ...world, moments: clipMoments(world.clips ?? []) } : world), [world, video])
+  const { slug, moments } = shown
   const [phase, setPhase] = useState<'intro' | 'story'>('intro')
   const [finished, setFinished] = useState(false)
   const [photo, setPhoto] = useState<number | null>(null)
   const slides = useMemo(() => momentsToSlides(moments), [moments])
   const narrow = useNarrowViewport()
-  const layout = useMemo(() => resolveLayout(world, narrow), [world, narrow])
+  const layout = useMemo(() => resolveLayout(shown, narrow), [shown, narrow])
   const Layout = layout.entry.component
+
+  const record = useCallback(
+    (value: number) => {
+      if (!preview) recordProgress(slug, value)
+    },
+    [slug, preview],
+  )
 
   const startStory = useCallback(() => {
     setPhase('story')
-    recordProgress(slug, STARTED_PROGRESS)
-  }, [slug])
+    record(STARTED_PROGRESS)
+  }, [record])
 
   const onOpenPhoto = useCallback(
     (index: number) => {
@@ -48,15 +62,15 @@ export function OpenWorld({ world }: { world: OpenWorldDetail }) {
 
   const onViewPhoto = useCallback(
     (index: number) => {
-      recordProgress(slug, ((index + 1) / Math.max(1, moments.length)) * PHOTOS_SHARE)
+      record(((index + 1) / Math.max(1, moments.length)) * PHOTOS_SHARE)
     },
-    [slug, moments.length],
+    [record, moments.length],
   )
 
   const onFinished = useCallback(() => {
-    recordProgress(slug, 1)
+    record(1)
     setFinished(true)
-  }, [slug])
+  }, [record])
 
   return (
     <>
@@ -76,7 +90,7 @@ export function OpenWorld({ world }: { world: OpenWorldDetail }) {
               <Suspense fallback={<div className={styles.layoutLoading} aria-label="Loading photos" role="status" />}>
                 <Layout
                   key={layout.id}
-                  world={world}
+                  world={shown}
                   params={layout.params}
                   paused={photo !== null || stagePaused}
                   onFinished={onFinished}
@@ -86,12 +100,13 @@ export function OpenWorld({ world }: { world: OpenWorldDetail }) {
             </LayoutBoundary>
 
             <SealedLetters world={world} />
-            {finished && <Outro world={world} />}
+            {finished && <Outro world={world} preview={preview} />}
           </m.div>
         )}
       </AnimatePresence>
 
-      <Lightbox open={photo !== null} slides={slides} index={photo ?? 0} onClose={() => setPhoto(null)} onView={onViewPhoto} />
+      {!video && <Lightbox open={photo !== null} slides={slides} index={photo ?? 0} onClose={() => setPhoto(null)} onView={onViewPhoto} />}
+      {video && photo !== null && <VideoPlayer clips={world.clips ?? []} index={photo} onClose={() => setPhoto(null)} onView={onViewPhoto} />}
     </>
   )
 }

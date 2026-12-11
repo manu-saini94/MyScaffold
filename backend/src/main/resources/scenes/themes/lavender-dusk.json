@@ -1,0 +1,56 @@
+{
+  "id": "lavender-dusk",
+  "name": "Lavender Dusk",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f6f2fb",
+        "bgAlt": "#ebe3f6",
+        "surface": "#fdfbff",
+        "accent": "#6a3fa0",
+        "accent2": "#8f3b72",
+        "text": "#2a1c3f",
+        "glow": "#8d66c4"
+      },
+      "dark": {
+        "bg": "#17122a",
+        "bgAlt": "#1f1836",
+        "surface": "#261e40",
+        "accent": "#c3a6f5",
+        "accent2": "#f2a7c8",
+        "text": "#f0eafb",
+        "glow": "#a784e8"
+      }
+    },
+    "background": {
+      "type": "live",
+      "value": {
+        "light": "lavender-field",
+        "dark": "lavender-field"
+      }
+    },
+    "ambient": {
+      "layer": "dust",
+      "density": 0.3,
+      "speed": 0.15,
+      "color": {
+        "light": "#8d66c4",
+        "dark": "#d5c2ff"
+      }
+    },
+    "overlays": [
+      {
+        "fx": "bloom",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 500
+    },
+    "cursor": "glow",
+    "defaultTransition": "crossfade",
+    "defaultTransitionMs": 1100,
+    "motion": "low"
+  }
+}

@@ -18,12 +18,12 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 class ExperienceApiTest extends ExperienceTestBase {
 
     private static final java.util.Set<String> TOP = set("serverTime", "appTitle", "tagline",
-            "specialDate", "easterEggNicknames", "profiles", "hero", "worlds");
+            "specialDate", "easterEggNicknames", "sounds", "profiles", "hero", "worlds");
     private static final java.util.Set<String> OPEN_CARD = set("slug", "title", "subtitle", "tagline", "layout",
             "themeAccent", "sortOrder", "locked", "momentCount", "cover", "previewMediaIds", "sceneTheme",
-            "sceneLayout");
+            "sceneLayout", "kind", "videoCount", "previewClipIds");
     private static final java.util.Set<String> LOCKED_CARD = set("slug", "title", "subtitle", "layout",
-            "themeAccent", "sortOrder", "locked", "unlockAt", "sceneTheme");
+            "themeAccent", "sortOrder", "locked", "unlockAt", "sceneTheme", "kind");
     private static final java.util.Set<String> MEDIA_REF = set("mediaId", "width", "height", "lqip",
             "dominantColor");
 
@@ -42,6 +42,7 @@ class ExperienceApiTest extends ExperienceTestBase {
         assertThat(root.get("appTitle").asText()).isEqualTo(settings.appTitle());
         assertThat(root.get("specialDate").asText()).isEqualTo("2027-02-14");
         assertThat(root.get("easterEggNicknames")).hasSize(1);
+        assertThat(fields(root.get("sounds"))).isEqualTo(set("hover", "click", "volume"));
         assertThat(root.get("profiles").get(0).toString())
                 .isEqualTo("{\"id\":\"her\",\"name\":\"Anvi\",\"role\":\"viewer\"}");
         assertThat(root.get("profiles").get(1).toString())

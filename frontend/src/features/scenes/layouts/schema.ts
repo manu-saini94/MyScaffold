@@ -1,6 +1,6 @@
 /**
  * The layout schema: the owner's spec shape (docs/our-world-plan.md, Part C), mirroring com.ourstory.admin.
- * SceneDefinitions.LayoutDefinition on the server. A layout names one of the 25 presets, an optional preset to use on
+ * SceneDefinitions.LayoutDefinition on the server. A layout names one of the 31 presets, an optional preset to use on
  * small screens instead, and params: the owner's typed keys, plus any other key within the bounded-map rules.
  */
 import { z } from 'zod'
@@ -10,7 +10,8 @@ export const LAYOUT_KINDS = [
   'netflix-rows', 'ken-burns', 'masonry', 'polaroid-scatter', 'film-strip', 'timeline', 'scrapbook', 'coverflow',
   'split-story', 'card-stack', 'bento', 'heart-mosaic', 'constellation', 'parallax-scroll', 'magazine',
   'gallery-wall', 'map-journey', 'orbit', 'envelopes', 'letterbox', 'postcards', 'photo-booth', 'clothesline',
-  'calendar', 'filmstrip-reel',
+  'calendar', 'filmstrip-reel', 'hero-spotlight', 'justified-rows', 'mosaic-quilt', 'flower-bloom', 'wave-ribbon',
+  'diary-pages',
 ] as const
 
 /** The closed choices of the owner's typed layout params. */

@@ -254,7 +254,7 @@ public final class SceneDefinitions {
         @JsonProperty("conic") CONIC
     }
 
-    /** The 25 layout presets (Part C and the wallpapers plan); a custom layout is a copy of one of them with other params. */
+    /** The 31 layout presets (Part C, the wallpapers plan and UX round 3); a custom layout is a copy of one of them with other params. */
     public enum LayoutKind {
         @JsonProperty("netflix-rows") NETFLIX_ROWS,
         @JsonProperty("ken-burns") KEN_BURNS,
@@ -280,7 +280,13 @@ public final class SceneDefinitions {
         @JsonProperty("photo-booth") PHOTO_BOOTH,
         @JsonProperty("clothesline") CLOTHESLINE,
         @JsonProperty("calendar") CALENDAR,
-        @JsonProperty("filmstrip-reel") FILMSTRIP_REEL;
+        @JsonProperty("filmstrip-reel") FILMSTRIP_REEL,
+        @JsonProperty("hero-spotlight") HERO_SPOTLIGHT,
+        @JsonProperty("justified-rows") JUSTIFIED_ROWS,
+        @JsonProperty("mosaic-quilt") MOSAIC_QUILT,
+        @JsonProperty("flower-bloom") FLOWER_BLOOM,
+        @JsonProperty("wave-ribbon") WAVE_RIBBON,
+        @JsonProperty("diary-pages") DIARY_PAGES;
 
         /**
          * The world.layout value this preset draws for, for chapters that predate scene layouts (the frontend
@@ -316,7 +322,11 @@ public final class SceneDefinitions {
             @Valid Audio audio,
             @NotNull TransitionId defaultTransition,
             @Min(TRANSITION_MS_MIN) @Max(TRANSITION_MS_MAX) Integer defaultTransitionMs,
-            @NotNull MotionLevel motion) {
+            @NotNull MotionLevel motion,
+            // the 4-edge frame over the background: a drawn wallpaper's border; a chapter's own frame overrides it
+            WallpaperId frame,
+            // particles fall over a video wallpaper; absent is off, and a chapter's own setting overrides it
+            Boolean videoParticles) {
 
         @JsonIgnore
         @AssertTrue(message = "must not list the same effect twice")

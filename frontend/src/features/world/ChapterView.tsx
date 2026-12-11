@@ -1,7 +1,6 @@
 import { useGetWorldQuery } from '../../services/experienceApi'
-import { SceneScope } from '../scenes/theme/SceneScope'
 import { useChapterLook } from '../scenes/wallpapers/chapterTheme'
-import { WallpaperScope } from '../scenes/wallpapers/WallpaperScope'
+import { ChapterScope } from './ChapterScope'
 import { LockedTeaser } from './LockedTeaser'
 import { OpenWorld } from './OpenWorld'
 import styles from './World.module.scss'
@@ -11,7 +10,7 @@ import { useSceneLayer } from '../scenes/sceneLayer'
  * One chapter on the stage, driven by GET /api/worlds/{slug} (the cache entry the stage preloaded). Locked -> teaser
  * with a countdown that refetches at zero. Open -> intro, layout, outro. Other failures -> retry in place. A chapter
  * with a scene theme that parses renders inside its theme scope (its wallpaper, if any, in place of the theme's
- * background); without one it looks exactly as before, over its wallpaper if it has one.
+ * background, its frame over the theme's); without one it looks exactly as before, with its wallpaper and frame if set.
  * WorldRoute owns the redirect home for an unknown slug.
  */
 export function ChapterView({ slug }: { slug: string }) {
@@ -20,7 +19,8 @@ export function ChapterView({ slug }: { slug: string }) {
   const sceneTheme = data?.sceneTheme
   const wallpaper = data?.wallpaper
   const videos = data && !data.locked ? data.videos : undefined
-  const { theme, plainWallpaper } = useChapterLook(sceneTheme, wallpaper, videos)
+  const videoParticles = data && !data.locked ? data.videoParticles : undefined
+  const look = useChapterLook(sceneTheme, wallpaper, videos, data?.frame, videoParticles)
 
   let content
   if (data?.locked) {
@@ -48,6 +48,5 @@ export function ChapterView({ slug }: { slug: string }) {
       </div>
     )
   }
-  if (theme) return <SceneScope theme={theme}>{content}</SceneScope>
-  return plainWallpaper ? <WallpaperScope id={plainWallpaper}>{content}</WallpaperScope> : content
+  return <ChapterScope look={look}>{content}</ChapterScope>
 }

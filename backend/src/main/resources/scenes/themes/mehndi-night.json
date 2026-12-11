@@ -1,0 +1,91 @@
+{
+  "id": "mehndi-night",
+  "name": "Mehndi Night",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#f8f1e7",
+        "bgAlt": "#eee0cc",
+        "surface": "#fdf9f3",
+        "accent": "#7a3414",
+        "accent2": "#4d5b14",
+        "text": "#321a0e",
+        "glow": "#a35224"
+      },
+      "dark": {
+        "bg": "#150f0a",
+        "bgAlt": "#1f160e",
+        "surface": "#261b12",
+        "accent": "#e29a62",
+        "accent2": "#b9c46a",
+        "text": "#f5e9d9",
+        "glow": "#d98a4e"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 175,
+          "stops": [
+            {
+              "color": "#fdf9f3",
+              "at": 0
+            },
+            {
+              "color": "#f8f1e7",
+              "at": 55
+            },
+            {
+              "color": "#eee0cc",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 175,
+          "stops": [
+            {
+              "color": "#1f160e",
+              "at": 0
+            },
+            {
+              "color": "#150f0a",
+              "at": 55
+            },
+            {
+              "color": "#0f1710",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "fireflies",
+      "density": 0.35,
+      "speed": 0.25,
+      "color": {
+        "light": "#a35224",
+        "dark": "#e8b24a"
+      }
+    },
+    "overlays": [
+      {
+        "fx": "vignette",
+        "intensity": 0.22
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "glow",
+    "defaultTransition": "particle-dissolve",
+    "defaultTransitionMs": 1200,
+    "motion": "medium",
+    "frame": "jasmine-night"
+  }
+}

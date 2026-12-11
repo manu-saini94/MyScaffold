@@ -61,6 +61,8 @@ export interface SceneDraft<D> {
   valid: boolean
   edit: (path: readonly Key[], next: unknown) => void
   replace: (next: D) => void
+  /** `replace`, but only while the text is still `sentText`: a save's answer never overwrites later edits. */
+  settle: (sentText: string, saved: D) => void
   setText: (text: string) => void
 }
 
@@ -72,6 +74,10 @@ export function useSceneDraft<D>(schema: z.ZodType<D>, initial: D): SceneDraft<D
   const [state, setState] = useState(() => ({ value: initial, text: stringify(initial), jsonIssues: [] as DraftIssue[] }))
 
   const replace = useCallback((next: D) => setState({ value: next, text: stringify(next), jsonIssues: [] }), [])
+  const settle = useCallback(
+    (sentText: string, saved: D) => setState((s) => (s.text === sentText ? { value: saved, text: stringify(saved), jsonIssues: [] } : s)),
+    [],
+  )
   const edit = useCallback(
     (path: readonly Key[], next: unknown) =>
       setState((s) => {
@@ -101,6 +107,7 @@ export function useSceneDraft<D>(schema: z.ZodType<D>, initial: D): SceneDraft<D
     valid: state.jsonIssues.length === 0 && Object.keys(fieldErrors).length === 0,
     edit,
     replace,
+    settle,
     setText,
   }
 }

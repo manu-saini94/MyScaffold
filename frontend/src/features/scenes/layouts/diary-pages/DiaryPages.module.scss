@@ -1,0 +1,89 @@
+@use '../../../../styles/mixins' as *;
+@use '../shared/layout' as *;
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+}
+
+// a sheet on the theme's surface, with a margin line down its start side
+.page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-3) var(--space-3) var(--space-5);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px 14px 14px 6px;
+
+  @include card-shadow;
+
+  @include up($bp-sm) {
+    padding-inline: var(--space-6) var(--space-5);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--space-3);
+    width: 2px;
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  // faint enough to leave the text its contrast
+  &[data-ruled] {
+    background-image: repeating-linear-gradient(to bottom, transparent 0 2.1rem, var(--line) 2.1rem calc(2.1rem + 1px));
+  }
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.date {
+  @include caption-type;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.card {
+  @include photo-button;
+  @include card-hover;
+  background: transparent;
+}
+
+.words,
+.note {
+  @include caption-type;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  white-space: pre-line;
+}
+
+.number {
+  margin: 0;
+  text-align: end;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

@@ -34,7 +34,7 @@ export function makeChapterPreload(dispatch: AppDispatch, capMs = PRELOAD_CAP_MS
       const info: SceneInfo = {
         title: data.title,
         // the look the chapter will wear (its wallpaper in place), so the stage morphs toward the right colours
-        theme: chapterLook(data.sceneTheme, data.wallpaper).theme,
+        theme: chapterLook(data.sceneTheme, data.wallpaper, data.frame, data.locked ? null : data.videoParticles).theme,
         transitionIn: data.transitionIn ?? null,
         transitionMs: data.transitionMs ?? null,
         transitionEasing: data.transitionEasing ?? null,

@@ -54,6 +54,23 @@ shows nothing private. The chapter's `wallpaper` field travels in config export 
 wallpapers existed has no `wallpaper` key, and importing it clears the wallpaper of every chapter it lists (as any
 missing chapter setting is cleared).
 
+## Frames
+
+A theme or a chapter may also pick a **frame**: the 4-edge border of any of the 15, on its own, over whatever is
+behind (a video, another wallpaper, a gradient, a photo, the plain look) and under the words. The chapter's frame
+wins over the theme's, and a chapter may choose **No frame** to take the theme's off (leaving its frame unset keeps
+the theme's). Over a drawn wallpaper a frame takes the place of that wallpaper's own border; the falling layer stays.
+"No frame" does not strip a drawn wallpaper's own border: that is part of the wallpaper. A frame brings nothing that
+falls. It holds still under reduced motion and on a phone or slow device.
+
+## Particles over a video
+
+Off by default. A theme has the switch ("Let particles fall over a video wallpaper"), and a chapter may follow it, or
+turn it on or off for itself. What falls is the theme's own particle layer, in its colours and amount; where the theme's
+layer is not particles (aurora, clouds, none) or the chapter has no theme, rose petals. It is drawn like a wallpaper's
+falling layer: faint across the content column, held during a transition. Nothing falls under "reduce motion", on a
+phone, tablet, 4-core or data-saver device, or over a drawn wallpaper (which has its own).
+
 ## Your own videos
 
 Besides the 15 drawn wallpapers, the admin can upload a short MP4 and use it the same way, on a theme or on a chapter
@@ -108,7 +125,7 @@ colours are fixed; at that strength they read on any video, black or white (pinn
 column the video shows in full.
 
 **Playing.** `<video muted autoplay loop playsinline preload="metadata">` from our own origin (no blob: URLs, no
-MediaSource). It pauses in a hidden tab, while the page scrolls and while the chapter is leaving in a transition.
+MediaSource). It pauses in a hidden tab and while the chapter is leaving in a transition, never while the page scrolls.
 Under "reduce motion", on phones, tablets, 4-core devices and with the data saver on, only the poster shows (the video
 is never downloaded there).
 
@@ -137,7 +154,7 @@ A wallpaper is light by design. The knobs, all on by default:
 | Only the four corner clusters sway; the trails, sprays and hangs hold still | Fewer moving layers. |
 | The falling layer paints at most 30 frames a second, at a pixel ratio of 1 at most | Slow drift looks the same and costs half. |
 | Its particles are drawn in batches: one path per colour and opacity step | A frame costs a handful of canvas calls, however many particles. |
-| The corner sway and the falling layer hold where they are while the page scrolls, while the chapter is leaving in a transition, and in a hidden tab | Scrolling and transitions get the whole frame. |
+| The corner sway and the falling layer hold where they are while the chapter is leaving in a transition and in a hidden tab; scrolling does not hold them | Transitions get the whole frame. |
 | On a phone, tablet, 4-core or data-saver device there is no falling layer at all | The frame and the wash carry the wallpaper there. |
 | Under "reduce motion", and in an admin preview waiting for a live slot, the corners do not sway and the falling layer is one still frame (checked in a browser, not only in tests) | As the rest of the site. |
 

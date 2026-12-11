@@ -4,7 +4,7 @@
  */
 import type { SceneLayout } from '../features/scenes/layouts/schema'
 import type { EasingId, LockedSceneTheme, SceneTheme, SceneTransitionId } from '../features/scenes/theme/schema'
-import type { WallpaperId } from '../features/scenes/wallpapers/catalog'
+import type { FrameChoice, WallpaperId } from '../features/scenes/wallpapers/catalog'
 import type { WallpaperRef } from '../features/scenes/wallpapers/videos'
 
 export type ApiLayout = 'POLAROID_TABLE' | 'FILM_STRIP' | 'POSTCARDS' | 'MEMORY_WALL' | 'ENVELOPE' | 'CONSTELLATION'
@@ -15,6 +15,33 @@ export interface MediaRef {
   height: number | null
   lqip: string | null
   dominantColor: string | null
+}
+
+/** What a chapter holds: photos or uploaded videos. */
+export type ChapterKind = 'PHOTO' | 'VIDEO'
+
+/** One ready video of a video chapter (contract 3.5). */
+export type ClipFilter = 'NONE' | 'WARM' | 'COOL' | 'MONO' | 'SEPIA' | 'VIVID' | 'DREAM'
+export type ClipTransition = 'CUT' | 'FADE' | 'SLIDE' | 'ZOOM' | 'WIPE'
+
+/** How a video plays in its chapter's reel; `transition` leads into the next one. */
+export interface ClipEffects {
+  filter: ClipFilter
+  transition: ClipTransition
+  trimStartMs: number
+  trimEndMs: number | null
+}
+
+export interface ClipRef {
+  /** The server always sends it; optional so older fixtures stay valid. */
+  effects?: ClipEffects
+  id: string
+  caption: string | null
+  width: number
+  height: number
+  durationMs: number
+  hasAudio: boolean
+  hasPoster: boolean
 }
 
 export interface Profile {
@@ -32,6 +59,8 @@ interface WorldSummaryBase {
   /** World theme id (themes/registry WORLD_THEMES). Arrives with Phase F; absent means no world theme. */
   worldTheme?: string | null
   sortOrder: number
+  /** Optional so older fixtures stay valid: absent is PHOTO. */
+  kind?: ChapterKind
 }
 
 export interface OpenWorldSummary extends WorldSummaryBase {
@@ -40,6 +69,9 @@ export interface OpenWorldSummary extends WorldSummaryBase {
   momentCount: number
   cover: MediaRef | null
   previewMediaIds: string[]
+  /** Video chapters: how many videos are ready, and the first few with a poster. */
+  videoCount?: number
+  previewClipIds?: string[]
   /**
    * The chapter's resolved scene theme and layout (Our World Phase 2), null when unset (then `layout` applies). The
    * server always sends both; optional here so older fixtures stay valid.
@@ -58,12 +90,21 @@ export interface LockedWorldSummary extends WorldSummaryBase {
 
 export type WorldSummary = OpenWorldSummary | LockedWorldSummary
 
+/** Interface sounds chosen by the admin: preset ids (components/SoundEffects/soundEngine) and 0 to 100. */
+export interface ExperienceSounds {
+  hover: string
+  click: string
+  volume: number
+}
+
 export interface Experience {
   serverTime: string
   appTitle: string
   tagline: string | null
   specialDate: string | null
   easterEggNicknames: string[]
+  /** Always sent by the server; absent (an older server) is silence. */
+  sounds?: ExperienceSounds
   profiles: Profile[]
   hero: MediaRef[]
   worlds: WorldSummary[]
@@ -155,8 +196,15 @@ export interface OpenWorldDetail {
    * id, or `video:<id>` for an uploaded video.
    */
   wallpaper?: WallpaperRef | null
+  /** The chapter's own 4-edge frame or 'none', null when unset: it overrides the theme's `definition.frame`. */
+  frame?: FrameChoice | null
+  /** The chapter's say on particles over a video, null when unset: the theme's `definition.videoParticles`. */
+  videoParticles?: boolean | null
   /** The uploaded videos this chapter shows (its wallpaper, its theme's live background) and their sampled tones. */
   videos?: ChapterVideo[]
+  kind?: ChapterKind
+  /** A video chapter's ready videos, in display order. */
+  clips?: ClipRef[]
 }
 
 /** An uploaded video wallpaper of an open chapter; its bytes are /api/media/{id}/video and /api/media/{id}/poster. */
@@ -187,6 +235,9 @@ export interface LockedWorldDetail {
   transitionEasing?: EasingId | null
   /** See OpenWorldDetail.wallpaper: the app's own drawing, so the teaser shows it too (never an uploaded video). */
   wallpaper?: WallpaperId | null
+  /** See OpenWorldDetail.frame: the app's own drawing too. */
+  frame?: FrameChoice | null
+  kind?: ChapterKind
 }
 
 export type WorldDetail = OpenWorldDetail | LockedWorldDetail

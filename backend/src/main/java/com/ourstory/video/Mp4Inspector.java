@@ -38,8 +38,6 @@ public final class Mp4Inspector {
     static final int MAX_BOXES = 10_000;
     private static final int MAX_LEAF_BYTES = 1024 * 1024;
     private static final int MAX_SAMPLE_ENTRIES = 16;
-    private static final int SCAN_CHUNK = 64 * 1024;
-    private static final int SCAN_OVERLAP = 32;
 
     /** "qt  ": QuickTime, what an iPhone writes even on "Most Compatible"; the same strict rules apply. */
     private static final Set<String> BRANDS = Set.of("isom", "iso2", "mp41", "mp42", "avc1", "qt  ");
@@ -73,13 +71,6 @@ public final class Mp4Inspector {
     private static final int VISUAL_ENTRY_FIELDS = 78;
     private static final Set<String> H264 = Set.of("avc1", "avc3");
     private static final Set<String> HEVC = Set.of("hvc1", "hev1", "hvc2", "hev2");
-    private static final List<byte[]> LEFTOVERS = List.of(
-            new byte[] {(byte) 0xA9, 'x', 'y', 'z'},
-            "ISO6709".getBytes(StandardCharsets.ISO_8859_1),
-            "quicktime.location".getBytes(StandardCharsets.ISO_8859_1),
-            "loci".getBytes(StandardCharsets.ISO_8859_1),
-            "XMP_".getBytes(StandardCharsets.ISO_8859_1));
-
     /** What the editor is told about a kept video. */
     public record Facts(int width, int height, long durationMillis, boolean hasAudio) {}
 
@@ -91,14 +82,23 @@ public final class Mp4Inspector {
      * @throws VideoRejectedException when the file is not kept (the caller deletes it)
      */
     public static Facts clean(Path file) throws IOException {
-        return clean(file, true);
+        return clean(file, MAX_MILLIS, true);
+    }
+
+    /** The same check with another length limit (video memories). */
+    static Facts clean(Path file, long maxMillis) throws IOException {
+        return clean(file, maxMillis, true);
     }
 
     /** {@code scrub} false skips the clean-up, so a test can prove the re-check refuses what it would leave. */
     static Facts clean(Path file, boolean scrub) throws IOException {
+        return clean(file, MAX_MILLIS, scrub);
+    }
+
+    private static Facts clean(Path file, long maxMillis, boolean scrub) throws IOException {
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
             Walk first = Walk.of(channel);
-            Facts facts = first.facts();
+            Facts facts = first.facts(maxMillis);
             List<long[]> wiped = first.metadataSamples();
             if (scrub) {
                 for (long[] range : wiped) {
@@ -114,7 +114,7 @@ public final class Mp4Inspector {
             }
 
             Walk again = Walk.of(channel);
-            if (again.dirty() || again.nonZeroTimes() || again.leftovers()) {
+            if (again.recheck().leftAnything()) {
                 throw new VideoRejectedException("metadata", "The video's hidden details could not be removed.");
             }
             return facts;
@@ -139,7 +139,7 @@ public final class Mp4Inspector {
         return new VideoRejectedException("malformed", "This file is not a complete MP4 video (" + why + ").");
     }
 
-    private record Box(String type, long start, int header, long end) {
+    record Box(String type, long start, int header, long end) {
         long payload() {
             return start + header;
         }
@@ -423,7 +423,7 @@ public final class Mp4Inspector {
             }
         }
 
-        Facts facts() throws IOException {
+        Facts facts(long maxMillis) throws IOException {
             if (timescale == 0) {
                 throw malformed("no movie header");
             }
@@ -456,8 +456,10 @@ public final class Mp4Inspector {
             for (Track t : tracks.stream().filter(Track::kept).toList()) {
                 millis = Math.max(millis, millis(t.duration, t.timescale));
             }
-            if (millis > MAX_MILLIS) {
-                throw new VideoRejectedException("too-long", "This video is longer than 60 seconds. Trim it first.");
+            if (millis > maxMillis) {
+                throw new VideoRejectedException("too-long", "This video is longer than "
+                        + (maxMillis > MAX_MILLIS ? maxMillis / 60_000 + " minutes" : "60 seconds")
+                        + ". Trim it first.");
             }
             int longSide = Math.max(v.width, v.height);
             int shortSide = Math.min(v.width, v.height);
@@ -637,63 +639,9 @@ public final class Mp4Inspector {
             return length > Long.MAX_VALUE / 1000 ? Long.MAX_VALUE : length * 1000 / scale;
         }
 
-        /** Whether a box that was to be zeroed is anything but a {@code free} box full of zeros. */
-        boolean dirty() throws IOException {
-            for (Box box : scrubbed) {
-                if (!box.type.equals("free")) {
-                    return true;
-                }
-                for (long at = box.payload(); at < box.end; at += SCAN_CHUNK) {
-                    ByteBuffer chunk = read(at, (int) Math.min(SCAN_CHUNK, box.end - at));
-                    while (chunk.hasRemaining()) {
-                        if (chunk.get() != 0) {
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
-        }
-
-        boolean nonZeroTimes() throws IOException {
-            for (long[] field : timeFields) {
-                ByteBuffer b = read(field[0], (int) field[1]);
-                while (b.hasRemaining()) {
-                    if (b.get() != 0) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        }
-
-        /** Whether a location key name is left anywhere outside the picture data. */
-        boolean leftovers() throws IOException {
-            long from = 0;
-            for (Box mdat : mdatBoxes) {
-                if (scan(from, mdat.payload())) {
-                    return true;
-                }
-                from = mdat.end;
-            }
-            return scan(from, size);
-        }
-
-        private boolean scan(long from, long to) throws IOException {
-            for (long at = from; at < to; at += SCAN_CHUNK - SCAN_OVERLAP) {
-                int length = (int) Math.min(SCAN_CHUNK, to - at);
-                byte[] chunk = new byte[length];
-                read(at, length).get(chunk);
-                for (byte[] needle : LEFTOVERS) {
-                    if (contains(chunk, needle)) {
-                        return true;
-                    }
-                }
-                if (at + length >= to) {
-                    break;
-                }
-            }
-            return false;
+        /** The finished walk's view of what must be gone, checked by {@link Mp4Recheck}. */
+        Mp4Recheck recheck() {
+            return new Mp4Recheck(this::read, size, scrubbed, timeFields, mdatBoxes);
         }
 
         // --- reading ----------------------------------------------------------------------------------------
@@ -760,19 +708,6 @@ public final class Mp4Inspector {
             byte[] chars = new byte[4];
             b.get(at, chars);
             return new String(chars, StandardCharsets.ISO_8859_1);
-        }
-
-        private static boolean contains(byte[] data, byte[] needle) {
-            outer:
-            for (int i = 0; i + needle.length <= data.length; i++) {
-                for (int j = 0; j < needle.length; j++) {
-                    if (data[i + j] != needle[j]) {
-                        continue outer;
-                    }
-                }
-                return true;
-            }
-            return false;
         }
 
         private static VideoRejectedException notMp4() {

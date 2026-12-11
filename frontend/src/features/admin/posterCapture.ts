@@ -66,13 +66,13 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
  * frame's three tones. The video is read from our own origin (/api/media/{id}/video), so the canvas is not tainted and
  * no blob: URL is needed.
  */
-export async function capturePoster(id: string): Promise<{ poster: Blob; tones: Tones }> {
+export async function capturePoster(id: string, src: string = videoUrl(id)): Promise<{ poster: Blob; tones: Tones }> {
   const video = document.createElement('video')
   video.muted = true
   video.playsInline = true
   video.preload = 'auto'
   const ready = loaded(video)
-  video.src = videoUrl(id)
+  video.src = src
   try {
     await ready
     const width = video.videoWidth

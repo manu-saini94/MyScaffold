@@ -7,7 +7,7 @@
   flex: none;
   display: grid;
   justify-items: center;
-  // one even step between the title, the tagline, the button and the link under it
+  // one even step between the title, the tagline and the button
   gap: var(--space-3);
   // generous tap zone so "near the title" counts for the sparkle burst
   padding: var(--space-3) var(--space-4) var(--space-2);
@@ -127,32 +127,6 @@
 
   &:active {
     transform: scale(0.97);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
-// "Enter our worlds" (VITE_FEATURE_WORLDS only): a quiet text link under the pill, so the hero reads as before.
-.worlds {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 24px; // the WCAG 2.2 target minimum, so the orb field below moves as little as possible
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-family: var(--font-body);
-  font-size: max(1.125rem, 0.78rem);
-  font-weight: 500;
-  line-height: 1.3;
-  text-decoration: none;
-  transition: color 220ms var(--ease-out);
-  animation: hero-rise 1100ms var(--ease-out) 500ms both;
-
-  &:hover {
-    color: var(--accent);
   }
 
   &:focus-visible {

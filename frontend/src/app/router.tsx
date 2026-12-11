@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
+import { SoundEffects } from '../components/SoundEffects/SoundEffects'
 import { LoginScreen } from '../features/login/LoginScreen'
 import { PrivatePage } from '../features/login/PrivatePage'
 import { SessionGate } from '../features/session/SessionGate'
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
     path: '/story',
     element: (
       <SessionGate route="app">
+        <SoundEffects />
         <Outlet />
       </SessionGate>
     ),
@@ -69,6 +71,7 @@ export const router = createBrowserRouter([
           path: '/journey',
           element: (
             <SessionGate route="app">
+              <SoundEffects />
               <Outlet />
             </SessionGate>
           ),

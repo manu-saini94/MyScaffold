@@ -1,5 +1,5 @@
 import { useCallback, useState, type CSSProperties } from 'react'
-import { mediaSrcSet, mediaUrl, safeHex, safeLqip } from '../../services/media'
+import { isClipMedia, mediaSrcSet, mediaUrl, safeHex, safeLqip } from '../../services/media'
 import type { MediaRef } from '../../types/api'
 import styles from './ProgressiveImage.module.scss'
 
@@ -42,7 +42,7 @@ export function ProgressiveImage({ media, alt, sizes = DEFAULT_SIZES, priority =
   } as CSSProperties
 
   return (
-    <span className={[styles.frame, className].filter(Boolean).join(' ')} style={style} data-state={state} data-fit={fit}>
+    <span className={[styles.frame, className].filter(Boolean).join(' ')} style={style} data-state={state} data-fit={fit} data-video={isClipMedia(mediaId) || undefined}>
       {state === 'error' ? (
         <span className={styles.broken} role="img" aria-label={alt}>
           <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">

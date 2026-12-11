@@ -35,12 +35,12 @@ class AdminScenesApiTest extends ScenesTestBase {
     void listsTheBuiltInsFirstWithTheirDefinitionAndUsage() throws Exception {
         useTheme(FIRST_WORLD, "golden-hour");
         mvc.perform(get("/api/admin/themes").with(admin())).andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(20)))
+                .andExpect(jsonPath("$", hasSize(28)))
                 .andExpect(jsonPath("$[0].builtIn").value(true))
                 .andExpect(jsonPath("$[?(@.id == 'golden-hour')].usedBy[0]").value(FIRST_SLUG))
                 .andExpect(jsonPath("$[?(@.id == 'twilight-blend')].definition.palette.dark.bg").value("#121834"));
         mvc.perform(get("/api/admin/layouts").with(admin())).andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(25)));
+                .andExpect(jsonPath("$", hasSize(31)));
         mvc.perform(get("/api/admin/layouts/coverflow").with(admin())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.definition.layout").value("coverflow"))
                 .andExpect(jsonPath("$.definition.mobileFallback").value("netflix-rows"))

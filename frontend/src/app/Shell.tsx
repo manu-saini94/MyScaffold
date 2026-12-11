@@ -4,6 +4,7 @@ import { AnimatePresence } from 'motion/react'
 import { ClickEffects } from '../components/ClickEffects/ClickEffects'
 import { Particles } from '../components/Particles/Particles'
 import { PetalTrail } from '../components/PetalTrail/PetalTrail'
+import { SoundEffects } from '../components/SoundEffects/SoundEffects'
 import { EasterEggs } from '../features/easter-eggs'
 import { useGetExperienceQuery } from '../services/experienceApi'
 import { RoseDecor } from '../components/Rose/RoseDecor'
@@ -46,6 +47,7 @@ export function Shell() {
       <RoseDecor />
       <Particles kind={kind} tone={tone} paused={covered} />
       <ClickEffects />
+      <SoundEffects />
       <PetalTrail tone={tone} covered={covered} />
       <EasterEggs nicknames={nicknames ?? []} />
       <Header />

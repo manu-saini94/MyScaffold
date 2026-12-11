@@ -1,0 +1,16 @@
+{
+  "id": "wave-ribbon",
+  "name": "Wave Ribbon",
+  "definition": {
+    "layout": "wave-ribbon",
+    "params": {
+      "gap": 8,
+      "cardRadius": 14,
+      "shadow": "soft",
+      "captionPosition": "below",
+      "hoverEffect": "tilt",
+      "entranceAnimation": "rise",
+      "ribbon": true
+    }
+  }
+}

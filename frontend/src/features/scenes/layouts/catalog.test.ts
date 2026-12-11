@@ -3,7 +3,7 @@ import { LAYOUT_GROUPS, layoutHint, layoutLabel } from './catalog'
 import { LAYOUT_KINDS } from './schema'
 
 describe('layout catalog (the admin pickers)', () => {
-  it('puts every one of the 25 layouts in exactly one group', () => {
+  it('puts every one of the 31 layouts in exactly one group', () => {
     const grouped = LAYOUT_GROUPS.flatMap((g) => g.kinds)
     expect([...grouped].sort()).toEqual([...LAYOUT_KINDS].sort())
     expect(new Set(grouped).size).toBe(grouped.length)

@@ -40,10 +40,12 @@ public class WorldService {
     private final ChapterWallpapers chapterWallpapers;
     private final UlidGenerator ulids;
     private final Clock clock;
+    private final ChapterClips clips;
 
     public WorldService(WorldRepository worlds, MomentRepository moments, MediaRepository media,
             SceneRepository scenes, ChapterLayouts chapterLayouts, ChapterWallpapers chapterWallpapers,
-            UlidGenerator ulids, Clock clock) {
+            UlidGenerator ulids, Clock clock, ChapterClips clips) {
+        this.clips = clips;
         this.clock = clock;
         this.chapterLayouts = chapterLayouts;
         this.chapterWallpapers = chapterWallpapers;
@@ -56,11 +58,13 @@ public class WorldService {
 
     public List<WorldResponse> listAll() {
         Map<String, Integer> counts = moments.countsByWorld();
-        return worlds.findAll().stream().map(w -> WorldResponse.of(w, counts.getOrDefault(w.id(), 0))).toList();
+        Map<String, Integer> videos = clips.countsByWorld();
+        return worlds.findAll().stream().map(w -> WorldResponse.of(w, counts.getOrDefault(w.id(), 0),
+                videos.getOrDefault(w.id(), 0))).toList();
     }
 
     public WorldResponse get(String id) {
-        return WorldResponse.of(require(id), moments.countsByWorld().getOrDefault(id, 0));
+        return response(require(id));
     }
 
     public WorldResponse create(WorldRequest req) {
@@ -78,11 +82,14 @@ public class WorldService {
         } catch (DataIntegrityViolationException raced) {
             throw sceneRaced();
         }
-        return WorldResponse.of(world, 0);
+        return WorldResponse.of(world, 0, 0);
     }
 
     public WorldResponse update(String id, WorldRequest req) {
         World existing = require(id);
+        if (req.kind() != null && req.kind() != existing.kind()) {
+            throw unprocessable("kind-fixed", "A chapter cannot change between photos and videos");
+        }
         requireSlugFree(req.slug(), id);
         requireCoverExists(req.coverMediaId());
         ChapterScene scene = req.sceneOr(existing.scene());
@@ -98,7 +105,7 @@ public class WorldService {
         } catch (DataIntegrityViolationException raced) {
             throw sceneRaced();
         }
-        return WorldResponse.of(updated, moments.countsByWorld().getOrDefault(id, 0));
+        return response(updated);
     }
 
     /**
@@ -109,14 +116,18 @@ public class WorldService {
         require(id);
         if (!confirmed) {
             int momentCount = moments.countsByWorld().getOrDefault(id, 0);
+            int videoCount = clips.idsIn(id).size();
             throw new ApiException(HttpStatus.BAD_REQUEST, "confirmation-required",
-                    "Deleting this world removes its " + momentCount + " moment(s); its letters are kept but "
-                            + "no longer shown to viewers. Repeat the request with ?confirm=true to proceed.",
-                    Map.of("momentCount", momentCount));
+                    "Deleting this world removes its " + momentCount + " moment(s) and " + videoCount
+                            + " video(s); its letters are kept but no longer shown to viewers. Repeat the request "
+                            + "with ?confirm=true to proceed.",
+                    Map.of("momentCount", momentCount, "videoCount", videoCount));
         }
+        List<String> videos = clips.idsIn(id);
         if (!worlds.delete(id)) {
             throw ApiException.notFound("World");
         }
+        clips.deleteFiles(videos);
     }
 
     /** The ids must be exactly the existing world ids, each once, in the wanted order. */
@@ -128,6 +139,11 @@ public class WorldService {
         }
         worlds.reorder(ordered);
         return listAll();
+    }
+
+    private WorldResponse response(World w) {
+        return WorldResponse.of(w, moments.countsByWorld().getOrDefault(w.id(), 0),
+                clips.countsByWorld().getOrDefault(w.id(), 0));
     }
 
     private World require(String id) {
@@ -204,6 +220,6 @@ public class WorldService {
         return new World(id, r.slug(), r.title().strip(), blankToNull(r.subtitle()), blankToNull(r.tagline()),
                 layout, r.coverMediaId(), r.themeAccent(), sortOrder, unlockAt,
                 blankToNull(r.introText()), blankToNull(r.outroText()), r.musicUrl(), published, created, updated,
-                scene);
+                scene, existing != null ? existing.kind() : r.kind());
     }
 }

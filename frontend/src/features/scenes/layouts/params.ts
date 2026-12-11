@@ -14,8 +14,8 @@ export function layoutParams<S extends z.ZodRawShape>(shape: S) {
 /** A layout's params once its defaults `D` are filled in: every key with a default is always present. */
 export type WithDefaults<P, D> = P & { [K in keyof D & keyof P]-?: NonNullable<P[K]> }
 
-const flag = z.boolean().optional()
-const count = (min: number, max: number) => z.number().int().min(min).max(max).optional()
+export const flag = z.boolean().optional()
+export const count = (min: number, max: number) => z.number().int().min(min).max(max).optional()
 
 // The six layouts that predate the registry read none of their params yet; their schemas type the built-in extras.
 export const polaroidScatterParams = layoutParams({ perPage: count(1, 24), tilt: z.number().min(0).max(45).optional() })

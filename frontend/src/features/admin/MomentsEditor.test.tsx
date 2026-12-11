@@ -141,3 +141,23 @@ describe('MomentsEditor compact rows', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/The chapter or its photos changed/)
   })
 })
+
+describe('a photo row', () => {
+  it('runs handle, caption, then the tools, every control keeping its name', async () => {
+    stubFetch(route('GET', momentsPath, () => json(SERVER)))
+    renderAdmin(<MomentsEditor worldId={WORLD} />)
+    const caption = await screen.findByLabelText('Caption (photo 1)')
+    const row = within(caption.closest('li')!)
+    const controls = [
+      row.getByRole('button', { name: 'Drag to reorder (photo 1)' }),
+      caption,
+      row.getByRole('button', { name: 'Move up (photo 1)' }),
+      row.getByRole('button', { name: 'Move down (photo 1)' }),
+      row.getByRole('checkbox', { name: 'Favourite (photo 1)' }),
+      row.getByRole('button', { name: 'Remove (photo 1)' }),
+    ]
+    controls.slice(1).forEach((control, i) => {
+      expect(controls[i]!.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+  })
+})

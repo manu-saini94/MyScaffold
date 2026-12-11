@@ -51,6 +51,11 @@ class VideoMediaController {
             Authentication authentication, HttpServletResponse response) throws IOException {
         Path file = readable(id, authentication).flatMap(v -> storage.findVideo(v.id()))
                 .orElseThrow(() -> ApiException.notFound("Video"));
+        sendVideo(file, range, response);
+    }
+
+    /** The file as video/mp4, whole or the one range asked for. */
+    static void sendVideo(Path file, String range, HttpServletResponse response) throws IOException {
         long size = Files.size(file);
         ByteRange r = ByteRange.parse(range, size);
         response.setHeader(HttpHeaders.ACCEPT_RANGES, "bytes");
@@ -77,9 +82,13 @@ class VideoMediaController {
         WallpaperVideo video = readable(id, authentication).orElseThrow(() -> ApiException.notFound("Video"));
         Path file = storage.findPoster(video.id(), video.posterType())
                 .orElseThrow(() -> ApiException.notFound("Video"));
+        sendPoster(file, video.posterType(), response);
+    }
+
+    static void sendPoster(Path file, String type, HttpServletResponse response) throws IOException {
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader(HttpHeaders.CACHE_CONTROL, POSTER_CACHE);
-        response.setContentType(video.posterType());
+        response.setContentType(type);
         response.setContentLengthLong(Files.size(file));
         try (OutputStream out = response.getOutputStream()) {
             Files.copy(file, out);

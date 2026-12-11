@@ -1,0 +1,63 @@
+@use '../shared/layout' as *;
+
+.root {
+  width: min(100%, 64rem);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--layout-gap, 8px);
+  margin-bottom: var(--layout-gap, 8px);
+}
+
+.stop {
+  min-width: 0;
+}
+
+.card {
+  @include photo-button;
+  @include card-hover;
+  background: transparent;
+
+  > span {
+    @include card-shadow;
+  }
+}
+
+.caption {
+  @include caption-type;
+  margin: var(--space-2) 0 0;
+  text-align: center;
+}
+
+// from this photo's middle to the next one's, in the same percentages as the photos
+.ribbon {
+  display: block;
+  width: 100%;
+  height: 4.5rem;
+
+  path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+    stroke-width: 10;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.end {
+  height: 1px;
+}
+
+.empty {
+  @include layout-empty;
+}

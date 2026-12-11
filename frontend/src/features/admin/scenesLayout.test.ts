@@ -51,3 +51,33 @@ describe('photos are never cropped', () => {
     expect(scenes).toMatch(/img\.whole\.whole \{\s*object-fit: contain;/)
   })
 })
+
+const admin = read('./Admin.module.scss')
+const chapter = read('./ChapterEditor.module.scss')
+
+describe('chapter look pickers never overlap', () => {
+  // a height-capped grid squeezes auto rows down to the options' 44px floor and the drawings spill over each other
+  it.each(['.pickerList', '.pickerGroup'])('%s keeps every row as tall as its content', (selector) => {
+    const rules = block(admin, selector)
+    expect(rules).toContain('grid-auto-rows: max-content;')
+    expect(rules).toContain('align-content: start;')
+  })
+})
+
+describe('one-line rows', () => {
+  it('keeps a chapter row on one line at every width, the name truncating', () => {
+    expect(block(chapter, '.chapterRow')).toContain('grid-template-columns: minmax(0, 1fr) auto auto;')
+    expect(block(chapter, '.chapterRow')).not.toContain('grid-column: 1 / -1')
+    const name = block(chapter, '.chapterName')
+    expect(name).toContain('text-overflow: ellipsis;')
+    expect(name).toContain('white-space: nowrap;')
+  })
+
+  it('lines a photo row up: handle, photo, caption and tools, the caption truncating', () => {
+    const line = block(chapter, '.momentLine')
+    expect(line).toContain('display: flex;')
+    expect(line).toContain('align-items: center;')
+    expect(block(chapter, '.caption')).toContain('text-overflow: ellipsis;')
+    expect(block(chapter, '.momentTools')).toContain('flex-wrap: nowrap;')
+  })
+})

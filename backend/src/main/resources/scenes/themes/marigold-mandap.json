@@ -1,0 +1,91 @@
+{
+  "id": "marigold-mandap",
+  "name": "Marigold Mandap",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fff7e6",
+        "bgAlt": "#ffeac2",
+        "surface": "#fffcf4",
+        "accent": "#9c4300",
+        "accent2": "#8a1f2d",
+        "text": "#3d1c05",
+        "glow": "#e8890c"
+      },
+      "dark": {
+        "bg": "#241206",
+        "bgAlt": "#331a07",
+        "surface": "#3b200a",
+        "accent": "#ffb01f",
+        "accent2": "#ff8a5c",
+        "text": "#fff1d6",
+        "glow": "#ffa000"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#fffcf4",
+              "at": 0
+            },
+            {
+              "color": "#ffeac2",
+              "at": 55
+            },
+            {
+              "color": "#ffdfae",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "radial",
+          "angle": 0,
+          "stops": [
+            {
+              "color": "#3b200a",
+              "at": 0
+            },
+            {
+              "color": "#241206",
+              "at": 55
+            },
+            {
+              "color": "#180b03",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "petals",
+      "density": 0.4,
+      "speed": 0.3,
+      "color": {
+        "light": "#e8890c",
+        "dark": "#ffb01f"
+      }
+    },
+    "overlays": [
+      {
+        "fx": "bokeh",
+        "intensity": 0.25
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 600
+    },
+    "cursor": "trail-sparkles",
+    "defaultTransition": "bloom",
+    "defaultTransitionMs": 1300,
+    "motion": "high",
+    "frame": "golden-marigold"
+  }
+}

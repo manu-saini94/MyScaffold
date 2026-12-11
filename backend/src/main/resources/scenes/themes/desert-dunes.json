@@ -1,0 +1,94 @@
+{
+  "id": "desert-dunes",
+  "name": "Desert Dunes",
+  "definition": {
+    "palette": {
+      "light": {
+        "bg": "#fbf3e6",
+        "bgAlt": "#f3e2c6",
+        "surface": "#fffaf2",
+        "accent": "#8f4a14",
+        "accent2": "#7a3b3b",
+        "text": "#38240f",
+        "glow": "#c07a2c"
+      },
+      "dark": {
+        "bg": "#1c130c",
+        "bgAlt": "#281b10",
+        "surface": "#312214",
+        "accent": "#efaa5e",
+        "accent2": "#e8917a",
+        "text": "#f8ead6",
+        "glow": "#d98b3a"
+      }
+    },
+    "background": {
+      "type": "gradient",
+      "value": {
+        "light": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#fffaf2",
+              "at": 0
+            },
+            {
+              "color": "#fbf3e6",
+              "at": 55
+            },
+            {
+              "color": "#f3e2c6",
+              "at": 100
+            }
+          ]
+        },
+        "dark": {
+          "kind": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "color": "#1a1424",
+              "at": 0
+            },
+            {
+              "color": "#281b10",
+              "at": 55
+            },
+            {
+              "color": "#312214",
+              "at": 100
+            }
+          ]
+        }
+      }
+    },
+    "ambient": {
+      "layer": "dust",
+      "density": 0.45,
+      "speed": 0.3,
+      "color": {
+        "light": "#c07a2c",
+        "dark": "#f0c27a"
+      }
+    },
+    "overlays": [
+      {
+        "fx": "grain",
+        "intensity": 0.2
+      },
+      {
+        "fx": "lightLeak",
+        "intensity": 0.2
+      }
+    ],
+    "typography": {
+      "accentFont": "alex-brush",
+      "headingWeight": 500
+    },
+    "cursor": "none",
+    "defaultTransition": "camera-parallax",
+    "defaultTransitionMs": 1200,
+    "motion": "low"
+  }
+}

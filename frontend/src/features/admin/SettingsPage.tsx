@@ -5,6 +5,7 @@ import {
   useSignOutEveryoneMutation,
   useUpdateSettingsMutation,
 } from '../../services/adminApi'
+import { SoundSettings } from './SoundSettings'
 import { MediaGrid, PickTile } from './MediaGrid'
 import { fieldErrors } from './problem'
 import { ConfirmButton, Field, ProblemAlert } from './ui'
@@ -30,6 +31,9 @@ interface Draft {
   answers: string
   heroMediaIds: string[]
   requireQuestionAfterLogin: boolean
+  hoverSound: string
+  clickSound: string
+  soundVolume: number
 }
 
 function SettingsForm({ settings }: { settings: AdminSettings }) {
@@ -41,16 +45,20 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
     answers: '',
     heroMediaIds: settings.heroMediaIds,
     requireQuestionAfterLogin: settings.requireQuestionAfterLogin,
+    hoverSound: settings.hoverSound,
+    clickSound: settings.clickSound,
+    soundVolume: settings.soundVolume,
   })
   const [picking, setPicking] = useState(false)
   const [saved, setSaved] = useState(false)
   const [update, updating] = useUpdateSettingsMutation()
   const errors = fieldErrors(updating.error)
 
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
-    setDraft((d) => ({ ...d, [key]: value }))
+  const patch = (changes: Partial<Draft>) => {
+    setDraft((d) => ({ ...d, ...changes }))
     setSaved(false)
   }
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => patch({ [key]: value })
   const toggleHero = (id: string) =>
     set('heroMediaIds', draft.heroMediaIds.includes(id) ? draft.heroMediaIds.filter((h) => h !== id) : [...draft.heroMediaIds, id].slice(0, MAX_HERO))
 
@@ -61,6 +69,9 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
       tagline: draft.tagline,
       heroMediaIds: draft.heroMediaIds,
       requireQuestionAfterLogin: draft.requireQuestionAfterLogin,
+      hoverSound: draft.hoverSound,
+      clickSound: draft.clickSound,
+      soundVolume: draft.soundVolume,
     }
     if (draft.specialDate) body.specialDate = draft.specialDate
     const question = draft.unlockQuestion.trim()
@@ -122,6 +133,7 @@ function SettingsForm({ settings }: { settings: AdminSettings }) {
           />
           Ask the unlock question after Google sign-in (you never have to answer it)
         </label>
+        <SoundSettings value={draft} errors={errors} onChange={patch} />
         <div className={`${styles.field} ${styles.wide}`}>
           <span>
             Hero photos ({draft.heroMediaIds.length} of {MAX_HERO})

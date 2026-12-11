@@ -1,0 +1,65 @@
+.player {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-3);
+  border: 0;
+  background: var(--bg-2);
+  color: var(--text);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 72rem);
+}
+
+.count {
+  color: var(--text-muted);
+}
+
+// the whole picture, never cropped, in whatever room is left
+.video {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(100%, 72rem);
+  object-fit: contain;
+}
+
+.caption {
+  margin: 0;
+  max-width: 40rem;
+  text-align: center;
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.control {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}

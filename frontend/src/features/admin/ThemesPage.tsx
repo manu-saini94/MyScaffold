@@ -11,6 +11,7 @@ import type { SamplePhoto } from '../scenes/preview/sampleChapter'
 import { useSamplePhotos } from './samplePhotos'
 import { SceneCard, type SceneActions } from './SceneCard'
 import { ThemeEditor } from './ThemeEditor'
+import { BuiltInTrial } from './testMode/BuiltInTrial'
 import { ProblemAlert } from './ui'
 import type { AdminTheme } from './types'
 import styles from './Admin.module.scss'
@@ -74,7 +75,13 @@ function EditTheme() {
         <p>
           <button type="button" className={styles.btn} disabled={duplication.isLoading} onClick={() => void duplicate({ id: theme.id })}>
             Duplicate
-          </button>
+          </button>{' '}
+          <BuiltInTrial
+            title={`Theme: ${theme.name}`}
+            overrides={{ theme: { id: theme.id, name: theme.name, definition: theme.definition } }}
+            busy={duplication.isLoading}
+            onCopy={() => void duplicate({ id: theme.id })}
+          />
         </p>
         {duplication.data && <Link to={`${BASE}/${encodeURIComponent(duplication.data.id)}`}>Edit {duplication.data.name}</Link>}
         <ProblemAlert error={duplication.error} />

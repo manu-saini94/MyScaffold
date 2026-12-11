@@ -116,7 +116,7 @@ describe('Great Vibes on the site', () => {
     expect(FONT_STACKS['great-vibes']).toMatch(SCRIPT_FIRST)
     expect(FONT_STACKS['alex-brush']).toMatch(HEADING_FIRST)
     const names = readdirSync(THEMES).filter((n) => n.endsWith('.json'))
-    expect(names).toHaveLength(20)
+    expect(names).toHaveLength(28)
     for (const name of names) {
       const theme = JSON.parse(readFileSync(new URL(name, THEMES), 'utf8')) as { definition: { typography?: { accentFont?: string } } }
       expect(theme.definition.typography?.accentFont, name).toBe('alex-brush')

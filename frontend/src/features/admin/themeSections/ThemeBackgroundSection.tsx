@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { mediaUrl } from '../../../services/media'
+import { useThemeLayers } from '../../theme/useThemeLayers'
+import { WALLPAPERS } from '../../scenes/wallpapers/catalog'
+import { FramePicker } from '../../scenes/wallpapers/FramePicker'
 import { BACKGROUND_TYPES, GRADIENT_KINDS, type ThemeDefinition } from '../../scenes/theme/schema'
 import { MediaGrid, PickTile } from '../MediaGrid'
 import { AdminWallpaperPicker } from '../VideoWallpapers'
@@ -112,6 +115,24 @@ function ImageField({ draft, mode, mediaId }: ThemeSectionProps & { mode: Mode; 
   )
 }
 
+/** The theme's 4-edge frame: over any background, or none (the field is then left out of the definition). */
+function FrameField({ draft }: ThemeSectionProps) {
+  const [picking, setPicking] = useState(false)
+  const { mode } = useThemeLayers()
+  const frame = draft.value.frame
+  return (
+    <details className={styles.picker} onToggle={(e) => setPicking(e.currentTarget.open)}>
+      <summary>
+        Frame: {frame ? WALLPAPERS[frame].label : 'none'}
+        <span className={styles.muted}> (a drawn border on all four edges; a chapter may pick its own)</span>
+      </summary>
+      {picking && (
+        <FramePicker label="Theme frame" mode={mode} value={frame ?? ''} noneLabel="No frame" onChange={(id) => draft.edit(['frame'], id || undefined)} />
+      )}
+    </details>
+  )
+}
+
 /**
  * The page behind the chapter, for each mode: a solid colour, a gradient (it may drift), a library photo, one of the
  * app's live wallpapers or one of the admin's uploaded videos (docs/wallpapers.md).
@@ -156,8 +177,9 @@ export function ThemeBackgroundSection(props: ThemeSectionProps) {
       </div>
       {bg.type === 'live' && (
         <p className={styles.muted}>
-          A live wallpaper brings its own border and falling layer, so the ambient layer below is not drawn with it. Its
-          colours count in the contrast check.
+          A live wallpaper brings its own border and falling layer (a video has neither), so the ambient layer below is
+          not drawn with it, unless you let particles fall over a video. A frame chosen here takes the place of its
+          border. Its colours count in the contrast check.
         </p>
       )}
       {bg.type === 'gradient' && (
@@ -166,6 +188,11 @@ export function ThemeBackgroundSection(props: ThemeSectionProps) {
           Let the gradient drift slowly
         </label>
       )}
+      <FrameField {...props} />
+      <label className={styles.check}>
+        <input type="checkbox" checked={!!draft.value.videoParticles} onChange={(e) => draft.edit(['videoParticles'], e.target.checked || undefined)} />
+        Let particles fall over a video wallpaper (this theme's own, or rose petals)
+      </label>
     </Section>
   )
 }

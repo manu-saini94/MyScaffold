@@ -38,7 +38,9 @@ public class MomentService {
 
     /** Replaces every moment of the world; array order is display order. Nothing changes on any error. */
     public List<MomentResponse> replace(String worldId, MomentsRequest req) {
-        requireWorld(worldId);
+        if (worlds.findById(worldId).orElseThrow(() -> ApiException.notFound("World")).kind() == WorldKind.VIDEO) {
+            throw unprocessable("wrong-chapter-kind", "This chapter holds videos, not photos");
+        }
         List<MomentInput> inputs = List.copyOf(req.moments());
         if (inputs.size() > ContentDtos.MAX_MOMENTS) {
             throw unprocessable("too-many-moments", "At most " + ContentDtos.MAX_MOMENTS + " moments per world");

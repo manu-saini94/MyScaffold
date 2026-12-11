@@ -169,6 +169,181 @@
       },
       "unreadable": false
     },
+    "blue-pottery": {
+      "light": {
+        "tones": [
+          "bg #f5f8fd",
+          "bgAlt #e4edf9",
+          "surface #ffffff",
+          "stop 1 #ffffff",
+          "stop 2 #f5f8fd",
+          "stop 3 #e4edf9"
+        ],
+        "roles": {
+          "text": {
+            "own": "#10233f",
+            "used": "#10233f",
+            "change": "kept",
+            "ratios": [
+              14.786028,
+              13.326416,
+              15.739524,
+              15.739524,
+              14.786028,
+              13.326416
+            ]
+          },
+          "muted": {
+            "own": "#556378",
+            "used": "#556378",
+            "change": "kept",
+            "ratios": [
+              5.731154,
+              5.1654,
+              6.100735,
+              6.100735,
+              5.731154,
+              5.1654
+            ]
+          },
+          "link": {
+            "own": "#14509e",
+            "used": "#14509e",
+            "change": "kept",
+            "ratios": [
+              7.386117,
+              6.656992,
+              7.86242,
+              7.86242,
+              7.386117,
+              6.656992
+            ]
+          },
+          "button": {
+            "own": "#f5f8fd",
+            "used": "#f5f8fd",
+            "change": "kept",
+            "ratios": [
+              7.386117
+            ]
+          },
+          "heading1": {
+            "own": "#14509e",
+            "used": "#14509e",
+            "change": "kept",
+            "ratios": [
+              7.386117,
+              6.656992,
+              7.86242,
+              7.86242,
+              7.386117,
+              6.656992
+            ]
+          },
+          "heading2": {
+            "own": "#00656e",
+            "used": "#00656e",
+            "change": "kept",
+            "ratios": [
+              6.39138,
+              5.760451,
+              6.803537,
+              6.803537,
+              6.39138,
+              5.760451
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #0a1426",
+          "bgAlt #0f1c33",
+          "surface #15243f",
+          "stop 1 #15243f",
+          "stop 2 #0f1c33",
+          "stop 3 #0a1426"
+        ],
+        "roles": {
+          "text": {
+            "own": "#eaf1fd",
+            "used": "#eaf1fd",
+            "change": "kept",
+            "ratios": [
+              16.213567,
+              14.988436,
+              13.642183,
+              13.642183,
+              14.988436,
+              16.213567
+            ]
+          },
+          "muted": {
+            "own": "#a7afbd",
+            "used": "#a7afbd",
+            "change": "kept",
+            "ratios": [
+              8.335035,
+              7.705222,
+              7.013143,
+              7.013143,
+              7.705222,
+              8.335035
+            ]
+          },
+          "link": {
+            "own": "#7fb2ff",
+            "used": "#7fb2ff",
+            "change": "kept",
+            "ratios": [
+              8.514403,
+              7.871037,
+              7.164065,
+              7.164065,
+              7.871037,
+              8.514403
+            ]
+          },
+          "button": {
+            "own": "#0a1426",
+            "used": "#0a1426",
+            "change": "kept",
+            "ratios": [
+              8.514403
+            ]
+          },
+          "heading1": {
+            "own": "#7fb2ff",
+            "used": "#7fb2ff",
+            "change": "kept",
+            "ratios": [
+              8.514403,
+              7.871037,
+              7.164065,
+              7.164065,
+              7.871037,
+              8.514403
+            ]
+          },
+          "heading2": {
+            "own": "#5fd3d0",
+            "used": "#5fd3d0",
+            "change": "kept",
+            "ratios": [
+              10.267788,
+              9.491932,
+              8.639373,
+              8.639373,
+              9.491932,
+              10.267788
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
     "candlelight": {
       "light": {
         "tones": [
@@ -512,6 +687,356 @@
               9.392239,
               8.793756,
               8.66869
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
+    "desert-dunes": {
+      "light": {
+        "tones": [
+          "bg #fbf3e6",
+          "bgAlt #f3e2c6",
+          "surface #fffaf2",
+          "stop 1 #fffaf2",
+          "stop 2 #fbf3e6",
+          "stop 3 #f3e2c6"
+        ],
+        "roles": {
+          "text": {
+            "own": "#38240f",
+            "used": "#38240f",
+            "change": "kept",
+            "ratios": [
+              13.356263,
+              11.562936,
+              14.157501,
+              14.157501,
+              13.356263,
+              11.562936
+            ]
+          },
+          "muted": {
+            "own": "#736250",
+            "used": "#736250",
+            "change": "kept",
+            "ratios": [
+              5.30773,
+              4.595068,
+              5.626139,
+              5.626139,
+              5.30773,
+              4.595068
+            ]
+          },
+          "link": {
+            "own": "#8f4a14",
+            "used": "#8f4a14",
+            "change": "kept",
+            "ratios": [
+              6.037837,
+              5.227144,
+              6.400045,
+              6.400045,
+              6.037837,
+              5.227144
+            ]
+          },
+          "button": {
+            "own": "#fbf3e6",
+            "used": "#fbf3e6",
+            "change": "kept",
+            "ratios": [
+              6.037837
+            ]
+          },
+          "heading1": {
+            "own": "#8f4a14",
+            "used": "#8f4a14",
+            "change": "kept",
+            "ratios": [
+              6.037837,
+              5.227144,
+              6.400045,
+              6.400045,
+              6.037837,
+              5.227144
+            ]
+          },
+          "heading2": {
+            "own": "#7a3b3b",
+            "used": "#7a3b3b",
+            "change": "kept",
+            "ratios": [
+              7.576626,
+              6.559323,
+              8.031145,
+              8.031145,
+              7.576626,
+              6.559323
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #1c130c",
+          "bgAlt #281b10",
+          "surface #312214",
+          "stop 1 #1a1424",
+          "stop 2 #281b10",
+          "stop 3 #312214"
+        ],
+        "roles": {
+          "text": {
+            "own": "#f8ead6",
+            "used": "#f8ead6",
+            "change": "kept",
+            "ratios": [
+              15.44774,
+              14.1345,
+              12.947317,
+              15.162067,
+              14.1345,
+              12.947317
+            ]
+          },
+          "muted": {
+            "own": "#b6a999",
+            "used": "#b6a999",
+            "change": "kept",
+            "ratios": [
+              7.949052,
+              7.273289,
+              6.662392,
+              7.802051,
+              7.273289,
+              6.662392
+            ]
+          },
+          "link": {
+            "own": "#efaa5e",
+            "used": "#efaa5e",
+            "change": "kept",
+            "ratios": [
+              9.218819,
+              8.435111,
+              7.72663,
+              9.048336,
+              8.435111,
+              7.72663
+            ]
+          },
+          "button": {
+            "own": "#1c130c",
+            "used": "#1c130c",
+            "change": "kept",
+            "ratios": [
+              9.218819
+            ]
+          },
+          "heading1": {
+            "own": "#efaa5e",
+            "used": "#efaa5e",
+            "change": "kept",
+            "ratios": [
+              9.218819,
+              8.435111,
+              7.72663,
+              9.048336,
+              8.435111,
+              7.72663
+            ]
+          },
+          "heading2": {
+            "own": "#e8917a",
+            "used": "#e8917a",
+            "change": "kept",
+            "ratios": [
+              7.633818,
+              6.984854,
+              6.398182,
+              7.492647,
+              6.984854,
+              6.398182
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
+    "emerald-forest": {
+      "light": {
+        "tones": [
+          "bg #f1f7f0",
+          "bgAlt #dfeedd",
+          "surface #fbfefa",
+          "stop 1 #fbfefa",
+          "stop 2 #f1f7f0",
+          "stop 3 #dfeedd"
+        ],
+        "roles": {
+          "text": {
+            "own": "#122a1a",
+            "used": "#122a1a",
+            "change": "kept",
+            "ratios": [
+              14.070863,
+              12.692248,
+              15.059535,
+              15.059535,
+              14.070863,
+              12.692248
+            ]
+          },
+          "muted": {
+            "own": "#55685a",
+            "used": "#55685a",
+            "change": "kept",
+            "ratios": [
+              5.493055,
+              4.954864,
+              5.879017,
+              5.879017,
+              5.493055,
+              4.954864
+            ]
+          },
+          "link": {
+            "own": "#1d6b3a",
+            "used": "#1d6b3a",
+            "change": "kept",
+            "ratios": [
+              6.001308,
+              5.413321,
+              6.422983,
+              6.422983,
+              6.001308,
+              5.413321
+            ]
+          },
+          "button": {
+            "own": "#f1f7f0",
+            "used": "#f1f7f0",
+            "change": "kept",
+            "ratios": [
+              6.001308
+            ]
+          },
+          "heading1": {
+            "own": "#1d6b3a",
+            "used": "#1d6b3a",
+            "change": "kept",
+            "ratios": [
+              6.001308,
+              5.413321,
+              6.422983,
+              6.422983,
+              6.001308,
+              5.413321
+            ]
+          },
+          "heading2": {
+            "own": "#6b5200",
+            "used": "#6b5200",
+            "change": "kept",
+            "ratios": [
+              6.815744,
+              6.147961,
+              7.294644,
+              7.294644,
+              6.815744,
+              6.147961
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #08170f",
+          "bgAlt #0d2016",
+          "surface #13291d",
+          "stop 1 #13291d",
+          "stop 2 #0d2016",
+          "stop 3 #06120c"
+        ],
+        "roles": {
+          "text": {
+            "own": "#e8f5ea",
+            "used": "#e8f5ea",
+            "change": "kept",
+            "ratios": [
+              16.38931,
+              15.121976,
+              13.709188,
+              13.709188,
+              15.121976,
+              16.988589
+            ]
+          },
+          "muted": {
+            "own": "#a5b2a8",
+            "used": "#a5b2a8",
+            "change": "kept",
+            "ratios": [
+              8.364286,
+              7.717501,
+              6.996485,
+              6.996485,
+              7.717501,
+              8.670127
+            ]
+          },
+          "link": {
+            "own": "#67d98f",
+            "used": "#67d98f",
+            "change": "kept",
+            "ratios": [
+              10.439275,
+              9.632038,
+              8.732154,
+              8.732154,
+              9.632038,
+              10.820989
+            ]
+          },
+          "button": {
+            "own": "#08170f",
+            "used": "#08170f",
+            "change": "kept",
+            "ratios": [
+              10.439275
+            ]
+          },
+          "heading1": {
+            "own": "#67d98f",
+            "used": "#67d98f",
+            "change": "kept",
+            "ratios": [
+              10.439275,
+              9.632038,
+              8.732154,
+              8.732154,
+              9.632038,
+              10.820989
+            ]
+          },
+          "heading2": {
+            "own": "#d8c46a",
+            "used": "#d8c46a",
+            "change": "kept",
+            "ratios": [
+              10.549287,
+              9.733543,
+              8.824176,
+              8.824176,
+              9.733543,
+              10.935024
             ]
           }
         },
@@ -1213,6 +1738,181 @@
       },
       "unreadable": false
     },
+    "lavender-dusk": {
+      "light": {
+        "tones": [
+          "bg #f6f2fb",
+          "bgAlt #ebe3f6",
+          "surface #fdfbff",
+          "wallpaper 1 #f5f1fa",
+          "wallpaper 2 #faf8fd",
+          "wallpaper 3 #ece6f5"
+        ],
+        "roles": {
+          "text": {
+            "own": "#2a1c3f",
+            "used": "#2a1c3f",
+            "change": "kept",
+            "ratios": [
+              14.227386,
+              12.609822,
+              15.280255,
+              14.102128,
+              14.899156,
+              12.873965
+            ]
+          },
+          "muted": {
+            "own": "#675c77",
+            "used": "#675c77",
+            "change": "kept",
+            "ratios": [
+              5.635059,
+              4.994388,
+              6.05207,
+              5.585448,
+              5.901128,
+              5.099008
+            ]
+          },
+          "link": {
+            "own": "#6a3fa0",
+            "used": "#6a3fa0",
+            "change": "kept",
+            "ratios": [
+              6.714731,
+              5.951308,
+              7.211641,
+              6.655614,
+              7.031778,
+              6.075973
+            ]
+          },
+          "button": {
+            "own": "#f6f2fb",
+            "used": "#f6f2fb",
+            "change": "kept",
+            "ratios": [
+              6.714731
+            ]
+          },
+          "heading1": {
+            "own": "#6a3fa0",
+            "used": "#6a3fa0",
+            "change": "kept",
+            "ratios": [
+              6.714731,
+              5.951308,
+              7.211641,
+              6.655614,
+              7.031778,
+              6.075973
+            ]
+          },
+          "heading2": {
+            "own": "#8f3b72",
+            "used": "#8f3b72",
+            "change": "kept",
+            "ratios": [
+              6.261307,
+              5.549435,
+              6.724662,
+              6.206182,
+              6.556945,
+              5.665682
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #17122a",
+          "bgAlt #1f1836",
+          "surface #261e40",
+          "wallpaper 1 #17132a",
+          "wallpaper 2 #110e20",
+          "wallpaper 3 #1c1732"
+        ],
+        "roles": {
+          "text": {
+            "own": "#f0eafb",
+            "used": "#f0eafb",
+            "change": "kept",
+            "ratios": [
+              15.450863,
+              14.383697,
+              13.312301,
+              15.36283,
+              16.13281,
+              14.669385
+            ]
+          },
+          "muted": {
+            "own": "#afa9bc",
+            "used": "#afa9bc",
+            "change": "kept",
+            "ratios": [
+              7.976691,
+              7.425754,
+              6.872633,
+              7.931243,
+              8.328754,
+              7.573243
+            ]
+          },
+          "link": {
+            "own": "#c3a6f5",
+            "used": "#c3a6f5",
+            "change": "kept",
+            "ratios": [
+              8.728407,
+              8.12555,
+              7.520304,
+              8.678676,
+              9.113648,
+              8.286939
+            ]
+          },
+          "button": {
+            "own": "#17122a",
+            "used": "#17122a",
+            "change": "kept",
+            "ratios": [
+              8.728407
+            ]
+          },
+          "heading1": {
+            "own": "#c3a6f5",
+            "used": "#c3a6f5",
+            "change": "kept",
+            "ratios": [
+              8.728407,
+              8.12555,
+              7.520304,
+              8.678676,
+              9.113648,
+              8.286939
+            ]
+          },
+          "heading2": {
+            "own": "#f2a7c8",
+            "used": "#f2a7c8",
+            "change": "kept",
+            "ratios": [
+              9.630821,
+              8.965636,
+              8.297814,
+              9.575948,
+              10.055891,
+              9.14371
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
     "love-letter": {
       "light": {
         "tones": [
@@ -1381,6 +2081,531 @@
               9.810784,
               10.689783,
               11.393257
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
+    "marigold-mandap": {
+      "light": {
+        "tones": [
+          "bg #fff7e6",
+          "bgAlt #ffeac2",
+          "surface #fffcf4",
+          "stop 1 #fffcf4",
+          "stop 2 #ffeac2",
+          "stop 3 #ffdfae"
+        ],
+        "roles": {
+          "text": {
+            "own": "#3d1c05",
+            "used": "#3d1c05",
+            "change": "kept",
+            "ratios": [
+              14.41337,
+              13.024048,
+              14.986682,
+              14.986682,
+              13.024048,
+              12.012961
+            ]
+          },
+          "muted": {
+            "own": "#775e49",
+            "used": "#775e49",
+            "change": "kept",
+            "ratios": [
+              5.657888,
+              5.112518,
+              5.882939,
+              5.882939,
+              5.112518,
+              4.715621
+            ]
+          },
+          "link": {
+            "own": "#9c4300",
+            "used": "#9c4300",
+            "change": "kept",
+            "ratios": [
+              6.124443,
+              5.534101,
+              6.368051,
+              6.368051,
+              5.534101,
+              5.104475
+            ]
+          },
+          "button": {
+            "own": "#fff7e6",
+            "used": "#fff7e6",
+            "change": "kept",
+            "ratios": [
+              6.124443
+            ]
+          },
+          "heading1": {
+            "own": "#9c4300",
+            "used": "#9c4300",
+            "change": "kept",
+            "ratios": [
+              6.124443,
+              5.534101,
+              6.368051,
+              6.368051,
+              5.534101,
+              5.104475
+            ]
+          },
+          "heading2": {
+            "own": "#8a1f2d",
+            "used": "#8a1f2d",
+            "change": "kept",
+            "ratios": [
+              8.510946,
+              7.690566,
+              8.849481,
+              8.849481,
+              7.690566,
+              7.093529
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #241206",
+          "bgAlt #331a07",
+          "surface #3b200a",
+          "stop 1 #3b200a",
+          "stop 2 #241206",
+          "stop 3 #180b03"
+        ],
+        "roles": {
+          "text": {
+            "own": "#fff1d6",
+            "used": "#fff1d6",
+            "change": "kept",
+            "ratios": [
+              16.153305,
+              14.559702,
+              13.46157,
+              13.46157,
+              16.153305,
+              17.283778
+            ]
+          },
+          "muted": {
+            "own": "#bdae98",
+            "used": "#bdae98",
+            "change": "kept",
+            "ratios": [
+              8.307737,
+              7.488138,
+              6.923362,
+              6.923362,
+              8.307737,
+              8.889146
+            ]
+          },
+          "link": {
+            "own": "#ffb01f",
+            "used": "#ffb01f",
+            "change": "kept",
+            "ratios": [
+              9.862787,
+              8.889774,
+              8.219283,
+              8.219283,
+              9.862787,
+              10.553024
+            ]
+          },
+          "button": {
+            "own": "#241206",
+            "used": "#241206",
+            "change": "kept",
+            "ratios": [
+              9.862787
+            ]
+          },
+          "heading1": {
+            "own": "#ffb01f",
+            "used": "#ffb01f",
+            "change": "kept",
+            "ratios": [
+              9.862787,
+              8.889774,
+              8.219283,
+              8.219283,
+              9.862787,
+              10.553024
+            ]
+          },
+          "heading2": {
+            "own": "#ff8a5c",
+            "used": "#ff8a5c",
+            "change": "kept",
+            "ratios": [
+              7.766877,
+              7.000636,
+              6.472629,
+              6.472629,
+              7.766877,
+              8.310434
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
+    "mehndi-night": {
+      "light": {
+        "tones": [
+          "bg #f8f1e7",
+          "bgAlt #eee0cc",
+          "surface #fdf9f3",
+          "stop 1 #fdf9f3",
+          "stop 2 #f8f1e7",
+          "stop 3 #eee0cc"
+        ],
+        "roles": {
+          "text": {
+            "own": "#321a0e",
+            "used": "#321a0e",
+            "change": "kept",
+            "ratios": [
+              14.520439,
+              12.537299,
+              15.523525,
+              15.523525,
+              14.520439,
+              12.537299
+            ]
+          },
+          "muted": {
+            "own": "#6d5b4f",
+            "used": "#6d5b4f",
+            "change": "kept",
+            "ratios": [
+              5.745317,
+              4.960646,
+              6.142209,
+              6.142209,
+              5.745317,
+              4.960646
+            ]
+          },
+          "link": {
+            "own": "#7a3414",
+            "used": "#7a3414",
+            "change": "kept",
+            "ratios": [
+              8.041571,
+              6.943287,
+              8.59709,
+              8.59709,
+              8.041571,
+              6.943287
+            ]
+          },
+          "button": {
+            "own": "#f8f1e7",
+            "used": "#f8f1e7",
+            "change": "kept",
+            "ratios": [
+              8.041571
+            ]
+          },
+          "heading1": {
+            "own": "#7a3414",
+            "used": "#7a3414",
+            "change": "kept",
+            "ratios": [
+              8.041571,
+              6.943287,
+              8.59709,
+              8.59709,
+              8.041571,
+              6.943287
+            ]
+          },
+          "heading2": {
+            "own": "#4d5b14",
+            "used": "#4d5b14",
+            "change": "kept",
+            "ratios": [
+              6.63597,
+              5.729657,
+              7.094389,
+              7.094389,
+              6.63597,
+              5.729657
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #150f0a",
+          "bgAlt #1f160e",
+          "surface #261b12",
+          "stop 1 #1f160e",
+          "stop 2 #150f0a",
+          "stop 3 #0f1710"
+        ],
+        "roles": {
+          "text": {
+            "own": "#f5e9d9",
+            "used": "#f5e9d9",
+            "change": "kept",
+            "ratios": [
+              15.879085,
+              14.872404,
+              14.055381,
+              14.872404,
+              15.879085,
+              15.247515
+            ]
+          },
+          "muted": {
+            "own": "#b2a89b",
+            "used": "#b2a89b",
+            "change": "kept",
+            "ratios": [
+              8.118209,
+              7.603541,
+              7.185836,
+              7.603541,
+              8.118209,
+              7.795317
+            ]
+          },
+          "link": {
+            "own": "#e29a62",
+            "used": "#e29a62",
+            "change": "kept",
+            "ratios": [
+              8.177053,
+              7.658655,
+              7.237922,
+              7.658655,
+              8.177053,
+              7.851821
+            ]
+          },
+          "button": {
+            "own": "#150f0a",
+            "used": "#150f0a",
+            "change": "kept",
+            "ratios": [
+              8.177053
+            ]
+          },
+          "heading1": {
+            "own": "#e29a62",
+            "used": "#e29a62",
+            "change": "kept",
+            "ratios": [
+              8.177053,
+              7.658655,
+              7.237922,
+              7.658655,
+              8.177053,
+              7.851821
+            ]
+          },
+          "heading2": {
+            "own": "#b9c46a",
+            "used": "#b9c46a",
+            "change": "kept",
+            "ratios": [
+              10.109512,
+              9.468602,
+              8.94844,
+              9.468602,
+              10.109512,
+              9.707419
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
+    "midnight-roses": {
+      "light": {
+        "tones": [
+          "bg #fbf1f3",
+          "bgAlt #f5e0e5",
+          "surface #fffafb",
+          "stop 1 #fffafb",
+          "stop 2 #fbf1f3",
+          "stop 3 #f5e0e5"
+        ],
+        "roles": {
+          "text": {
+            "own": "#33101b",
+            "used": "#33101b",
+            "change": "kept",
+            "ratios": [
+              15.420583,
+              13.550116,
+              16.510262,
+              16.510262,
+              15.420583,
+              13.550116
+            ]
+          },
+          "muted": {
+            "own": "#6f545c",
+            "used": "#6f545c",
+            "change": "kept",
+            "ratios": [
+              6.124813,
+              5.381893,
+              6.557617,
+              6.557617,
+              6.124813,
+              5.381893
+            ]
+          },
+          "link": {
+            "own": "#9d1b3f",
+            "used": "#9d1b3f",
+            "change": "kept",
+            "ratios": [
+              7.12884,
+              6.264135,
+              7.632592,
+              7.632592,
+              7.12884,
+              6.264135
+            ]
+          },
+          "button": {
+            "own": "#fbf1f3",
+            "used": "#fbf1f3",
+            "change": "kept",
+            "ratios": [
+              7.12884
+            ]
+          },
+          "heading1": {
+            "own": "#9d1b3f",
+            "used": "#9d1b3f",
+            "change": "kept",
+            "ratios": [
+              7.12884,
+              6.264135,
+              7.632592,
+              7.632592,
+              7.12884,
+              6.264135
+            ]
+          },
+          "heading2": {
+            "own": "#5d3a86",
+            "used": "#5d3a86",
+            "change": "kept",
+            "ratios": [
+              7.858785,
+              6.90554,
+              8.414117,
+              8.414117,
+              7.858785,
+              6.90554
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #13080f",
+          "bgAlt #1d0c16",
+          "surface #260f1c",
+          "stop 1 #260f1c",
+          "stop 2 #13080f",
+          "stop 3 #0a0409"
+        ],
+        "roles": {
+          "text": {
+            "own": "#fbe9ee",
+            "used": "#fbe9ee",
+            "change": "kept",
+            "ratios": [
+              16.825657,
+              16.115869,
+              15.410574,
+              15.410574,
+              16.825657,
+              17.396752
+            ]
+          },
+          "muted": {
+            "own": "#b5a6ab",
+            "used": "#b5a6ab",
+            "change": "kept",
+            "ratios": [
+              8.42338,
+              8.068041,
+              7.714951,
+              7.714951,
+              8.42338,
+              8.709286
+            ]
+          },
+          "link": {
+            "own": "#ff7f9c",
+            "used": "#ff7f9c",
+            "change": "kept",
+            "ratios": [
+              8.199421,
+              7.853529,
+              7.509827,
+              7.509827,
+              8.199421,
+              8.477725
+            ]
+          },
+          "button": {
+            "own": "#13080f",
+            "used": "#13080f",
+            "change": "kept",
+            "ratios": [
+              8.199421
+            ]
+          },
+          "heading1": {
+            "own": "#ff7f9c",
+            "used": "#ff7f9c",
+            "change": "kept",
+            "ratios": [
+              8.199421,
+              7.853529,
+              7.509827,
+              7.509827,
+              8.199421,
+              8.477725
+            ]
+          },
+          "heading2": {
+            "own": "#d3a6e8",
+            "used": "#d3a6e8",
+            "change": "kept",
+            "ratios": [
+              9.715986,
+              9.306118,
+              8.898845,
+              8.898845,
+              9.715986,
+              10.045765
             ]
           }
         },
@@ -2516,6 +3741,181 @@
               9.764694,
               10.265782,
               10.759951
+            ]
+          }
+        },
+        "readable": true
+      },
+      "unreadable": false
+    },
+    "royal-peacock": {
+      "light": {
+        "tones": [
+          "bg #f0f8f6",
+          "bgAlt #dceeea",
+          "surface #fbfefd",
+          "stop 1 #f0f8f6",
+          "stop 2 #dceeea",
+          "stop 3 #dfe6f4"
+        ],
+        "roles": {
+          "text": {
+            "own": "#0f2b33",
+            "used": "#0f2b33",
+            "change": "kept",
+            "ratios": [
+              13.767596,
+              12.351609,
+              14.640619,
+              13.767596,
+              12.351609,
+              11.857578
+            ]
+          },
+          "muted": {
+            "own": "#53696e",
+            "used": "#53696e",
+            "change": "kept",
+            "ratios": [
+              5.385998,
+              4.832052,
+              5.727532,
+              5.385998,
+              4.832052,
+              4.638783
+            ]
+          },
+          "link": {
+            "own": "#00666b",
+            "used": "#00666b",
+            "change": "kept",
+            "ratios": [
+              6.252386,
+              5.609333,
+              6.648859,
+              6.252386,
+              5.609333,
+              5.384975
+            ]
+          },
+          "button": {
+            "own": "#f0f8f6",
+            "used": "#f0f8f6",
+            "change": "kept",
+            "ratios": [
+              6.252386
+            ]
+          },
+          "heading1": {
+            "own": "#00666b",
+            "used": "#00666b",
+            "change": "kept",
+            "ratios": [
+              6.252386,
+              5.609333,
+              6.648859,
+              6.252386,
+              5.609333,
+              5.384975
+            ]
+          },
+          "heading2": {
+            "own": "#2f3f8f",
+            "used": "#2f3f8f",
+            "change": "kept",
+            "ratios": [
+              8.733561,
+              7.835321,
+              9.287368,
+              8.733561,
+              7.835321,
+              7.521929
+            ]
+          }
+        },
+        "readable": true
+      },
+      "dark": {
+        "tones": [
+          "bg #071c24",
+          "bgAlt #0a2530",
+          "surface #0f2e39",
+          "stop 1 #071c24",
+          "stop 2 #0a2530",
+          "stop 3 #101a3a"
+        ],
+        "roles": {
+          "text": {
+            "own": "#e6f6f3",
+            "used": "#e6f6f3",
+            "change": "kept",
+            "ratios": [
+              15.692946,
+              14.27127,
+              12.815421,
+              15.692946,
+              14.27127,
+              15.306941
+            ]
+          },
+          "muted": {
+            "own": "#a3b5b5",
+            "used": "#a3b5b5",
+            "change": "kept",
+            "ratios": [
+              8.19091,
+              7.448869,
+              6.68899,
+              8.19091,
+              7.448869,
+              7.989436
+            ]
+          },
+          "link": {
+            "own": "#4fd6c4",
+            "used": "#4fd6c4",
+            "change": "kept",
+            "ratios": [
+              9.785174,
+              8.898702,
+              7.990923,
+              9.785174,
+              8.898702,
+              9.544484
+            ]
+          },
+          "button": {
+            "own": "#071c24",
+            "used": "#071c24",
+            "change": "kept",
+            "ratios": [
+              9.785174
+            ]
+          },
+          "heading1": {
+            "own": "#4fd6c4",
+            "used": "#4fd6c4",
+            "change": "kept",
+            "ratios": [
+              9.785174,
+              8.898702,
+              7.990923,
+              9.785174,
+              8.898702,
+              9.544484
+            ]
+          },
+          "heading2": {
+            "own": "#e8c15a",
+            "used": "#e8c15a",
+            "change": "kept",
+            "ratios": [
+              10.167145,
+              9.24607,
+              8.302855,
+              10.167145,
+              9.24607,
+              9.917061
             ]
           }
         },

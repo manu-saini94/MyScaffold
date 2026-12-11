@@ -27,6 +27,8 @@ const noop = () => undefined
 let active: Track | null = null
 let owner: symbol | null = null
 const leaving = new Set<Track>()
+/** How many players (a video with sound) are asking the music to wait. */
+let holds = 0
 let status: MusicStatus = 'off'
 const listeners = new Set<() => void>()
 
@@ -77,7 +79,7 @@ function tryPlay(track: Track) {
     return
   }
   setStatus('playing')
-  if (tabHidden()) return
+  if (tabHidden() || holds > 0) return
   track.audio.play()?.catch((error: unknown) => {
     if (active !== track || status !== 'playing') return
     // NotAllowedError: no user gesture yet (deep link). Anything else (missing or unsupported file) is unavailable.
@@ -149,6 +151,23 @@ export function toggleMusic(): void {
   }
   writeMuted(false)
   tryPlay(active)
+}
+
+/**
+ * Pauses the chapter's music while something else has the sound; the returned function lets it carry on. A song that
+ * arrives meanwhile waits too. Muting and the toggle behave as before.
+ */
+export function holdMusic(): () => void {
+  holds += 1
+  for (const track of [...leaving]) releaseTrack(track)
+  active?.audio.pause()
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    holds -= 1
+    if (holds === 0 && active && status === 'playing') tryPlay(active)
+  }
 }
 
 /** Pauses everything while the tab is hidden; resumes the current track on return unless muted or blocked. */

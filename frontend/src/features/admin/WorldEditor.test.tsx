@@ -225,3 +225,26 @@ describe('WorldEditor wallpaper refusal', () => {
     expect(details.nextElementSibling).toBe(shown)
   })
 })
+
+describe('WorldEditor cover fallback', () => {
+  const videoRoutes = () => [
+    route('GET', `/api/admin/worlds/${ULID_A}/videos`, () => json([])),
+    route('GET', '/api/admin/clips/capabilities', () => json({ conversion: true, maxBytes: 1, maxSeconds: 60, maxPerChapter: 1 })),
+    route('GET', `/api/admin/worlds/${ULID_A}/moments`, () => json([])),
+  ]
+
+  it("says a video chapter without a cover uses its videos' posters", async () => {
+    stubFetch(...videoRoutes())
+    renderAdmin(<WorldEditor world={{ ...WORLD, kind: 'VIDEO', videoCount: 0 }} />)
+    openTab('Videos')
+    expect(await screen.findByText("No cover (the videos' posters are used).")).toBeTruthy()
+    expect(screen.queryByText('No cover (the first photo is used).')).toBeNull()
+  })
+
+  it('says a photo chapter without a cover uses its first photo', async () => {
+    stubFetch(...videoRoutes())
+    renderAdmin(<WorldEditor world={WORLD} />)
+    openTab('Photos')
+    expect(await screen.findByText('No cover (the first photo is used).')).toBeTruthy()
+  })
+})

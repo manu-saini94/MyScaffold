@@ -87,7 +87,7 @@ public class ConfigTransferService {
             for (ChapterEntry c : bundle.chapters()) {
                 World world = chapters.get(c.slug());
                 worlds.updateScene(world.id(), new ChapterScene(c.themeId(), c.layoutId(), c.transitionIn(),
-                        c.transitionMs(), c.transitionEasing(), c.wallpaper()),
+                        c.transitionMs(), c.transitionEasing(), c.wallpaper(), c.frame(), c.videoParticles()),
                         chapterLayouts.legacyFor(c.layoutId(), world.layout()), now);
             }
         }
@@ -214,7 +214,7 @@ public class ConfigTransferService {
     private static ChapterEntry chapter(World w) {
         ChapterScene s = w.scene();
         return new ChapterEntry(w.slug(), s.themeId(), s.layoutId(), s.transitionIn(), s.transitionMs(),
-                s.transitionEasing(), s.wallpaper());
+                s.transitionEasing(), s.wallpaper(), s.frame(), s.videoParticles());
     }
 
     private Instant now() {

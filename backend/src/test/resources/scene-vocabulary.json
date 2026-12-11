@@ -115,7 +115,13 @@
     "photo-booth",
     "clothesline",
     "calendar",
-    "filmstrip-reel"
+    "filmstrip-reel",
+    "hero-spotlight",
+    "justified-rows",
+    "mosaic-quilt",
+    "flower-bloom",
+    "wave-ribbon",
+    "diary-pages"
   ],
   "layoutParamChoices": {
     "shadow": [

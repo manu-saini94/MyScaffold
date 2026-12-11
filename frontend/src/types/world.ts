@@ -1,5 +1,5 @@
 import type { OrbRing } from '../features/launcher/ringTheme'
-import type { MediaRef } from './api'
+import type { ChapterKind, MediaRef } from './api'
 
 export type WorldLayout = 'polaroid' | 'filmstrip' | 'postcards' | 'memorywall' | 'envelope' | 'constellation'
 
@@ -17,7 +17,10 @@ export interface World {
   tint: readonly [string, string]
   /** How the home draws the ring round this world's orb; absent means the plain site ring. */
   ring?: OrbRing
+  /** Photos, or for a video chapter its videos. */
   photoCount: number
+  /** Absent is PHOTO. */
+  kind?: ChapterKind
   locked: boolean
   /** ISO-8601 UTC instant from the server; compare against serverNow(). */
   unlockAt: string | null

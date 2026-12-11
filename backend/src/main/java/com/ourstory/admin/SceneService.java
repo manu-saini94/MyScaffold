@@ -267,7 +267,8 @@ public class SceneService {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> x, LinkedHashMap::new));
         Ambient ambient = new Ambient(a.layer(), a.density(), a.speed(), a.color(), params);
         return new LockedSceneView(new ThemeDefinition(t.palette(), background, ambient, t.overlays(),
-                t.typography(), t.cursor(), null, t.defaultTransition(), t.defaultTransitionMs(), t.motion()));
+                t.typography(), t.cursor(), null, t.defaultTransition(), t.defaultTransitionMs(), t.motion(), t.frame(),
+                t.videoParticles()));
     }
 
     /** Whether the background is one of the admin's own files: a library photo or an uploaded video. */

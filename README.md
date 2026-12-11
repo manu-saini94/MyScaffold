@@ -20,7 +20,9 @@ docs/       decisions, sign-in (auth.md), themes.md, layouts.md, transitions.md,
 
 ## Run locally
 
-Requirements: Java 21, Node 20+.
+Requirements: Java 21, Node 20+. Video memories also need `ffmpeg` and `ffprobe` on the PATH (Windows:
+`winget install Gyan.FFmpeg`, then open a new terminal), or set `ourstory.video.ffmpeg` and `ourstory.video.ffprobe`.
+Without them only H.264 MP4 files can be added.
 
 ```bash
 # once: copy .env.example to .env (repo root) and fill it in; the dev profile reads it

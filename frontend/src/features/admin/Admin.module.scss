@@ -378,6 +378,20 @@
   border-color: var(--line);
 }
 
+/* A <label> styled as a button around a visually hidden file input: keyboard focus lands on the input. */
+.fileButton {
+  @extend .btn;
+
+  &:focus-within {
+    @include focus-ring(2px);
+  }
+
+  &:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
 .btnDanger {
   @extend .btn;
   background: transparent;
@@ -458,6 +472,9 @@
   border: 0;
   padding: var(--space-2);
   display: grid;
+  // rows as tall as their content: a height-capped grid would squeeze them to the 44px floor and overlap
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: var(--space-1);
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   max-height: 28rem;
@@ -492,6 +509,8 @@
 .pickerGroup {
   grid-column: 1 / -1;
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: var(--space-1);
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   padding-top: var(--space-2);

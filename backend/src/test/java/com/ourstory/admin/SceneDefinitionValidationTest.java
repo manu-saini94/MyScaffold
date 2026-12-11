@@ -73,18 +73,20 @@ class SceneDefinitionValidationTest {
     // --- built-ins -----------------------------------------------------------------------------------
 
     @Test
-    void theTwentyThemesAndTwentyFiveLayoutsLoadAndValidate() {
+    void everyBuiltInThemeAndLayoutLoadsAndValidates() {
         BuiltInScenes builtIns = new BuiltInScenes(MAPPER, json);
-        assertThat(builtIns.all(SceneKind.THEME)).hasSize(20).containsKeys("twilight-blend", "starlit-portal",
+        assertThat(builtIns.all(SceneKind.THEME)).hasSize(28).containsKeys("twilight-blend", "starlit-portal",
                 "floating-isles", "firefly-forest", "cotton-candy-sky", "golden-hour", "love-letter",
                 "rose-petal-drift", "aurora-night", "moonlit-lake", "sakura-breeze", "monsoon-window",
                 "festival-of-lights", "vintage-film", "ocean-sunset", "winter-snowfall", "nebula-dream",
-                "candlelight", "paper-hearts", "minimal-blush");
-        assertThat(builtIns.all(SceneKind.LAYOUT)).hasSize(25).containsKeys("netflix-rows", "ken-burns", "masonry",
+                "candlelight", "paper-hearts", "minimal-blush", "royal-peacock", "marigold-mandap", "mehndi-night",
+                "lavender-dusk", "emerald-forest", "midnight-roses", "desert-dunes", "blue-pottery");
+        assertThat(builtIns.all(SceneKind.LAYOUT)).hasSize(31).containsKeys("netflix-rows", "ken-burns", "masonry",
                 "polaroid-scatter", "film-strip", "timeline", "scrapbook", "coverflow", "split-story", "card-stack",
                 "bento", "heart-mosaic", "constellation", "parallax-scroll", "magazine", "gallery-wall",
                 "map-journey", "orbit", "envelopes", "letterbox", "postcards", "photo-booth", "clothesline",
-                "calendar", "filmstrip-reel");
+                "calendar", "filmstrip-reel", "hero-spotlight", "justified-rows", "mosaic-quilt", "flower-bloom",
+                "wave-ribbon", "diary-pages");
         builtIns.all(SceneKind.THEME).values().forEach(p -> {
             ThemeDefinition t = (ThemeDefinition) p.definition();
             assertThat(t.palette().light()).as(p.id()).isNotNull();

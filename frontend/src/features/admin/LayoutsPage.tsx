@@ -9,6 +9,7 @@ import {
 } from '../../services/scenesApi'
 import { LiveThumb } from '../scenes/preview/LiveThumb'
 import { LayoutEditor } from './LayoutEditor'
+import { BuiltInTrial } from './testMode/BuiltInTrial'
 import { useSamplePhotos } from './samplePhotos'
 import { SceneCard, type SceneActions } from './SceneCard'
 import { ProblemAlert } from './ui'
@@ -76,7 +77,13 @@ function EditLayout() {
         <p>
           <button type="button" className={styles.btn} disabled={duplication.isLoading} onClick={() => void duplicate({ id: layout.id })}>
             Duplicate
-          </button>
+          </button>{' '}
+          <BuiltInTrial
+            title={`Layout: ${layout.name}`}
+            overrides={{ layout: { id: layout.id, name: layout.name, definition: layout.definition } }}
+            busy={duplication.isLoading}
+            onCopy={() => void duplicate({ id: layout.id })}
+          />
         </p>
         {duplication.data && <Link to={`${BASE}/${encodeURIComponent(duplication.data.id)}`}>Edit {duplication.data.name}</Link>}
         <ProblemAlert error={duplication.error} />

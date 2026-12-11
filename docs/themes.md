@@ -4,7 +4,7 @@ A theme is a chapter's look: its colours in light and in dark, its background, a
 the heading font, the cursor, a song, its default transition and how much it moves. The site's own light/dark toggle
 picks which of the theme's two looks shows; the theme never adds a toggle of its own.
 
-There are 20 built-in themes, JSON files in `backend/src/main/resources/scenes/themes/`, copied into the database on
+There are 28 built-in themes, JSON files in `backend/src/main/resources/scenes/themes/`, copied into the database on
 every start and read-only there. You edit a copy (see "In the admin"). The frontend schema is
 `frontend/src/features/scenes/theme/schema.ts`; the server's (`com.ourstory.admin.SceneDefinitions`) is the authority,
 and tests keep the two lists the same.
@@ -90,6 +90,7 @@ Unknown fields are errors, on the server as in the editor.
 | `defaultTransition` | yes | one of the 16 ids in `docs/transitions.md` | Plays when the chapter sets no transition of its own. |
 | `defaultTransitionMs` | no | whole number 100 to 6000 | Its length when the chapter sets none. |
 | `motion` | yes | `low`, `medium`, `high` | `low` draws fewer ambient particles (x0.6), stops the background gradient's drift and drops the aurora and nebula blend. |
+| `videoParticles` | no | true/false (absent: false) | Particles fall over a video wallpaper (`docs/wallpapers.md`). A chapter may override it. |
 
 ### Theme audio
 
@@ -184,18 +185,25 @@ Opening a built-in in the editor says "Built-in themes are read-only. Duplicate 
 Themes, custom layouts and chapter settings travel between installs with `/api/admin/config/export` and
 `/api/admin/config/import` (no photos; the import has a dry run).
 
-## The 20 built-ins
+## The 28 built-ins
 
 | id | Ambient | Overlays | Cursor | Default transition | Motion |
 |---|---|---|---|---|---|
 | `aurora-night` | aurora | grain | glow | crossfade, 1500 ms | high |
+| `blue-pottery` | none | grain | magnetic | page-turn, 1000 ms | low |
 | `candlelight` | embers | vignette | glow | bloom, 1500 ms | low |
 | `cotton-candy-sky` | clouds | grain | trail-hearts | color-morph, 1200 ms | medium |
+| `desert-dunes` | dust | grain, lightLeak | none | camera-parallax, 1200 ms | low |
+| `emerald-forest` | fireflies | lightLeak, vignette | glow | zoom-through, 1300 ms | medium |
 | `festival-of-lights` | lanterns | bokeh | trail-sparkles | bloom, 1300 ms | high |
 | `firefly-forest` | fireflies | vignette, blur | trail-sparkles | particle-dissolve, 1000 ms | medium |
 | `floating-isles` | isles | lightLeak | glow | camera-parallax, 1300 ms | medium |
 | `golden-hour` | bokeh | lightLeak | glow | match-cut, 1400 ms | medium |
+| `lavender-dusk` | dust | bloom | glow | crossfade, 1100 ms | low |
 | `love-letter` | petals | grain | trail-hearts | letter-reveal, 1600 ms | medium |
+| `marigold-mandap` | petals | bokeh | trail-sparkles | bloom, 1300 ms | high |
+| `mehndi-night` | fireflies | vignette | glow | particle-dissolve, 1200 ms | medium |
+| `midnight-roses` | petals | vignette | trail-hearts | letter-reveal, 1400 ms | medium |
 | `minimal-blush` | none | none | none | crossfade, 800 ms | low |
 | `monsoon-window` | glass-rain | blur, vignette | none | crossfade, 1200 ms | medium |
 | `moonlit-lake` | waves | vignette | glow | zoom-through, 1400 ms | medium |
@@ -203,11 +211,16 @@ Themes, custom layouts and chapter settings travel between installs with `/api/a
 | `ocean-sunset` | waves | lightLeak | glow | camera-parallax, 1300 ms | medium |
 | `paper-hearts` | hearts | grain | trail-hearts | page-turn, 1400 ms | medium |
 | `rose-petal-drift` | petals | bloom | trail-sparkles | liquid-wipe, 1100 ms | medium |
+| `royal-peacock` | bokeh | vignette | trail-sparkles | color-morph, 1200 ms | medium |
 | `sakura-breeze` | blossoms | bloom | trail-sparkles | liquid-wipe, 1000 ms | medium |
 | `starlit-portal` | starfield (with the rune ring) | bloom | trail-sparkles | portal, 1400 ms | high |
 | `twilight-blend` | merged | vignette | glow | color-morph, 1200 ms | medium |
 | `vintage-film` | dust | grain | none | film-burn, 1400 ms | low |
 | `winter-snowfall` | snow | vignette | trail-sparkles | crossfade, 1100 ms | medium |
+
+Of the eight added in UX round 3, `lavender-dusk` uses the drawn `lavender-field` wallpaper as its background, and
+these wear a frame: `royal-peacock` (lotus-pond), `marigold-mandap` (golden-marigold), `mehndi-night` (jasmine-night),
+`midnight-roses` (rose-garden), `blue-pottery` (winter-rose).
 
 `minimal-blush` doubles as the quiet, low-power choice. No built-in has a song.
 
